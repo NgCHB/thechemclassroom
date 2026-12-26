@@ -565,6 +565,7 @@
   .revise-list li{ margin-bottom: 0.3rem; }
 
   #quiz-play{ display:none; }
+  #quiz-play-2{ display:none; }
 
   footer{
     text-align:center;
@@ -608,6 +609,7 @@
   <button class="tab-btn" data-panel="l5" role="tab" aria-selected="false">L5</button>
   <button class="tab-btn" data-panel="t" role="tab" aria-selected="false">T</button>
   <button class="tab-btn" data-panel="practice" role="tab" aria-selected="false">P</button>
+  <button class="tab-btn" data-panel="p2" role="tab" aria-selected="false">P2</button>
 </nav>
 
 <main>
@@ -686,7 +688,61 @@
     </div>
   </section>
 
-  <section class="panel" id="practice" role="tabpanel"></section>
+  <section class="panel" id="practice" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro">
+      <div class="kicker">Practice quiz</div>
+      <h2>Alkanes — 27 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start">Start quiz</button>
+    </div>
+
+    <div id="quiz-play">
+      <div class="quiz-progress" id="quiz-progress-label">Question 1 of 27</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+      <div id="quiz-card-mount"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big">0 / 27</div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <div class="revise-list" id="revise-list">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart">Restart quiz</button>
+    </div>
+
+  </section>
+
+  <section class="panel" id="p2" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro-2">
+      <div class="kicker">Practice quiz</div>
+      <h2>Alkenes — 23 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start-2">Start quiz</button>
+    </div>
+
+    <div id="quiz-play-2">
+      <div class="quiz-progress" id="quiz-progress-label-2">Question 1 of 23</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill-2"></div></div>
+      <div id="quiz-card-mount-2"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results-2">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big-2">0 / 23</div>
+      <div class="score-pct" id="score-pct-2">0%</div>
+      <div class="revise-list" id="revise-list-2">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items-2"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart-2">Restart quiz</button>
+    </div>
+
+  </section>
 
 </main>
 
@@ -723,6 +779,813 @@
 
   // Load the video for whichever panel starts active (L1) as soon as the page loads.
   loadPanelVideo(document.querySelector('.panel.active'));
+
+  /* ---------- Quiz data ---------- */
+  const imgIconSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+
+  {
+// Chapter 19 Hydrocarbons (Alkanes) — practice quiz data.
+// Converted 2026-12-26 from quiz-source/26.pdf (Save My Exams O Level
+// "Alkanes" question paper, 28 questions, in PDF order with options
+// A-D in PDF order). Answer key 26 from keys.txt. 27 questions
+// included: PDF Q26 dropped (Bernard-approved 2026-12-26) because
+// as printed three structures (A, B and keyed C) are isomers of
+// butan-1-ol, so it has three correct options; its image 19-12.jpg
+// was deleted and the Alkenes images renumbered down. Diagram
+// images cropped from the PDF into site/images/, numbered
+// sequentially across Chapter 19 (Alkanes then Alkenes): Q5 19-1,
+// Q6 19-2, Q9 19-3, Q10 19-4, Q13 19-5, Q15 19-6, Q17 19-7,
+// Q18 19-8, Q20 19-9, Q22 19-10, Q23 19-11. Structure options are
+// shown labelled A-D within the diagram image. Q8, Q20 and Q24 use
+// two-column table options.
+const quizData = [
+  {
+    stem: "Which statement about alkanes is correct?",
+    options: ["Ethane reacts with chlorine in an addition reaction.", "Propane has a higher boiling point than butane.", "The molecule of the alkane that contains 99 carbon atoms has 200 hydrogen atoms.", "There are three isomers with the formula C₄H₁₀."],
+    correct: 2,
+    explanation: "Alkanes have general formula CₙH₂ₙ₊₂, so for n = 99 the hydrogen count is 2 × 99 + 2 = 200. Alkanes undergo substitution, not addition, with chlorine; boiling point rises with chain length, so butane boils higher than propane; and C₄H₁₀ has only two isomers, butane and methylpropane — option C.",
+    concept: "General formula of alkanes"
+  },
+  {
+    stem: "Which is a correct definition of isomers?",
+    options: ["atoms with the same relative atomic mass and different structures", "compounds with the same molecular formula and different structures", "compounds with the same molecular mass and different structures", "elements with the same molecular mass and the same structures"],
+    correct: 1,
+    explanation: "Isomers are compounds with the same molecular formula but different structural formulae, so they contain exactly the same atoms arranged differently. Having merely the same molecular mass is not enough, because the atoms present could differ — option B.",
+    concept: "Definition of isomers"
+  },
+  {
+    stem: "Which statement about the properties of propane and hexane is correct?",
+    options: ["Propane has a higher boiling point than hexane.", "Propane has a higher relative molecular mass than hexane.", "Propane has more isomers than hexane.", "Propane is more flammable than hexane."],
+    correct: 3,
+    explanation: "Propane is the smaller molecule, so it vaporises more easily and is more flammable than hexane. Hexane has the larger relative molecular mass, stronger intermolecular forces and higher boiling point, and more possible isomers — option D.",
+    concept: "Trends in alkane properties"
+  },
+  {
+    stem: "Methane is the first member of the alkane series of hydrocarbons. The second member is ethane. Which statements about ethane are correct?",
+    list: ["Ethane has the formula C₂H₄.", "Ethane has a higher boiling point than that of methane.", "Ethane has the same molecular formula as methane.", "Ethane has chemical properties very similar to those of methane."],
+    options: ["1, 2 and 3", "1 and 4", "2 and 4", "3 only"],
+    correct: 2,
+    explanation: "Ethane is C₂H₆, not C₂H₄, and its molecular formula differs from methane, CH₄. As the larger molecule it has a higher boiling point than methane, and as a fellow alkane its chemical properties are very similar, so statements 2 and 4 are correct — option C.",
+    concept: "Ethane in the alkane homologous series"
+  },
+  {
+    stem: "Which alkane, when any one hydrogen atom is substituted by a chlorine atom, will not produce isomers? The structures are shown in the diagram.",
+    image: "Four alkane structures labelled A to D: A ethane, B propane, C butane, D methylpropane",
+    imageFile: "19-1.jpg",
+    options: ["Structure A", "Structure B", "Structure C", "Structure D"],
+    correct: 0,
+    explanation: "Structure A is ethane, in which all six hydrogen atoms are equivalent, so replacing any one of them by chlorine gives the same compound, chloroethane. In propane, butane and methylpropane the hydrogen atoms are in different positions, so substitution can give isomeric products — option A.",
+    concept: "Substitution and equivalent hydrogen atoms"
+  },
+  {
+    stem: "The diagram shows two compounds. It can be predicted from their formulae that the compounds have the same",
+    image: "Displayed formulae of butane and methylpropane, both C4H10",
+    imageFile: "19-2.jpg",
+    options: ["boiling point.", "composition by mass.", "melting point.", "structural formula."],
+    correct: 1,
+    explanation: "The two compounds are butane and methylpropane, both C₄H₁₀, so they are isomers with the same composition by mass. Their different structures give them different melting and boiling points — option B.",
+    concept: "Isomers and composition by mass"
+  },
+  {
+    stem: "Which statement concerning isomers is true?",
+    options: ["Diamond and graphite are isomers of each other.", "Isomers have the general formula CₙH₂ₙ₊₂.", "Isomers have the same molecular formula.", "Macromolecules are isomers of the small molecules from which they are made."],
+    correct: 2,
+    explanation: "Isomers share the same molecular formula but have different structures. Diamond and graphite are allotropes of carbon, not isomers, and CₙH₂ₙ₊₂ is the general formula of alkanes only, not of isomers in general — option C.",
+    concept: "Isomers have the same molecular formula"
+  },
+  {
+    stem: "Compounds X and Y are both alkanes. Compound X has a higher boiling point than compound Y. What could be the formulae of compounds X and Y?",
+    optionsType: "table",
+    tableHead: ["compound X", "compound Y"],
+    options: [
+      ["C₈H₁₆", "C₉H₁₈"],
+      ["C₈H₁₈", "C₉H₂₀"],
+      ["C₉H₁₈", "C₈H₁₆"],
+      ["C₉H₂₀", "C₈H₁₈"]
+    ],
+    correct: 3,
+    explanation: "Alkanes fit CₙH₂ₙ₊₂, which rules out C₈H₁₆ and C₉H₁₈, since those are alkenes. Boiling point increases with chain length, so X must be the longer alkane, C₉H₂₀, and Y the shorter one, C₈H₁₈ — option D.",
+    concept: "Alkane formula and boiling point trend"
+  },
+  {
+    stem: "Four hydrocarbon structures are shown. Which hydrocarbons are isomers of each other?",
+    image: "Four hydrocarbon structures numbered 1 to 4",
+    imageFile: "19-3.jpg",
+    options: ["1, 2 and 3", "1, 2 and 4", "1 and 2 only", "3 and 4"],
+    correct: 2,
+    explanation: "Counting atoms, structure 1 is butane, C₄H₁₀, and structure 2 is methylpropane, also C₄H₁₀, so they are isomers. Structure 3 is a four-carbon ring, C₄H₈, and structure 4 has five carbons, C₅H₁₂, so neither matches — option C.",
+    concept: "Identifying isomers from structures"
+  },
+  {
+    stem: "Five structures are shown. Which structures represent identical molecules?",
+    image: "Five butene structures numbered 1 to 5",
+    imageFile: "19-4.jpg",
+    options: ["1 and 3 only", "2 and 3 only", "1, 3 and 4 only", "1, 3 and 5 only"],
+    correct: 2,
+    explanation: "Structures 1, 3 and 4 are all but-1-ene, CH₂=CHCH₂CH₃, merely drawn in different orientations. Structure 2 is methylpropene, with a branched carbon skeleton, and structure 5 is but-2-ene, with the double bond in the middle, so both are different molecules — option C.",
+    concept: "Identical molecules drawn differently"
+  },
+  {
+    stem: "Which structure is not an isomer of the structure shown, CH₃–CH₂–CH₂–CH₂–CH₃?",
+    options: ["CH₃–CH₂–CH(CH₃)–CH₃", "CH₃–C(CH₃)₂–CH₃", "CH₃–CH₂–CH₂–CH₂–CH₃ drawn with the last CH₃ below the chain", "CH₃–CH(CH₃)–CH₂–CH₃"],
+    correct: 2,
+    explanation: "The structure shown is pentane, C₅H₁₂. Options A, B and D are branched C₅H₁₂ structures, so they are isomers of pentane. Option C is simply pentane drawn bent, the identical molecule rather than an isomer — option C.",
+    concept: "Isomers of pentane"
+  },
+  {
+    stem: "A mixture of four gases, methane, ethane, propane and butane is cooled until the first drop of liquid is formed. What compound is most likely to be present in this drop?",
+    options: ["butane", "ethane", "methane", "propane"],
+    correct: 0,
+    explanation: "On cooling, the gas with the highest boiling point condenses first. Boiling point increases with chain length in the alkanes, so butane, the longest chain here, liquefies first — option A.",
+    concept: "Condensation and boiling point trend"
+  },
+  {
+    stem: "Which two compounds are members of the same homologous series? The structures are shown in the diagram.",
+    image: "Four structures numbered 1 to 4: methanol, ethanoic acid, ethanol and an ether",
+    imageFile: "19-5.jpg",
+    options: ["1 and 2", "1 and 3", "1 and 4", "2 and 4"],
+    correct: 1,
+    explanation: "Structure 1 is methanol and structure 3 is ethanol; both are alcohols containing the –OH group and differ by CH₂, so they belong to the same homologous series. Structure 2 is ethanoic acid, a carboxylic acid, and structure 4 is an ether — option B.",
+    concept: "Homologous series and functional groups"
+  },
+  {
+    stem: "Alkanes are a homologous series of organic compounds. Which statement about alkanes is correct?",
+    options: ["Their boiling points increase as the length of the carbon chain increases.", "Their general formula is CₙH₂ₙ.", "They are unsaturated hydrocarbons.", "They take part in addition reactions."],
+    correct: 0,
+    explanation: "Longer alkane molecules have stronger intermolecular forces, so boiling points increase with chain length. Alkanes are saturated, have general formula CₙH₂ₙ₊₂, and undergo substitution rather than addition reactions — option A.",
+    concept: "Properties of the alkane homologous series"
+  },
+  {
+    stem: "This is the structure of propan-1-ol, CH₃CH₂CH₂OH. Which of the following is an isomer of propan-1-ol? The structures are shown in the diagram.",
+    image: "Four structures labelled A to D",
+    imageFile: "19-6.jpg",
+    options: ["Structure A", "Structure B", "Structure C", "Structure D"],
+    correct: 2,
+    explanation: "Propan-1-ol has molecular formula C₃H₈O. Structure C, CH₃OCH₂CH₃, is also C₃H₈O with a different structure, so it is an isomer. Structures A and D contain two oxygen atoms or fewer hydrogens, and structure B has a C=C double bond giving C₃H₆O — option C.",
+    concept: "Isomers of propan-1-ol"
+  },
+  {
+    stem: "Which statement applies to all three of the compounds ethane, ethene and ethanol?",
+    options: ["One molecule of each compound contains the same number of carbon atoms.", "One mole of each compound contains the same number of hydrogen atoms.", "They all occur in crude oil.", "They are all liquids at room temperature."],
+    correct: 0,
+    explanation: "Ethane C₂H₆, ethene C₂H₄ and ethanol C₂H₅OH each contain two carbon atoms per molecule. Their hydrogen counts differ, ethanol does not occur in crude oil, and ethane and ethene are gases at room temperature — option A.",
+    concept: "Comparing ethane, ethene and ethanol"
+  },
+  {
+    stem: "The diagrams show four structures. Which structures are isomeric butenes?",
+    image: "Four structures numbered 1 to 4",
+    imageFile: "19-7.jpg",
+    options: ["1 and 2", "2 and 3", "3 and 4", "2 and 4"],
+    correct: 3,
+    explanation: "Butenes have formula C₄H₈ with one C=C double bond. Structure 2 is but-1-ene and structure 4 is but-2-ene, so they are isomeric butenes. Structure 1 is methylpropane, C₄H₁₀, and structure 3 is butadiene, C₄H₆, with two double bonds — option D.",
+    concept: "Isomeric butenes"
+  },
+  {
+    stem: "A compound known in industry as ‘MTBE’ is used as an additive in ‘lead-free’ petrol. Its structural formula is (CH₃)₃C–O–CH₃. Which compound is an isomer of MTBE? The structures are shown in the diagram.",
+    image: "Four structures labelled A to D",
+    imageFile: "19-8.jpg",
+    options: ["Structure A", "Structure B", "Structure C", "Structure D"],
+    correct: 2,
+    explanation: "MTBE has molecular formula C₅H₁₂O. Structure C also contains five carbons, twelve hydrogens and one oxygen, arranged as an alcohol, so it is an isomer. Structures A, B and D have different numbers of carbon, hydrogen or oxygen atoms — option C.",
+    concept: "Isomers of MTBE"
+  },
+  {
+    stem: "Which property of the alkanes does not increase as relative molecular mass increases?",
+    options: ["boiling point", "flammability", "melting point", "viscosity"],
+    correct: 1,
+    explanation: "As alkane molecules get larger, boiling point, melting point and viscosity all increase because intermolecular forces strengthen. Larger alkanes are less volatile and harder to ignite, so flammability decreases — option B.",
+    concept: "Trends in alkane properties"
+  },
+  {
+    stem: "The displayed formulae of two compounds are shown. What are the similarities and differences between the two compounds?",
+    image: "Displayed formulae of methyl ethanoate and propanoic acid",
+    imageFile: "19-9.jpg",
+    optionsType: "table",
+    tableHead: ["similarities", "differences"],
+    options: [
+      ["molecular formulae", "reactions"],
+      ["molecular formulae", "relative molecular masses"],
+      ["structures", "molecular formulae"],
+      ["structures", "relative molecular masses"]
+    ],
+    correct: 0,
+    explanation: "The compounds are methyl ethanoate, an ester, and propanoic acid; both are C₃H₆O₂, so they are isomers with the same molecular formula and hence the same relative molecular mass. Their different structures and functional groups give them different reactions — option A.",
+    concept: "Isomers: same formula, different reactions"
+  },
+  {
+    stem: "In which of the following are all the compounds members of the same homologous series?",
+    options: ["CH₄, C₂H₆, C₃H₆", "CH₄, C₂H₆, C₃H₈", "C₂H₄, C₃H₆, C₄H₁₀", "C₃H₄, C₃H₆, C₃H₈"],
+    correct: 1,
+    explanation: "CH₄, C₂H₆ and C₃H₈ all fit the alkane general formula CₙH₂ₙ₊₂ and differ successively by CH₂. Each other set mixes alkanes with alkenes or other series, since C₃H₆ and C₂H₄ fit CₙH₂ₙ and C₄H₁₀ and C₃H₈ are alkanes — option B.",
+    concept: "Homologous series from formulae"
+  },
+  {
+    stem: "Which polymer has the empirical formula CH? The repeat units are shown in the diagram.",
+    image: "Four polymer repeat units labelled A to D",
+    imageFile: "19-10.jpg",
+    options: ["Structure A", "Structure B", "Structure C", "Structure D"],
+    correct: 3,
+    explanation: "The repeat unit in D contains eight carbons and eight hydrogens, C₈H₈, which simplifies to the empirical formula CH. The other repeat units are C₂H₄, C₃H₆ and C₄H₈, all simplifying to CH₂ — option D.",
+    concept: "Empirical formula of a polymer repeat unit"
+  },
+  {
+    stem: "The diagrams show four hydrocarbons P, Q, R and S. Which two hydrocarbons are isomers of each other?",
+    image: "Four hydrocarbon structures labelled P, Q, R and S",
+    imageFile: "19-11.jpg",
+    options: ["P and Q", "P and S", "Q and R", "Q and S"],
+    correct: 3,
+    explanation: "P is propane, C₃H₈; Q is butane, C₄H₁₀; R is but-2-ene, C₄H₈; and S is methylpropane, C₄H₁₀. Q and S share the molecular formula C₄H₁₀ with different structures, so they are isomers — option D.",
+    concept: "Identifying isomers from structures"
+  },
+  {
+    stem: "Methane, CH₄, the first member of the alkane homologous series, has a boiling point of −161 °C. Which molecular formula and boiling point could be correct for another alkane?",
+    optionsType: "table",
+    tableHead: ["molecular formula", "boiling point / °C"],
+    options: [
+      ["C₂H₄", "−88"],
+      ["C₂H₆", "−185"],
+      ["C₃H₆", "−69"],
+      ["C₃H₈", "−42"]
+    ],
+    correct: 3,
+    explanation: "An alkane must fit CₙH₂ₙ₊₂, ruling out C₂H₄ and C₃H₆, and its boiling point must be higher than methane's −161 °C because boiling point rises with chain length. Propane, C₃H₈, boiling at −42 °C fits both conditions; ethane cannot boil below methane — option D.",
+    concept: "Alkane formula and boiling point trend"
+  },
+  {
+    stem: "Which compound has an addition reaction with chlorine?",
+    options: ["C₂H₄", "C₂H₆", "C₂H₅OH", "CH₃CO₂H"],
+    correct: 0,
+    explanation: "C₂H₄ is ethene, which contains a C=C double bond across which chlorine adds to form dichloroethane. Ethane is saturated and undergoes substitution instead, and ethanol and ethanoic acid do not add chlorine — option A.",
+    concept: "Addition reactions of alkenes"
+  },
+  {
+    stem: "When 1 volume of gas X reacts with exactly 5 volumes of oxygen it forms carbon dioxide and water only. What is gas X?",
+    options: ["methane, CH₄", "ethane, C₂H₆", "propane, C₃H₈", "butane, C₄H₁₀"],
+    correct: 2,
+    explanation: "Propane burns as C₃H₈ + 5O₂ → 3CO₂ + 4H₂O, so one volume needs exactly five volumes of oxygen. Methane needs two volumes, ethane three and a half, and butane six and a half — option C.",
+    concept: "Combustion stoichiometry of alkanes"
+  },
+  {
+    stem: "Butane and methylpropane are isomers. Which formula is different for the two isomers?",
+    options: ["empirical formula", "general formula", "molecular formula", "structural formula"],
+    correct: 3,
+    explanation: "Both isomers are C₄H₁₀, so they share the same molecular formula, the same empirical formula C₂H₅ and the same alkane general formula. Only the arrangement of atoms differs, so their structural formulae are different — option D.",
+    concept: "Formulae of isomers"
+  },
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount');
+  const progressLabel = document.getElementById('quiz-progress-label');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items');
+    const reviseBox = document.getElementById('revise-list');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items"></ul>';
+      document.getElementById('revise-items').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start').addEventListener('click', () => {
+    document.getElementById('quiz-intro').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-intro').classList.add('active');
+  });  }
+
+  {
+// Chapter 19 Hydrocarbons (Alkenes) — practice quiz data.
+// Converted 2026-12-26 from quiz-source/27.pdf (Save My Exams O Level
+// "Alkenes" question paper, 23 questions, in PDF order with options
+// A-D in PDF order). Answer key 27 from keys.txt; no questions omitted
+// (none on the excluded topics) and no key discrepancies found.
+// Diagram images cropped from the PDF into site/images/, continuing
+// the Chapter 19 sequence after the Alkanes quiz: Q5 19-12, Q6 19-13,
+// Q7 19-14, Q11 19-15, Q12 19-16, Q17 19-17, Q18 19-18,
+// Q22 19-19, Q23 19-20 (renumbered down one on 2026-12-26 after
+// Alkanes Q26 and its image were dropped). Structure options are
+// shown labelled A-D within the diagram image. Q8 and Q11 use two-column table options; Q6's
+// three-column tick table is transcribed as text options.
+const quizData = [
+  {
+    stem: "How can alkenes be manufactured?",
+    options: ["by polymerisation reactions", "by the addition of hydrogen to unsaturated vegetable oils", "by the combustion of alkanes", "by the cracking of hydrocarbons"],
+    correct: 3,
+    explanation: "Alkenes are made by cracking long-chain alkanes from crude oil into shorter alkanes and alkenes. Polymerisation consumes alkenes rather than producing them, hydrogenation saturates oils, and combustion produces carbon dioxide and water — option D.",
+    concept: "Manufacture of alkenes by cracking"
+  },
+  {
+    stem: "When cracked, one mole of a compound, X, produces one mole of propene and one mole of hydrogen: X → C₃H₆ + H₂. What type of compound is X?",
+    options: ["an alcohol", "an alkane", "an alkene", "a carboxylic acid"],
+    correct: 1,
+    explanation: "Adding the products together, X has formula C₃H₈, which fits the alkane general formula CₙH₂ₙ₊₂, so X is propane, an alkane. An alkene with three carbons would be C₃H₆, and alcohols and carboxylic acids contain oxygen, which the products lack — option B.",
+    concept: "Cracking and molecular formulae"
+  },
+  {
+    stem: "Which statement about vegetable oil and the margarine made from it is correct?",
+    options: ["Both are liquids at room temperature.", "Both occur naturally.", "Margarine has the higher melting point.", "Vegetable oil has fewer carbon–carbon double bonds than margarine."],
+    correct: 2,
+    explanation: "Margarine is made by hydrogenating vegetable oil, removing some C=C double bonds and raising the melting point so it is solid at room temperature. The oil therefore has more double bonds than the margarine, not fewer — option C.",
+    concept: "Hydrogenation of vegetable oils"
+  },
+  {
+    stem: "Which statement about the hydrocarbon C₂H₄ is not correct?",
+    options: ["It contains a double bond.", "It decolourises bromine water.", "It forms a condensation polymer.", "It forms an alcohol when reacted with steam."],
+    correct: 2,
+    explanation: "C₂H₄ is ethene: it has a C=C double bond, decolourises bromine water by addition, and reacts with steam to form ethanol. It polymerises by addition polymerisation, not condensation, since no small molecule is eliminated — option C.",
+    concept: "Reactions of ethene"
+  },
+  {
+    stem: "Which partial structure is correct for the product of polymerisation of butene, CH₂=CHCH₂CH₃? The structures are shown in the diagram.",
+    image: "Four polymer repeat units labelled A to D",
+    imageFile: "19-12.jpg",
+    options: ["Structure A", "Structure B", "Structure C", "Structure D"],
+    correct: 0,
+    explanation: "In addition polymerisation the C=C double bond opens up and monomers join through the two double-bond carbons, giving a repeat unit with an ethyl side group, –CH(CH₂CH₃)–CH₂–. Structure A shows exactly this; the others have the wrong number of carbons in the backbone or side groups in the wrong places — option A.",
+    concept: "Addition polymerisation of butene"
+  },
+  {
+    stem: "The diagram shows a simplified structure of a fat. Which compounds in the table have linkages that can be found in this fat? (Do not consider C–H or C–C bonds as linkages.)",
+    image: "Simplified structure of a fat showing three ester linkages and one carbon–carbon double bond",
+    imageFile: "19-13.jpg",
+    options: ["ethene ✓, nylon ✓, Terylene ✓", "ethene ✓, nylon ✓, Terylene ✗", "ethene ✓, nylon ✗, Terylene ✓", "ethene ✗, nylon ✓, Terylene ✓"],
+    correct: 2,
+    explanation: "The fat contains ester linkages, –COO–, and one C=C double bond in a fatty acid chain. Ethene contains the C=C linkage and Terylene is a polyester containing ester linkages, whereas nylon contains amide linkages, which are absent from the fat — option C.",
+    concept: "Linkages in fats, nylon and Terylene"
+  },
+  {
+    stem: "Compound Q reacts with bromine to form the compound shown in the diagram. Which is compound Q?",
+    image: "Structure of 1,2-dibromobutane and four structures labelled A to D",
+    imageFile: "19-14.jpg",
+    options: ["Structure A", "Structure B", "Structure C", "Structure D"],
+    correct: 2,
+    explanation: "The product is 1,2-dibromobutane, formed when Br₂ adds across a C=C double bond, placing one bromine on each of the two carbons. Removing the two bromine atoms and restoring the double bond gives but-1-ene, structure C; structures A and B already contain bromine and D would give 2,3-dibromobutane — option C.",
+    concept: "Addition of bromine to alkenes"
+  },
+  {
+    stem: "Compound X is a hydrocarbon. It reacts with steam to form an alcohol. Which type of compound is X and what would be its effect on bromine water?",
+    optionsType: "table",
+    tableHead: ["type of compound", "effect on bromine water"],
+    options: [
+      ["alkane", "turns from brown to colourless"],
+      ["alkane", "turns from colourless to brown"],
+      ["alkene", "turns from brown to colourless"],
+      ["alkene", "turns from colourless to brown"]
+    ],
+    correct: 2,
+    explanation: "Only alkenes react with steam to form alcohols, by addition across the C=C double bond. The same double bond adds bromine, so bromine water is decolourised, turning from brown to colourless — option C.",
+    concept: "Alkenes, steam and bromine water"
+  },
+  {
+    stem: "With which substance will ethene react to form more than one product?",
+    options: ["bromine", "hydrogen", "oxygen", "steam"],
+    correct: 2,
+    explanation: "Ethene burns in oxygen to form two products, carbon dioxide and water. Its addition reactions with bromine, hydrogen and steam each give a single product: dibromoethane, ethane and ethanol respectively — option C.",
+    concept: "Combustion versus addition reactions"
+  },
+  {
+    stem: "Which compound is manufactured by reacting ethene with steam in the presence of a heated catalyst?",
+    options: ["C₂H₆", "C₂H₅OH", "C₄H₈", "C₄H₉OH"],
+    correct: 1,
+    explanation: "Steam adds across ethene's double bond to give ethanol, C₂H₅OH, in the industrial hydration of ethene. C₂H₆ would come from adding hydrogen, and the four-carbon compounds cannot form from a two-carbon starting material by simple addition — option B.",
+    concept: "Hydration of ethene to ethanol"
+  },
+  {
+    stem: "The diagram shows the breakdown of an alkane to ethene. The ethene is then tested with aqueous bromine. Which information about ethene is correct?",
+    image: "Apparatus for cracking a liquid alkane over heated aluminium oxide and collecting ethene over water",
+    imageFile: "19-15.jpg",
+    optionsType: "table",
+    tableHead: ["solubility of ethene gas", "action on aqueous bromine"],
+    options: [
+      ["insoluble", "decolourised"],
+      ["insoluble", "no reaction"],
+      ["soluble", "decolourised"],
+      ["soluble", "no reaction"]
+    ],
+    correct: 0,
+    explanation: "Ethene is collected over water in the diagram because it is insoluble in water. As an alkene it adds bromine across its C=C double bond, so aqueous bromine is decolourised — option A.",
+    concept: "Properties and test for ethene"
+  },
+  {
+    stem: "Substance X, molecular formula C₄H₈, does not react with hydrogen. What is the structural formula of X? The structures are shown in the diagram.",
+    image: "Four C4H8 structures labelled A to D",
+    imageFile: "19-16.jpg",
+    options: ["Structure A", "Structure B", "Structure C", "Structure D"],
+    correct: 2,
+    explanation: "Structures A, B and D are alkenes containing a C=C double bond, so they would add hydrogen. Structure C is cyclobutane, a ring of four CH₂ groups with only single bonds; it has formula C₄H₈ but no double bond, so it does not react with hydrogen — option C.",
+    concept: "Cycloalkanes versus alkenes"
+  },
+  {
+    stem: "The diagram shows the structure of the compound 1,3-butadiene, CH₂=CH–CH=CH₂. How many molecules of hydrogen are needed to saturate one molecule of 1,3-butadiene?",
+    options: ["1", "2", "3", "4"],
+    correct: 1,
+    explanation: "1,3-Butadiene contains two C=C double bonds, and each double bond adds one molecule of hydrogen. Two molecules of H₂ therefore saturate it, forming butane, C₄H₁₀ — option B.",
+    concept: "Hydrogenation of a diene"
+  },
+  {
+    stem: "Which molecule does not undergo an addition reaction with alkenes?",
+    options: ["ammonia, NH₃", "bromine, Br₂", "hydrogen, H₂", "steam, H₂O"],
+    correct: 0,
+    explanation: "Alkenes undergo addition with bromine, hydrogen and steam across the C=C double bond. Ammonia does not add to alkenes; it is used in reactions such as neutralising acids and making fertilisers — option A.",
+    concept: "Addition reactions of alkenes"
+  },
+  {
+    stem: "Which statement applies to all three of the compounds ethane, ethene and ethanol?",
+    options: ["One molecule of each compound contains the same number of carbon atoms.", "One mole of each compound contains the same number of hydrogen atoms.", "They all occur in crude oil.", "They are all liquids at room temperature."],
+    correct: 0,
+    explanation: "Ethane C₂H₆, ethene C₂H₄ and ethanol C₂H₅OH each contain two carbon atoms per molecule. Their hydrogen counts differ, ethanol does not occur in crude oil, and ethane and ethene are gases at room temperature — option A.",
+    concept: "Comparing ethane, ethene and ethanol"
+  },
+  {
+    stem: "A student investigated the reaction of different vegetable oils with hydrogen. 100 cm³ of hydrogen was passed through 1 g samples of vegetable oils containing a suitable catalyst. The volume of hydrogen remaining after each reaction was recorded: oil P, 100 cm³; oil Q, 87 cm³; oil R, 63 cm³; oil S, 0 cm³. Which vegetable oils are unsaturated?",
+    options: ["P only", "Q and R only", "Q, R and S only", "S only"],
+    correct: 2,
+    explanation: "Unsaturated oils contain C=C double bonds that add hydrogen, so the hydrogen volume falls. Q, R and S all used up some or all of the hydrogen, showing they are unsaturated, while P used none and is saturated — option C.",
+    concept: "Testing unsaturation by hydrogen uptake"
+  },
+  {
+    stem: "The structures of four organic compounds are shown. Which compounds decolourise bromine water?",
+    image: "Four organic structures numbered 1 to 4",
+    imageFile: "19-17.jpg",
+    options: ["1 and 2", "2 and 4", "3 only", "3 and 4"],
+    correct: 1,
+    explanation: "Bromine water is decolourised by compounds with a C=C double bond. Structure 2 is ethene and structure 4 is propene, so both decolourise it; structure 1 is ethanoic acid and structure 3 is propane, neither of which has a C=C bond — option B.",
+    concept: "Bromine water test for alkenes"
+  },
+  {
+    stem: "The results of tests on compound Z are shown: add bromine water — turns colourless; add aqueous sodium carbonate — carbon dioxide formed. What is compound Z? The structures are shown in the diagram.",
+    image: "Four structures labelled A to D",
+    imageFile: "19-18.jpg",
+    options: ["Structure A", "Structure B", "Structure C", "Structure D"],
+    correct: 3,
+    explanation: "Decolourising bromine water shows a C=C double bond, and releasing carbon dioxide from sodium carbonate shows a carboxylic acid group, –COOH. Only structure D contains both features; A is a saturated acid, B a saturated alcohol and C an unsaturated alcohol — option D.",
+    concept: "Identifying an unsaturated carboxylic acid"
+  },
+  {
+    stem: "What is the structure of the product of the reaction between butene, CH₃–CH₂–CH=CH₂, and bromine, Br₂?",
+    options: ["CH₂Br–CH₂–CH₂–CH₂Br", "CH₂Br–CH₂–CHBr–CH₃", "CH₃–CHBr–CH₂–CH₂Br", "CH₃–CH₂–CHBr–CH₂Br"],
+    correct: 3,
+    explanation: "Bromine adds across the C=C double bond, so one bromine atom attaches to each of the two double-bond carbons, giving CH₃CH₂CHBrCH₂Br, 1,2-dibromobutane. The other structures place the bromine atoms on carbons that were not part of the double bond — option D.",
+    concept: "Addition of bromine to butene"
+  },
+  {
+    stem: "A student carries out three tests on a gas X: damp red litmus paper stays red; aqueous bromine stays brown; with a lighted splint the gas burns. Which gas could be X?",
+    options: ["ammonia", "ethene", "methane", "oxygen"],
+    correct: 2,
+    explanation: "Methane is neutral, so litmus is unchanged; it is saturated, so bromine stays brown; and it burns with a lighted splint. Ammonia would turn the litmus blue, ethene would decolourise the bromine, and oxygen relights a glowing splint rather than burning itself — option C.",
+    concept: "Identifying methane by tests"
+  },
+  {
+    stem: "A vegetable oil is polyunsaturated. Which statement about this vegetable oil is correct?",
+    options: ["It has double bonds between carbon and hydrogen atoms.", "It reacts with hydrogen to form a solid compound.", "It reacts with steam to form margarine.", "It turns aqueous bromine from colourless to brown."],
+    correct: 1,
+    explanation: "A polyunsaturated oil has many C=C double bonds, which add hydrogen during hydrogenation to form a solid fat such as margarine. The double bonds are between carbon atoms, steam is not used, and the oil decolourises bromine water from brown to colourless, not the reverse — option B.",
+    concept: "Polyunsaturated oils and hydrogenation"
+  },
+  {
+    stem: "The table shows the results of tests carried out on compound X: bromine water added — decolourised; sodium carbonate added — colourless gas evolved. Which formula represents compound X? The structures are shown in the diagram.",
+    image: "Four structures labelled A to D",
+    imageFile: "19-19.jpg",
+    options: ["Structure A", "Structure B", "Structure C", "Structure D"],
+    correct: 3,
+    explanation: "Decolourising bromine water indicates a C=C double bond, and evolving a colourless gas (carbon dioxide) with sodium carbonate indicates a carboxylic acid. Only structure D has both a C=C bond and a –COOH group; A is a saturated hydroxy acid, B an ester-like structure with an –OH group, and C an unsaturated alcohol — option D.",
+    concept: "Identifying an unsaturated carboxylic acid"
+  },
+  {
+    stem: "The experiment shown in the diagram is carried out, heating a liquid alkane on mineral fibre with aluminium oxide and collecting ethene over water. What process occurs?",
+    image: "Apparatus heating a liquid alkane with aluminium oxide and collecting ethene over water",
+    imageFile: "19-20.jpg",
+    options: ["cracking", "dehydrogenation", "distillation", "polymerisation"],
+    correct: 0,
+    explanation: "Heating a long-chain alkane with an aluminium oxide catalyst breaks it into shorter molecules including ethene, which is cracking. Distillation only separates liquids by boiling point, and polymerisation joins small molecules into long chains, the opposite of what is shown — option A.",
+    concept: "Cracking of alkanes"
+  },
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount-2');
+  const progressLabel = document.getElementById('quiz-progress-label-2');
+  const progressFill = document.getElementById('quiz-progress-fill-2');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback-2"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev-2">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action-2" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev-2');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback-2');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action-2');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play-2').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results-2');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big-2').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct-2').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items-2');
+    const reviseBox = document.getElementById('revise-list-2');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items-2"></ul>';
+      document.getElementById('revise-items-2').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start-2').addEventListener('click', () => {
+    document.getElementById('quiz-intro-2').classList.remove('active');
+    document.getElementById('quiz-play-2').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart-2').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results-2').classList.remove('active');
+    document.getElementById('quiz-play-2').style.display = 'none';
+    document.getElementById('quiz-intro-2').classList.add('active');
+  });
+
+  }
 </script>
 </body>
 </html>

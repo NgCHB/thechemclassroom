@@ -627,7 +627,33 @@
     </div>
   </section>
 
-  <section class="panel" id="practice" role="tabpanel"></section>
+  <section class="panel" id="practice" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro">
+      <div class="kicker">Practice quiz</div>
+      <h2>Redox — 40 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start">Start quiz</button>
+    </div>
+
+    <div id="quiz-play">
+      <div class="quiz-progress" id="quiz-progress-label">Question 1 of 40</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+      <div id="quiz-card-mount"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big">0 / 40</div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <div class="revise-list" id="revise-list">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart">Restart quiz</button>
+    </div>
+
+  </section>
 
 </main>
 
@@ -664,6 +690,734 @@
 
   // Load the video for whichever panel starts active (L1) as soon as the page loads.
   loadPanelVideo(document.querySelector('.panel.active'));
+
+  /* ---------- Quiz data ---------- */
+  const imgIconSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+
+// Chapter 12 Oxidation and Reduction — practice quiz data.
+// Converted 2026-12-26 from quiz-source/21.pdf (Save My Exams O Level
+// "Redox" question paper, 43 questions, options A-D in PDF order).
+// Answer keys from quiz-source/keys.txt line 21, verified against the
+// chemistry; no key discrepancies found. (keys-21-27.txt line 21 has
+// 44 letters and disagrees at Q42/Q43; keys.txt's 43-letter key was
+// used and matches the chemistry, including Q42 = B and Q43 = D.)
+// Omitted per Bernard's instruction: PDF Q8 (shifting position of
+// equilibrium / Contact process sulfur trioxide), Q21 (extraction of
+// iron using blast furnace), Q25 (electrolysis of molten aluminium
+// oxide / cryolite). 40 questions included.
+// Diagram images cropped from the PDF into site/images/:
+// PDF Q19 steel-wool diagram 12-1.jpg, Q33 ethanol scheme 12-2.jpg,
+// Q35 diffusion flask 12-3.jpg. Table questions transcribed as text
+// or two-column table options (PDF Q2, Q6, Q23, Q24, Q26, Q36-Q39).
+// PDF Q29 half-equations 3 and 4 restored as 2H+ + 2e- -> H2 and
+// 4OH- -> 2H2O + O2 + 4e- (ion symbols partly dropped in the PDF).
+// "Sulfur"/"sulfate"/"sulfide" spelling used consistently.
+const quizData = [
+  {
+    "stem": "Which equation does not represent a redox reaction?",
+    "options": [
+      "2NH₃ + H₂SO₄ → (NH₄)₂SO₄",
+      "2SO₂ + O₂ → 2SO₃",
+      "2KI + Cl₂ → 2KCl + I₂",
+      "Zn + H₂SO₄ → ZnSO₄ + H₂"
+    ],
+    "correct": 0,
+    "explanation": "In the ammonia reaction, no element changes oxidation state and no electrons are transferred; it is simply an acid–base (neutralisation) reaction forming a salt. In the others, elements gain or lose oxygen or electrons, so they are redox — option A.",
+    "concept": "Recognising redox vs non-redox reactions"
+  },
+  {
+    "stem": "Gaseous compound X is an oxidising agent. X is bubbled through separate solutions of aqueous potassium iodide and acidified potassium manganate(VII). Which row shows the colour changes when X is bubbled through these two solutions?",
+    "options": [
+      "aqueous potassium iodide: brown to colourless; acidified potassium manganate(VII): no change",
+      "aqueous potassium iodide: brown to colourless; acidified potassium manganate(VII): purple to colourless",
+      "aqueous potassium iodide: colourless to brown; acidified potassium manganate(VII): no change",
+      "aqueous potassium iodide: colourless to brown; acidified potassium manganate(VII): purple to colourless"
+    ],
+    "correct": 2,
+    "explanation": "An oxidising agent oxidises iodide ions to iodine, turning the colourless potassium iodide solution brown. Acidified potassium manganate(VII) is itself an oxidising agent, so X does not reduce it and the purple colour remains — option C.",
+    "concept": "Tests for oxidising agents"
+  },
+  {
+    "stem": "The equation shows a redox reaction between iron(II) chloride and chlorine gas: 2FeCl₂ + Cl₂ → 2FeCl₃. Which equation describes the reduction process in this reaction?",
+    "options": [
+      "2Cl⁻ → Cl₂ + 2e⁻",
+      "Cl₂ + 2e⁻ → 2Cl⁻",
+      "Fe²⁺ → Fe³⁺ + e⁻",
+      "Fe³⁺ + e⁻ → Fe²⁺"
+    ],
+    "correct": 1,
+    "explanation": "Reduction is gain of electrons. Chlorine molecules gain electrons to form chloride ions, Cl₂ + 2e⁻ → 2Cl⁻, while Fe²⁺ loses an electron and is oxidised — option B.",
+    "concept": "Half-equations: reduction as gain of electrons"
+  },
+  {
+    "stem": "How is a calcium ion, Ca²⁺, formed from a calcium atom?",
+    "options": [
+      "by gaining two electrons",
+      "by gaining two protons",
+      "by losing two electrons",
+      "by losing two protons"
+    ],
+    "correct": 2,
+    "explanation": "A calcium atom has two electrons in its outer shell. Losing both gives a stable full outer shell and a 2+ charge, Ca → Ca²⁺ + 2e⁻ — option C.",
+    "concept": "Formation of positive ions"
+  },
+  {
+    "stem": "In which reaction is nitric acid acting as an oxidising agent?",
+    "options": [
+      "Cu + 4HNO₃ → Cu(NO₃)₂ + 2H₂O + 2NO₂",
+      "CuO + 2HNO₃ → Cu(NO₃)₂ + H₂O",
+      "Na₂CO₃ + 2HNO₃ → 2NaNO₃ + H₂O + CO₂",
+      "NaOH + HNO₃ → NaNO₃ + H₂O"
+    ],
+    "correct": 0,
+    "explanation": "Copper does not react with dilute acids as an acid alone; here nitric acid oxidises copper atoms to Cu²⁺ ions and is itself reduced to nitrogen dioxide, NO₂. The other reactions are ordinary acid reactions with a base, carbonate or alkali — option A.",
+    "concept": "Nitric acid as an oxidising agent"
+  },
+  {
+    "stem": "Aqueous potassium iodide, KI(aq), can be used as a test reagent in redox reactions. Iodide ions are readily ……X…… . A positive result for the test is when the solution changes colour from ……Y…… to ……Z…… . Which words correctly complete gaps X, Y and Z?",
+    "options": [
+      "X: oxidised; Y: brown; Z: colourless",
+      "X: oxidised; Y: colourless; Z: brown",
+      "X: reduced; Y: brown; Z: colourless",
+      "X: reduced; Y: colourless; Z: brown"
+    ],
+    "correct": 1,
+    "explanation": "Iodide ions are easily oxidised to iodine by an oxidising agent. Iodine is brown in solution, so a positive test is a change from colourless to brown — option B.",
+    "concept": "Potassium iodide test for oxidising agents"
+  },
+  {
+    "stem": "Which ionic equation represents a redox reaction?",
+    "options": [
+      "Ag⁺ + Cl⁻ → AgCl",
+      "Ba²⁺ + SO₄²⁻ → BaSO₄",
+      "H⁺ + OH⁻ → H₂O",
+      "Zn + Cu²⁺ → Zn²⁺ + Cu"
+    ],
+    "correct": 3,
+    "explanation": "Zinc atoms lose electrons (oxidation) and copper(II) ions gain electrons (reduction), so electrons are transferred. The others are precipitation or neutralisation reactions with no electron transfer — option D.",
+    "concept": "Ionic equations and redox"
+  },
+  {
+    "stem": "Equations for reactions of iron and iron compounds are shown. How many of these are redox reactions?",
+    "list": [
+      "Fe + 2HCl → FeCl₂ + H₂",
+      "2FeCl₂ + Cl₂ → 2FeCl₃",
+      "FeSO₄ + Mg → Fe + MgSO₄",
+      "FeSO₄ + 2NaOH → Fe(OH)₂ + Na₂SO₄"
+    ],
+    "options": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "correct": 2,
+    "explanation": "Fe + 2HCl → FeCl₂ + H₂, 2FeCl₂ + Cl₂ → 2FeCl₃ and FeSO₄ + Mg → Fe + MgSO₄ all involve electron transfer. FeSO₄ + 2NaOH → Fe(OH)₂ + Na₂SO₄ is precipitation with no change in oxidation state. So three are redox — option C.",
+    "concept": "Counting redox reactions"
+  },
+  {
+    "stem": "Which statement describes the conversion of magnesium atoms to magnesium ions?",
+    "options": [
+      "The change is reduction, because there has been a gain of electrons.",
+      "The change is oxidation, because there has been a loss of electrons.",
+      "The change is reduction, because there has been a loss of electrons.",
+      "The change is oxidation, because there has been a gain of electrons."
+    ],
+    "correct": 1,
+    "explanation": "Oxidation is loss of electrons (OIL RIG). A magnesium atom loses two electrons to form Mg²⁺, so this is oxidation — option B.",
+    "concept": "Oxidation as loss of electrons"
+  },
+  {
+    "stem": "Which colour change occurs when ethanol is added to a small quantity of warm, acidified potassium dichromate(VI)?",
+    "options": [
+      "orange to colourless",
+      "orange to green",
+      "purple to colourless",
+      "purple to green"
+    ],
+    "correct": 1,
+    "explanation": "Ethanol is oxidised by acidified potassium dichromate(VI), which is itself reduced. The dichromate(VI) colour change on reduction is orange to green — option B.",
+    "concept": "Dichromate(VI) colour change on reduction"
+  },
+  {
+    "stem": "Aqueous copper(II) sulfate is electrolysed using copper electrodes. Which equation represents the reaction taking place at the anode (positive electrode) in this electrolysis?",
+    "options": [
+      "Cu(s) → Cu²⁺(aq) + 2e⁻",
+      "SO₄²⁻(aq) → SO₂(g) + O₂(g) + 2e⁻",
+      "Cu²⁺(aq) + 2e⁻ → Cu(s)",
+      "4OH⁻(aq) → 2H₂O(l) + O₂(g) + 4e⁻"
+    ],
+    "correct": 0,
+    "explanation": "With copper electrodes, the copper anode itself is oxidised and dissolves: Cu → Cu²⁺ + 2e⁻. Copper(II) ions are reduced at the cathode, so the anode loses mass as the cathode gains it — option A.",
+    "concept": "Electrolysis with copper electrodes"
+  },
+  {
+    "stem": "In which equation is the underlined element reduced?",
+    "options": [
+      "CuSO₄(aq) + Mg(s) → Cu(s) + MgSO₄(aq)  (Cu underlined)",
+      "2FeCl₂(s) + Cl₂(g) → 2FeCl₃(s)  (Fe underlined)",
+      "2SO₂(g) + O₂(g) → 2SO₃(g)  (S underlined)",
+      "Zn(s) + H₂SO₄(aq) → ZnSO₄(aq) + H₂(g)  (Zn underlined)"
+    ],
+    "correct": 0,
+    "explanation": "Copper in CuSO₄ is Cu²⁺ and gains electrons to form copper metal, so it is reduced. Iron(II), sulfur in SO₂ and zinc all lose electrons or gain oxygen, so they are oxidised — option A.",
+    "concept": "Identifying the element reduced"
+  },
+  {
+    "stem": "An atom of which element gains three electrons when it forms an ion?",
+    "options": [
+      "aluminium",
+      "iron",
+      "nitrogen",
+      "silicon"
+    ],
+    "correct": 2,
+    "explanation": "Nitrogen has five outer electrons and gains three to complete its outer shell, forming the nitride ion N³⁻. Aluminium and iron lose electrons to form positive ions — option C.",
+    "concept": "Formation of negative ions"
+  },
+  {
+    "stem": "Which method of preparation of magnesium sulfate is an example of a redox reaction?",
+    "options": [
+      "Mg + H₂SO₄ → MgSO₄ + H₂",
+      "MgO + H₂SO₄ → MgSO₄ + H₂O",
+      "Mg(OH)₂ + H₂SO₄ → MgSO₄ + 2H₂O",
+      "MgCO₃ + H₂SO₄ → MgSO₄ + H₂O + CO₂"
+    ],
+    "correct": 0,
+    "explanation": "Magnesium atoms lose electrons to form Mg²⁺ and hydrogen ions gain electrons to form H₂, so this is redox. The oxide, hydroxide and carbonate reactions are neutralisation with no electron transfer — option A.",
+    "concept": "Redox in salt preparation"
+  },
+  {
+    "stem": "What is the function of silica, SiO₂, in the equation CaO + SiO₂ → CaSiO₃?",
+    "options": [
+      "a basic oxide",
+      "a reducing agent",
+      "an acidic oxide",
+      "an oxidising agent"
+    ],
+    "correct": 2,
+    "explanation": "Silica is a non-metal oxide, so it is acidic, and it reacts with the basic oxide calcium oxide to form a salt, calcium silicate. No oxidation states change, so it is not acting as an oxidising or reducing agent — option C.",
+    "concept": "Acidic oxides"
+  },
+  {
+    "stem": "What happens when zinc foil is placed in an aqueous solution of copper(II) sulfate?",
+    "options": [
+      "Copper(II) ions are oxidised.",
+      "There is no reaction.",
+      "Zinc atoms are oxidised.",
+      "Zinc sulfate is precipitated."
+    ],
+    "correct": 2,
+    "explanation": "Zinc is more reactive than copper, so zinc displaces copper: Zn + Cu²⁺ → Zn²⁺ + Cu. Zinc atoms lose electrons, so they are oxidised, while copper(II) ions are reduced — option C.",
+    "concept": "Displacement as redox"
+  },
+  {
+    "stem": "Sulfur dioxide reacts with aqueous bromine according to the equation SO₂(g) + Br₂(aq) + 2H₂O(l) → H₂SO₄(aq) + 2HBr(aq). Which element has been oxidised?",
+    "options": [
+      "bromine",
+      "hydrogen",
+      "oxygen",
+      "sulfur"
+    ],
+    "correct": 3,
+    "explanation": "Sulfur in SO₂ has oxidation state +4 and in H₂SO₄ it is +6, an increase, so sulfur is oxidised. Bromine is reduced from 0 to −1 in HBr — option D.",
+    "concept": "Oxidation states in a reaction"
+  },
+  {
+    "stem": "The diagram shows steel wool inside a test-tube. The test-tube is inverted in water, trapping air inside. What will be the water level inside the tube after several days?",
+    "image": "Steel wool at the top of an inverted test-tube trapping air over water, with levels A (near top), B, C and D (level at beginning of experiment) marked",
+    "imageFile": "12-1.jpg",
+    "options": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "correct": 2,
+    "explanation": "The steel wool rusts, using up the oxygen in the trapped air, which is about one-fifth of the air volume. Water rises into the tube to replace the oxygen used, reaching level C — option C.",
+    "concept": "Rusting uses oxygen from air"
+  },
+  {
+    "stem": "Which reaction does not involve either oxidation or reduction?",
+    "options": [
+      "CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(g)",
+      "Cu²⁺(aq) + Zn(s) → Cu(s) + Zn²⁺(aq)",
+      "CuO(s) + H₂SO₄(aq) → CuSO₄(aq) + H₂O(l)",
+      "Zn(s) + H₂SO₄(aq) → ZnSO₄(aq) + H₂(g)"
+    ],
+    "correct": 2,
+    "explanation": "Copper(II) oxide reacting with sulfuric acid is neutralisation: copper stays as Cu²⁺ and no oxidation states change. Combustion and the two displacement/acid reactions all involve electron transfer — option C.",
+    "concept": "Non-redox reactions"
+  },
+  {
+    "stem": "What is not an example of oxidation?",
+    "options": [
+      "converting iron(III) salts into iron(II) salts",
+      "converting magnesium atoms into magnesium ions",
+      "dissolving of a copper anode during electrolysis",
+      "liberating chlorine from a chloride"
+    ],
+    "correct": 0,
+    "explanation": "Fe³⁺ → Fe²⁺ is gain of an electron, which is reduction, not oxidation. The other three all involve loss of electrons — option A.",
+    "concept": "Oxidation vs reduction examples"
+  },
+  {
+    "stem": "Which row in the table describes the processes occurring at the electrodes when molten sodium chloride is electrolysed?",
+    "optionsType": "table",
+    "tableHead": [
+      "anode (positive)",
+      "cathode (negative)"
+    ],
+    "options": [
+      [
+        "oxidation",
+        "reduction"
+      ],
+      [
+        "reduction",
+        "oxidation"
+      ],
+      [
+        "oxidation",
+        "oxidation"
+      ],
+      [
+        "reduction",
+        "reduction"
+      ]
+    ],
+    "correct": 0,
+    "explanation": "At the anode (positive), chloride ions lose electrons to form chlorine — oxidation. At the cathode (negative), sodium ions gain electrons to form sodium — reduction — option A.",
+    "concept": "Electrode processes in electrolysis"
+  },
+  {
+    "stem": "The ionic equation shows the reaction between potassium iodide and iron(III) chloride: 2Fe³⁺(aq) + 2I⁻(aq) → 2Fe²⁺(aq) + I₂(aq). Which terms describe the changes to the iron(III) ions and iodide ions?",
+    "optionsType": "table",
+    "tableHead": [
+      "iron(III) ions",
+      "iodide ions"
+    ],
+    "options": [
+      [
+        "oxidised",
+        "reduced"
+      ],
+      [
+        "oxidised",
+        "oxidised"
+      ],
+      [
+        "reduced",
+        "oxidised"
+      ],
+      [
+        "reduced",
+        "reduced"
+      ]
+    ],
+    "correct": 2,
+    "explanation": "Fe³⁺ gains an electron to become Fe²⁺, so iron(III) ions are reduced. Iodide ions lose electrons to form iodine, so they are oxidised — option C.",
+    "concept": "Oxidation and reduction in an ionic equation"
+  },
+  {
+    "stem": "A colourless gas is passed into each of three different solutions. Results: potassium iodide stays colourless; acidified potassium dichromate(VI) turns orange to green; acidified potassium manganate(VII) turns purple to colourless. What is the colourless gas?",
+    "options": [
+      "an acid",
+      "an alkali",
+      "an oxidising agent",
+      "a reducing agent"
+    ],
+    "correct": 3,
+    "explanation": "The gas reduces both dichromate(VI) (orange to green) and manganate(VII) (purple to colourless), so it is a reducing agent. It does not oxidise iodide ions, confirming it is not an oxidising agent — option D.",
+    "concept": "Tests for reducing agents"
+  },
+  {
+    "stem": "In which reaction is sulfur dioxide acting as an oxidising agent?",
+    "options": [
+      "SO₂ + 2H₂O + Cl₂ → H₂SO₄ + 2HCl",
+      "SO₂ + 2NaOH → Na₂SO₃ + H₂O",
+      "2SO₂ + O₂ → 2SO₃",
+      "SO₂ + 2H₂S → 2H₂O + 3S"
+    ],
+    "correct": 3,
+    "explanation": "An oxidising agent is itself reduced. In the reaction with H₂S, sulfur in SO₂ goes from +4 to 0 in sulfur, so SO₂ is reduced and oxidises H₂S. In A and C, SO₂ is oxidised, and B is an acid–alkali reaction — option D.",
+    "concept": "Sulfur dioxide as oxidising agent"
+  },
+  {
+    "stem": "Which process does not involve either oxidation or reduction?",
+    "options": [
+      "formation of ammonium sulfate from ammonia and sulfuric acid",
+      "formation of nitrogen monoxide from ammonia",
+      "formation of sulfuric acid from sulfur",
+      "formation of zinc from zinc blende (ZnS)"
+    ],
+    "correct": 0,
+    "explanation": "Ammonia reacting with sulfuric acid is neutralisation; nitrogen stays in oxidation state −3 in ammonium sulfate. The other processes all change oxidation states — option A.",
+    "concept": "Non-redox processes"
+  },
+  {
+    "stem": "Aqueous copper(II) sulfate is electrolysed using inert (carbon) electrodes. Which ionic equations show the reactions at the electrodes?",
+    "list": [
+      "Cu²⁺ + 2e⁻ → Cu",
+      "Cu → Cu²⁺ + 2e⁻",
+      "2H⁺ + 2e⁻ → H₂",
+      "4OH⁻ → 2H₂O + O₂ + 4e⁻"
+    ],
+    "options": [
+      "1 and 2 only",
+      "1 and 4 only",
+      "2 and 3 only",
+      "3 and 4 only"
+    ],
+    "correct": 1,
+    "explanation": "At the cathode, Cu²⁺ + 2e⁻ → Cu (equation 1), because copper is less reactive than hydrogen. At the anode, hydroxide ions are discharged: 4OH⁻ → 2H₂O + O₂ + 4e⁻ (equation 4) — option B.",
+    "concept": "Electrolysis of copper(II) sulfate solution"
+  },
+  {
+    "stem": "In which change is the nitrogen reduced?",
+    "options": [
+      "NH₃ to NO",
+      "NH₃ to NO₃⁻",
+      "N₂ to NH₃",
+      "N³⁻ to N₂"
+    ],
+    "correct": 2,
+    "explanation": "Nitrogen in N₂ has oxidation state 0 and in NH₃ it is −3, a decrease, so it is reduced (it gains hydrogen). In the other changes the oxidation state of nitrogen increases — option C.",
+    "concept": "Oxidation states of nitrogen"
+  },
+  {
+    "stem": "The reaction between hydrogen sulfide and sulfur dioxide is represented by the equation 2H₂S(g) + SO₂(g) → 2H₂O(l) + 3S(s). What occurs in this reaction?",
+    "options": [
+      "Both reactants are reduced.",
+      "The two reactants are neither oxidised nor reduced.",
+      "Hydrogen sulfide is oxidised and sulfur dioxide is reduced.",
+      "Sulfur dioxide is oxidised and hydrogen sulfide is reduced."
+    ],
+    "correct": 2,
+    "explanation": "Sulfur in H₂S goes from −2 to 0, so hydrogen sulfide is oxidised. Sulfur in SO₂ goes from +4 to 0, so sulfur dioxide is reduced — option C.",
+    "concept": "Oxidation and reduction in one reaction"
+  },
+  {
+    "stem": "Which change is an example of oxidation?",
+    "options": [
+      "chloride ions to chlorine atoms",
+      "copper(II) ions to copper atoms",
+      "iron(III) ions to iron(II) ions",
+      "oxygen atoms to oxide ions"
+    ],
+    "correct": 0,
+    "explanation": "Chloride ions lose electrons to form chlorine atoms, 2Cl⁻ → Cl₂ + 2e⁻, and loss of electrons is oxidation. The other three changes are gains of electrons, i.e. reduction — option A.",
+    "concept": "Oxidation as loss of electrons"
+  },
+  {
+    "stem": "Which of the reactions X, Y and Z involve oxidation? (X: ethanol → ethanoic acid; Y: ethanoic acid → sodium ethanoate; Z: ethanoic acid → ethyl ethanoate.)",
+    "image": "Scheme: ethanol C2H5OH converts by reaction X to ethanoic acid CH3CO2H, which converts by Y to sodium ethanoate CH3CO2Na and by Z to ethyl ethanoate CH3CO2C2H5",
+    "imageFile": "12-2.jpg",
+    "options": [
+      "X only",
+      "X and Y",
+      "Y only",
+      "Y and Z"
+    ],
+    "correct": 0,
+    "explanation": "Ethanol is oxidised to ethanoic acid in reaction X (gain of oxygen). Y is neutralisation of the acid to a salt and Z is esterification; neither involves oxidation — option A.",
+    "concept": "Oxidation of ethanol"
+  },
+  {
+    "stem": "Which compound, when added to aqueous iron(II) sulfate, takes part in a redox reaction?",
+    "options": [
+      "ammonia",
+      "barium chloride",
+      "acidified potassium dichromate(VI)",
+      "sodium hydroxide"
+    ],
+    "correct": 2,
+    "explanation": "Acidified potassium dichromate(VI) is an oxidising agent and oxidises Fe²⁺ to Fe³⁺, itself turning from orange to green. Ammonia and sodium hydroxide precipitate iron(II) hydroxide, and barium chloride precipitates barium sulfate — option C.",
+    "concept": "Oxidising iron(II) ions"
+  },
+  {
+    "stem": "The experiment is set up as shown and left until there is no further change. What is observed?",
+    "image": "A stoppered conical flask containing water with a purple crystal of potassium manganate(VII) at the bottom",
+    "imageFile": "12-3.jpg",
+    "options": [
+      "a colourless layer below a purple layer",
+      "a colourless liquid with the purple crystal unchanged",
+      "a purple layer below a colourless layer",
+      "a uniformly purple solution"
+    ],
+    "correct": 3,
+    "explanation": "The potassium manganate(VII) crystal dissolves and its purple particles diffuse throughout the water by random movement. Given enough time, the colour spreads evenly, giving a uniformly purple solution — option D.",
+    "concept": "Diffusion in solution"
+  },
+  {
+    "stem": "A colourless gas is passed into each of three different solutions. Results: potassium iodide stays colourless; acidified potassium dichromate(VI) turns orange to green; acidified potassium manganate(VII) turns purple to colourless. What is the colourless gas?",
+    "options": [
+      "an acid",
+      "an alkali",
+      "an oxidising agent",
+      "a reducing agent"
+    ],
+    "correct": 3,
+    "explanation": "The gas reduces dichromate(VI) from orange to green and manganate(VII) from purple to colourless, so it must be a reducing agent. It leaves potassium iodide colourless because it cannot oxidise iodide ions — option D.",
+    "concept": "Tests for reducing agents"
+  },
+  {
+    "stem": "Separate samples of hydrogen peroxide are added to aqueous potassium iodide and to acidified potassium dichromate(VI). The iodide ions are oxidised and dichromate(VI) ions are reduced. What colour changes are seen?",
+    "options": [
+      "potassium iodide: colourless to brown; acidified potassium dichromate(VI): purple to colourless",
+      "potassium iodide: brown to colourless; acidified potassium dichromate(VI): purple to colourless",
+      "potassium iodide: colourless to brown; acidified potassium dichromate(VI): orange to green",
+      "potassium iodide: brown to colourless; acidified potassium dichromate(VI): orange to green"
+    ],
+    "correct": 2,
+    "explanation": "Oxidising iodide ions produces brown iodine, so the solution turns colourless to brown. Reducing dichromate(VI) turns it from orange to green — option C.",
+    "concept": "Colour changes in redox tests"
+  },
+  {
+    "stem": "In which line in the table is all the information correct?",
+    "options": [
+      "reaction at electrode: 2X⁻ → X₂ + 2e⁻; electrode: cathode; product: metal",
+      "reaction at electrode: X⁺ + e⁻ → X; electrode: anode; product: metal",
+      "reaction at electrode: 2X⁻ → X₂ + 2e⁻; electrode: anode; product: non-metal",
+      "reaction at electrode: X⁺ + e⁻ → X; electrode: cathode; product: non-metal"
+    ],
+    "correct": 2,
+    "explanation": "Negative ions lose electrons at the anode (oxidation) to form a non-metal, e.g. 2Cl⁻ → Cl₂ + 2e⁻. Positive ions gain electrons at the cathode to form a metal — option C.",
+    "concept": "Electrode reactions and products"
+  },
+  {
+    "stem": "Small portions of aqueous potassium iodide and of acidified, aqueous potassium manganate(VII) were added to four solutions. Solution 1: potassium iodide colourless to red, manganate(VII) purple to colourless. Solution 2: potassium iodide colourless to red, manganate(VII) no change. Solution 3: potassium iodide no change, manganate(VII) purple to colourless. Solution 4: no change with either. Which solutions contained an oxidising agent?",
+    "options": [
+      "1 only",
+      "1 and 2 only",
+      "1 and 3 only",
+      "2 and 4 only"
+    ],
+    "correct": 1,
+    "explanation": "An oxidising agent oxidises iodide ions to iodine, turning potassium iodide red-brown; this happens with solutions 1 and 2. Solution 3 reduces manganate(VII), so it contains a reducing agent instead — option B.",
+    "concept": "Identifying oxidising agents from tests"
+  },
+  {
+    "stem": "Dilute sulfuric acid is electrolysed using inert electrodes. Which equation represents the reaction at the anode (+ve)?",
+    "options": [
+      "O²⁻ → O₂ + 2e⁻",
+      "2H⁺ + 2e⁻ → H₂",
+      "4OH⁻ → O₂ + 2H₂O + 4e⁻",
+      "SO₄²⁻ → O₂ + SO₂ + 2e⁻"
+    ],
+    "correct": 2,
+    "explanation": "At the anode, hydroxide ions from the water are discharged in preference to sulfate ions: 4OH⁻ → O₂ + 2H₂O + 4e⁻, giving oxygen. Hydrogen is produced at the cathode — option C.",
+    "concept": "Electrolysis of dilute sulfuric acid"
+  },
+  {
+    "stem": "Which series of changes includes both oxidation and reduction?",
+    "options": [
+      "C → CO → CO₂",
+      "PbO₂ → PbO → Pb",
+      "N₂ → NH₃ → NO",
+      "C₂H₂ → C₂H₄ → C₂H₆"
+    ],
+    "correct": 2,
+    "explanation": "N₂ → NH₃ is reduction (nitrogen gains hydrogen, oxidation state 0 to −3), while NH₃ → NO is oxidation (−3 to +2). The other series are oxidation only, reduction only, and reduction only respectively — option C.",
+    "concept": "Series with oxidation and reduction"
+  },
+  {
+    "stem": "Substance X liberates iodine from aqueous potassium iodide and decolourises acidified aqueous potassium manganate(VII). How is the behaviour of X described?",
+    "options": [
+      "as an oxidising agent only",
+      "as an oxidising agent and a reducing agent",
+      "as neither an oxidising agent nor a reducing agent",
+      "as a reducing agent only"
+    ],
+    "correct": 1,
+    "explanation": "Liberating iodine means X oxidises iodide ions, so X acts as an oxidising agent. Decolourising manganate(VII) means X reduces it, so X also acts as a reducing agent — option B.",
+    "concept": "Substances acting as both oxidising and reducing agents"
+  },
+  {
+    "stem": "When acidified potassium manganate(VII) is reduced, which colour change occurs?",
+    "options": [
+      "from colourless to purple",
+      "from green to orange",
+      "from orange to green",
+      "from purple to colourless"
+    ],
+    "correct": 3,
+    "explanation": "Acidified potassium manganate(VII) is purple, and on reduction to Mn²⁺ it becomes colourless. Orange to green is the dichromate(VI) change — option D.",
+    "concept": "Manganate(VII) colour change on reduction"
+  }
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount');
+  const progressLabel = document.getElementById('quiz-progress-label');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items');
+    const reviseBox = document.getElementById('revise-list');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items"></ul>';
+      document.getElementById('revise-items').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start').addEventListener('click', () => {
+    document.getElementById('quiz-intro').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-intro').classList.add('active');
+  });
+
 </script>
 </body>
 </html>

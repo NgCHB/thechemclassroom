@@ -638,7 +638,33 @@
     </div>
   </section>
 
-  <section class="panel" id="practice" role="tabpanel"></section>
+  <section class="panel" id="practice" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro">
+      <div class="kicker">Practice quiz</div>
+      <h2>Qualitative Analysis — 48 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start">Start quiz</button>
+    </div>
+
+    <div id="quiz-play">
+      <div class="quiz-progress" id="quiz-progress-label">Question 1 of 48</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+      <div id="quiz-card-mount"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big">0 / 48</div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <div class="revise-list" id="revise-list">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart">Restart quiz</button>
+    </div>
+
+  </section>
 
 </main>
 
@@ -675,6 +701,549 @@
 
   // Load the video for whichever panel starts active (L1) as soon as the page loads.
   loadPanelVideo(document.querySelector('.panel.active'));
+
+  /* ---------- Quiz data ---------- */
+  const imgIconSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+
+// Chapter 11 Qualitative Analysis — practice quiz data.
+// Converted 2026-12-26 from quiz-source/19.pdf (Save My Exams O Level
+// "Identification of ions and gases" question paper, 48 questions, in
+// PDF order with options A-D in PDF order). Answer keys from
+// quiz-source/keys.txt line 19, each verified against the chemistry —
+// no discrepancies found. No questions omitted (none on the omitted
+// topics). "Sulfur/sulfate" spelling used consistently.
+// Diagram images cropped from the PDF into site/images/:
+// Q26 chlorine displacement apparatus 11-1.jpg, Q31 gas preparation
+// apparatus 11-2.jpg. Other diagrams/tables transcribed as text/list.
+const quizData = [
+  {
+    stem: "Four gas jars each contain one of the gases ammonia, chlorine, hydrogen chloride and oxygen. A strip of damp blue litmus paper and a strip of damp red litmus paper are placed in each jar. In which gas jar will both the damp blue litmus paper and the damp red litmus paper change colour?",
+    options: ["ammonia", "chlorine", "hydrogen chloride", "oxygen"],
+    correct: 1,
+    explanation: "Chlorine bleaches damp litmus paper, so both the blue and the red strips lose their colour. Ammonia only turns red litmus blue, hydrogen chloride only turns blue litmus red, and oxygen has no effect on either — option B.",
+    concept: "Chlorine bleaching damp litmus paper"
+  },
+  {
+    stem: "The scheme shows a sequence of reactions starting from compound Y. Y reacts with excess nitric acid, HNO₃(aq), to give a gas and a colourless solution. Adding sodium hydroxide, NaOH(aq), to the solution gives a white precipitate that is insoluble in excess NaOH(aq). What could compound Y be?",
+    options: ["aluminium sulfate", "calcium carbonate", "copper(II) carbonate", "zinc carbonate"],
+    correct: 1,
+    explanation: "A gas with acid means Y is a carbonate, ruling out aluminium sulfate. The solution is colourless, so it cannot contain copper(II) ions, and the white precipitate with NaOH is insoluble in excess, which fits calcium hydroxide but not zinc hydroxide (which dissolves in excess). So Y is calcium carbonate — option B.",
+    concept: "Identifying a carbonate from a reaction scheme"
+  },
+  {
+    stem: "A student mixed together aqueous solutions of Y and Z. A white precipitate formed. Which could not be Y and Z?",
+    optionsType: "table",
+    tableHead: ["Y", "Z"],
+    options: [["hydrochloric acid", "silver nitrate"], ["hydrochloric acid", "sodium nitrate"], ["sodium chloride", "lead(II) nitrate"], ["sodium chloride", "silver nitrate"]],
+    correct: 1,
+    explanation: "Chloride ions give white precipitates with silver nitrate (silver chloride) and with lead(II) nitrate (lead(II) chloride), so A, C and D all form precipitates. Hydrochloric acid with sodium nitrate gives soluble sodium chloride and nitric acid, so no precipitate forms — option B.",
+    concept: "White precipitate tests for chloride ions"
+  },
+  {
+    stem: "A liquid reacts with each of sodium carbonate, potassium hydroxide and ethanol. What is the liquid?",
+    options: ["aqueous ammonia", "ethanoic acid", "ethyl ethanoate", "sodium hydroxide"],
+    correct: 1,
+    explanation: "Ethanoic acid reacts with sodium carbonate (effervescence), neutralises potassium hydroxide, and reacts with ethanol to form an ester. Aqueous ammonia and sodium hydroxide are alkalis and would not react with potassium hydroxide, and ethyl ethanoate does not react with sodium carbonate — option B.",
+    concept: "Reactions of ethanoic acid"
+  },
+  {
+    stem: "Which compound, on combustion, never forms carbon?",
+    options: ["carbon monoxide", "ethanol", "ethene", "methane"],
+    correct: 0,
+    explanation: "Carbon monoxide burns to form carbon dioxide only: 2CO + O₂ → 2CO₂. Ethanol, ethene and methane are hydrocarbons (or contain hydrogen and carbon) and can burn incompletely to form carbon (soot) — option A.",
+    concept: "Combustion of carbon monoxide"
+  },
+  {
+    stem: "Which compound when in aqueous solution will produce a red-brown precipitate on the addition of an aqueous solution of Fe³⁺ ions?",
+    options: ["hydrogen chloride", "sodium chloride", "sodium hydroxide", "sulfur trioxide"],
+    correct: 2,
+    explanation: "Iron(III) ions react with hydroxide ions to form a red-brown precipitate of iron(III) hydroxide, Fe(OH)₃. Sodium hydroxide provides the hydroxide ions; the other compounds are acidic or neutral and give no precipitate — option C.",
+    concept: "Test for iron(III) ions with sodium hydroxide"
+  },
+  {
+    stem: "Sulfur is burnt in air. Which statement about this reaction is correct?",
+    options: ["The gas formed turns aqueous potassium dichromate(VI) from green to orange.", "The product is used as a food preservative.", "The reaction is endothermic.", "The reaction is reversible."],
+    correct: 1,
+    explanation: "Sulfur burns exothermically and irreversibly to form sulfur dioxide, which is used as a food preservative. Sulfur dioxide turns acidified potassium dichromate(VI) from orange to green, not green to orange — option B.",
+    concept: "Sulfur dioxide as a food preservative"
+  },
+  {
+    stem: "In which pair do neither of the gases change the colour of damp blue litmus paper?",
+    options: ["ammonia and hydrogen", "ammonia and hydrogen chloride", "carbon dioxide and chlorine", "carbon dioxide and sulfur dioxide"],
+    correct: 0,
+    explanation: "Ammonia is alkaline, so it leaves blue litmus blue (it turns red litmus blue), and hydrogen has no effect on litmus. Hydrogen chloride, carbon dioxide, chlorine and sulfur dioxide are all acidic (chlorine also bleaches), so they change blue litmus — option A.",
+    concept: "Effect of gases on damp blue litmus paper"
+  },
+  {
+    stem: "Aqueous silver nitrate is added to separate solutions of potassium chloride and sodium iodide. What are the colours of the precipitates formed?",
+    optionsType: "table",
+    tableHead: ["colour of precipitate formed with chloride", "colour of precipitate formed with iodide"],
+    options: [["white", "white"], ["white", "yellow"], ["yellow", "white"], ["yellow", "yellow"]],
+    correct: 1,
+    explanation: "Silver chloride is a white precipitate, whereas silver iodide is a yellow precipitate. These colours are used to distinguish chloride from iodide ions — option B.",
+    concept: "Silver nitrate test for halide ions"
+  },
+  {
+    stem: "When pure gas X was passed over heated copper(II) oxide, the copper(II) oxide turned pink and the limewater stayed colourless. A colourless liquid formed in the cooled part of the apparatus. What is gas X?",
+    options: ["carbon dioxide", "carbon monoxide", "hydrogen", "nitrogen"],
+    correct: 2,
+    explanation: "The black copper(II) oxide turned pink because it was reduced to copper metal. The colourless liquid formed is water, showing the reducing gas was hydrogen: CuO + H₂ → Cu + H₂O. Carbon monoxide would produce carbon dioxide, which would turn limewater cloudy — option C.",
+    concept: "Hydrogen reducing copper(II) oxide"
+  },
+  {
+    stem: "The addition of dilute acid to a solution containing the anion Q and the subsequent use of limewater can be used to identify the anion Q. What is Q?",
+    options: ["a carbonate", "a chloride", "an iodide", "a sulfate"],
+    correct: 0,
+    explanation: "Dilute acid reacts with a carbonate to release carbon dioxide gas, which turns limewater cloudy. Chlorides, iodides and sulfates give no gas with dilute acid that affects limewater — option A.",
+    concept: "Test for carbonate ions"
+  },
+  {
+    stem: "Which ion reacts with aqueous ammonia to give a precipitate that dissolves in an excess of ammonia?",
+    options: ["Al³⁺(aq)", "Fe²⁺(aq)", "Fe³⁺(aq)", "Zn²⁺(aq)"],
+    correct: 3,
+    explanation: "Zinc ions give a white precipitate of zinc hydroxide with aqueous ammonia, and this precipitate dissolves in excess ammonia. Aluminium, iron(II) and iron(III) hydroxides are insoluble in excess ammonia — option D.",
+    concept: "Test for zinc ions with aqueous ammonia"
+  },
+  {
+    stem: "Which statement about aqueous sodium chloride is correct?",
+    options: ["It contains sodium atoms.", "It contains two different types of molecules.", "It does not conduct electricity.", "It forms a white precipitate when added to aqueous silver nitrate."],
+    correct: 3,
+    explanation: "Aqueous sodium chloride contains Na⁺ and Cl⁻ ions (not atoms or molecules), and the mobile ions conduct electricity. The chloride ions react with silver nitrate to form a white precipitate of silver chloride — option D.",
+    concept: "Ions in aqueous sodium chloride"
+  },
+  {
+    stem: "Substance Q is a soluble salt. An aqueous solution of Q is tested as shown. What is Q?",
+    list: ["Warm Q with aqueous sodium hydroxide — alkaline gas given off, no precipitate formed.", "To Q add dilute nitric acid and barium nitrate solution — white precipitate forms."],
+    options: ["ammonium chloride", "ammonium sulfate", "zinc chloride", "zinc sulfate"],
+    correct: 1,
+    explanation: "An alkaline gas (ammonia) on warming with sodium hydroxide shows Q contains ammonium ions, NH₄⁺, and no precipitate rules out zinc. The white precipitate with acidified barium nitrate shows sulfate ions, SO₄²⁻, are present. So Q is ammonium sulfate — option B.",
+    concept: "Identifying ammonium sulfate from tests"
+  },
+  {
+    stem: "A mixture of two gases has no effect on either damp blue litmus paper or damp red litmus paper. Which gases are present in the mixture?",
+    options: ["ammonia and oxygen", "carbon dioxide and sulfur dioxide", "chlorine and hydrogen", "hydrogen and oxygen"],
+    correct: 3,
+    explanation: "Hydrogen and oxygen are both neutral gases with no effect on litmus paper. Ammonia turns red litmus blue, carbon dioxide and sulfur dioxide turn blue litmus red, and chlorine bleaches litmus — option D.",
+    concept: "Neutral gases and litmus paper"
+  },
+  {
+    stem: "Aqueous ammonium chloride is warmed with solution X. A gas, Y, is produced and moist litmus paper held at the mouth of the tube changes colour. What are solution X and gas Y?",
+    optionsType: "table",
+    tableHead: ["solution X", "gas Y"],
+    options: [["aqueous sodium hydroxide", "ammonia"], ["aqueous sodium hydroxide", "chlorine"], ["dilute sulfuric acid", "ammonia"], ["dilute sulfuric acid", "chlorine"]],
+    correct: 0,
+    explanation: "Ammonium salts release ammonia gas when warmed with an alkali such as aqueous sodium hydroxide, and ammonia turns moist red litmus blue. Dilute sulfuric acid would not release a gas from ammonium chloride — option A.",
+    concept: "Test for ammonium ions"
+  },
+  {
+    stem: "A student tested a solution by adding aqueous sodium hydroxide. A precipitate was not seen because the reagent was added too quickly. What could not have been present in the solution?",
+    options: ["Al³⁺", "Ca²⁺", "NH₄⁺", "Zn²⁺"],
+    correct: 1,
+    explanation: "Aluminium and zinc hydroxides dissolve in excess sodium hydroxide, so adding the reagent too quickly could dissolve the precipitate before it is seen, and ammonium ions give no precipitate. Calcium hydroxide is insoluble in excess sodium hydroxide, so its white precipitate would still have been seen — option B.",
+    concept: "Precipitates dissolving in excess sodium hydroxide"
+  },
+  {
+    stem: "A solution of fertiliser was tested: excess aqueous sodium hydroxide was added and the mixture warmed. A green precipitate formed, and moist red litmus paper held at the mouth of the tube turned blue. Which ions must be present in the fertiliser?",
+    options: ["Fe²⁺ and SO₄²⁻", "Fe³⁺ and NO₃⁻", "NH₄⁺ and Fe²⁺", "NH₄⁺ and NO₃⁻"],
+    correct: 2,
+    explanation: "A green precipitate with sodium hydroxide shows iron(II) ions, Fe²⁺ (iron(III) would give a red-brown precipitate). The gas turning red litmus blue is ammonia, showing ammonium ions, NH₄⁺, are present — option C.",
+    concept: "Identifying iron(II) and ammonium ions"
+  },
+  {
+    stem: "The labels fell off two bottles each containing a colourless solution, one of which was sodium carbonate solution and the other was sodium chloride solution. The addition of which solution to a sample from each bottle would most readily enable the bottles to be correctly relabelled?",
+    options: ["ammonia", "hydrochloric acid", "lead(II) nitrate", "sodium hydroxide"],
+    correct: 1,
+    explanation: "Hydrochloric acid effervesces with sodium carbonate, releasing carbon dioxide, but has no visible effect on sodium chloride. Ammonia and sodium hydroxide give no visible change with either, and lead(II) nitrate gives a white precipitate with both — option B.",
+    concept: "Distinguishing carbonate from chloride solutions"
+  },
+  {
+    stem: "Ammonium sulfate and potassium sulfate are salts which can be found in fertilisers. A sample of a fertiliser is warmed with aqueous sodium hydroxide and a gas with pH 10 is given off. Which salt must be in the fertiliser and which gas is given off?",
+    optionsType: "table",
+    tableHead: ["salt in fertiliser", "name of gas"],
+    options: [["ammonium sulfate", "ammonia"], ["ammonium sulfate", "sulfur dioxide"], ["potassium sulfate", "ammonia"], ["potassium sulfate", "sulfur dioxide"]],
+    correct: 0,
+    explanation: "A gas with pH 10 is alkaline, so it is ammonia, released when an ammonium salt is warmed with sodium hydroxide. The fertiliser must contain ammonium sulfate — option A.",
+    concept: "Ammonia from ammonium fertilisers"
+  },
+  {
+    stem: "A sample of tap water gave a white precipitate with acidified silver nitrate. What does this show about the tap water?",
+    options: ["It contained chloride.", "It contained harmful microbes.", "It contained nitrates.", "It had not been filtered."],
+    correct: 0,
+    explanation: "Acidified silver nitrate is the test for chloride ions, giving a white precipitate of silver chloride. The test says nothing about microbes, nitrates or filtration — option A.",
+    concept: "Test for chloride ions in water"
+  },
+  {
+    stem: "Which is an anion that is present in the solution formed when an excess of dilute hydrochloric acid is added to calcium carbonate?",
+    options: ["Ca²⁺", "Cl⁻", "CO₃²⁻", "H⁺"],
+    correct: 1,
+    explanation: "The acid reacts with the carbonate to form calcium chloride solution, carbon dioxide and water, so the carbonate ions are used up. The solution contains Ca²⁺ and H⁺ cations and Cl⁻ anions, so the anion present is Cl⁻ — option B.",
+    concept: "Ions formed when acid reacts with a carbonate"
+  },
+  {
+    stem: "A metal reacts with dilute hydrochloric acid to produce a gas. What is used to identify this gas?",
+    options: ["a glowing splint", "a lighted splint", "damp blue litmus paper", "limewater"],
+    correct: 1,
+    explanation: "Metals reacting with dilute hydrochloric acid produce hydrogen gas. Hydrogen is identified with a lighted splint, which burns with a squeaky pop — option B.",
+    concept: "Test for hydrogen gas"
+  },
+  {
+    stem: "Titration of an acid against a base is a method often used in the preparation of salts. Which properties of the acid, the base and the salt are required if this method is to be used?",
+    options: ["acid insoluble, base insoluble, salt insoluble", "acid soluble, base insoluble, salt insoluble", "acid soluble, base soluble, salt insoluble", "acid soluble, base soluble, salt soluble"],
+    correct: 3,
+    explanation: "Titration requires both reactants to be in solution so that exact volumes can be measured, and the salt formed must be soluble so it stays in solution until crystallisation. So the acid, base and salt must all be soluble — option D.",
+    concept: "Titration for preparing soluble salts"
+  },
+  {
+    stem: "Substance X dissolves in water to form a colourless solution. This solution reacts with aqueous lead(II) nitrate in the presence of dilute nitric acid to give a yellow precipitate. What is substance X?",
+    options: ["calcium iodide", "copper(II) chloride", "iron(II) iodide", "sodium chloride"],
+    correct: 0,
+    explanation: "A yellow precipitate with lead(II) nitrate is lead(II) iodide, showing X contains iodide ions. Iron(II) iodide would give a pale green solution, not colourless, so X is calcium iodide — option A.",
+    concept: "Test for iodide ions with lead(II) nitrate"
+  },
+  {
+    stem: "Using the apparatus shown, chlorine is passed through the tube. The potassium iodide is gently heated. After a short time, coloured substances are seen at P, Q and R. What are these coloured substances?",
+    image: "Chlorine gas passed through a tube containing potassium bromide, then gently heated potassium iodide, with regions P (between the two solids), Q and R (beyond the potassium iodide) marked",
+    imageFile: "11-1.jpg",
+    options: ["at P green gas, at Q red-brown vapour, at R violet vapour", "at P green gas, at Q violet vapour, at R black solid", "at P red-brown vapour, at Q violet vapour, at R black solid", "at P violet vapour, at Q red-brown vapour, at R red-brown vapour"],
+    correct: 2,
+    explanation: "Chlorine displaces bromine from potassium bromide, so red-brown bromine vapour is seen at P. Chlorine (and bromine) then displace iodine from potassium iodide; on gentle heating the iodine forms violet vapour at Q and condenses as a black solid at R — option C.",
+    concept: "Halogen displacement reactions"
+  },
+  {
+    stem: "Carbon dioxide and carbon monoxide are both",
+    options: ["absorbed by sodium hydroxide.", "colourless.", "inflammable in air.", "lighter than air."],
+    correct: 1,
+    explanation: "Both carbon dioxide and carbon monoxide are colourless gases. Only carbon dioxide is absorbed by sodium hydroxide, only carbon monoxide is inflammable, and carbon dioxide is denser than air — option B.",
+    concept: "Properties of carbon dioxide and carbon monoxide"
+  },
+  {
+    stem: "Which reagent could be used to distinguish between dilute nitric acid and dilute hydrochloric acid?",
+    options: ["aqueous barium chloride", "aqueous silver nitrate", "aqueous sodium hydroxide", "copper(II) carbonate"],
+    correct: 1,
+    explanation: "Aqueous silver nitrate gives a white precipitate of silver chloride with hydrochloric acid but no precipitate with nitric acid. Sodium hydroxide and copper(II) carbonate react in the same way with both acids, and barium chloride gives no precipitate with either — option B.",
+    concept: "Distinguishing nitric acid from hydrochloric acid"
+  },
+  {
+    stem: "Which is a property of aqueous potassium iodide?",
+    options: ["It does not conduct electricity.", "It is a purple solution.", "It is decolourised by chlorine.", "It reacts with aqueous bromine to form iodine."],
+    correct: 3,
+    explanation: "Bromine is more reactive than iodine, so aqueous bromine displaces iodine from potassium iodide. Potassium iodide solution is colourless and conducts electricity, and chlorine turns it brown by forming iodine rather than decolourising it — option D.",
+    concept: "Halogen displacement from potassium iodide"
+  },
+  {
+    stem: "Solution X contains a simple salt. The table shows the results of some tests on solution X. What is the name of the salt in solution X?",
+    list: ["Addition of aqueous sodium hydroxide — green precipitate forms.", "Addition of acidified barium nitrate — white precipitate forms."],
+    options: ["iron(II) chloride", "iron(III) chloride", "iron(II) sulfate", "iron(III) sulfate"],
+    correct: 2,
+    explanation: "A green precipitate with sodium hydroxide shows iron(II) ions (iron(III) gives a red-brown precipitate). A white precipitate with acidified barium nitrate shows sulfate ions. So the salt is iron(II) sulfate — option C.",
+    concept: "Identifying iron(II) sulfate from tests"
+  },
+  {
+    stem: "The diagram shows a simple laboratory apparatus for the preparation and collection of a dry gas. The gas is dried with anhydrous calcium chloride and collected in an inverted gas jar. What is the gas?",
+    image: "Apparatus: a flask containing solid and liquid with a thistle funnel, connected to a U-tube of anhydrous calcium chloride, with the delivery tube leading up into an inverted gas jar",
+    imageFile: "11-2.jpg",
+    options: ["carbon dioxide", "chlorine", "hydrogen", "hydrogen chloride"],
+    correct: 2,
+    explanation: "The gas is collected in an inverted jar, so it is less dense than air, and it is made in a flask from a solid and a liquid (acid). This fits hydrogen, made from a metal and dilute acid. Carbon dioxide and chlorine are denser than air and would be collected in an upright jar — option C.",
+    concept: "Collecting hydrogen gas"
+  },
+  {
+    stem: "Gas X has the following properties. What is gas X?",
+    list: ["It has no effect either on damp red litmus paper or on damp blue litmus paper.", "It puts out both a glowing splint and a burning splint."],
+    options: ["ammonia", "carbon dioxide", "chlorine", "nitrogen"],
+    correct: 3,
+    explanation: "Nitrogen is neutral, so it does not affect litmus paper, and it does not support combustion, so it puts out splints. Carbon dioxide also puts out splints but turns damp blue litmus red, ammonia turns red litmus blue, and chlorine bleaches litmus — option D.",
+    concept: "Identifying nitrogen gas"
+  },
+  {
+    stem: "Solid ammonium chloride decomposes on heating: NH₄Cl(s) → NH₃(g) + HCl(g). The gases diffuse up a tube through a porous plug towards damp red litmus paper at the top. Which change occurs to the damp red litmus paper in the experiment?",
+    options: ["remains red", "turns blue and is then bleached", "turns blue and remains blue", "turns blue and then turns red"],
+    correct: 3,
+    explanation: "Ammonia molecules are lighter and diffuse faster than hydrogen chloride, so ammonia reaches the litmus first and turns it blue. The hydrogen chloride arrives later and turns the litmus back to red — option D.",
+    concept: "Diffusion of ammonia and hydrogen chloride"
+  },
+  {
+    stem: "Compound X reacts with some metals to liberate hydrogen and is used to make fertilisers. It gives a white precipitate when added to aqueous barium nitrate. What is X?",
+    options: ["ammonium sulfate", "hydrochloric acid", "potassium nitrate", "sulfuric acid"],
+    correct: 3,
+    explanation: "Reacting with metals to liberate hydrogen shows X is an acid, and the white precipitate with barium nitrate shows it contains sulfate ions. Sulfuric acid is also used to make fertilisers — option D.",
+    concept: "Identifying sulfuric acid"
+  },
+  {
+    stem: "An aqueous solution of zinc chloride is tested with various reagents. Which observation is correct?",
+    options: ["Acidified barium nitrate solution gives a white precipitate.", "Aqueous ammonia gives a white precipitate soluble in excess of the reagent.", "Copper turnings precipitate zinc.", "Sodium hydroxide solution gives a white precipitate insoluble in excess of the reagent."],
+    correct: 1,
+    explanation: "Zinc ions give a white precipitate of zinc hydroxide with aqueous ammonia, which dissolves in excess ammonia. There are no sulfate ions for the barium nitrate test, copper is less reactive than zinc so cannot displace it, and zinc hydroxide also dissolves in excess sodium hydroxide — option B.",
+    concept: "Tests on zinc chloride solution"
+  },
+  {
+    stem: "Which cation, on reaction with aqueous sodium hydroxide, forms a precipitate that dissolves in excess sodium hydroxide?",
+    options: ["Ca²⁺", "Cu²⁺", "Fe³⁺", "Zn²⁺"],
+    correct: 3,
+    explanation: "Zinc hydroxide is a white precipitate that dissolves in excess sodium hydroxide (aluminium and lead(II) hydroxides behave the same way). Calcium, copper(II) and iron(III) hydroxides are insoluble in excess sodium hydroxide — option D.",
+    concept: "Zinc hydroxide dissolving in excess sodium hydroxide"
+  },
+  {
+    stem: "Element R reacts with oxygen to form a gas, T. T changes the colour of damp litmus paper from blue to red. T is used to kill bacteria in the preservation of dried fruit. What is R?",
+    options: ["carbon", "chlorine", "nitrogen", "sulfur"],
+    correct: 3,
+    explanation: "Sulfur burns in oxygen to form sulfur dioxide, an acidic gas that turns damp blue litmus red. Sulfur dioxide is used as a preservative, including for dried fruit — option D.",
+    concept: "Sulfur dioxide as a preservative"
+  },
+  {
+    stem: "An aqueous solution of compound X reacts with aqueous sodium hydroxide to form a green precipitate and then aluminium powder is added. The mixture is heated and a gas that turns damp red litmus paper blue is given off. What is X?",
+    options: ["ammonium nitrate", "copper(II) chloride", "iron(II) nitrate", "iron(III) chloride"],
+    correct: 2,
+    explanation: "A green precipitate with sodium hydroxide shows iron(II) ions. Heating with aluminium and sodium hydroxide releases ammonia from nitrate ions, so X also contains nitrate. X is iron(II) nitrate — option C.",
+    concept: "Identifying iron(II) nitrate from tests"
+  },
+  {
+    stem: "The scheme shows some reactions of a compound Y. Y reacts with excess nitric acid, HNO₃(aq), to give a gas and a colourless solution. Adding sodium hydroxide, NaOH(aq), to the solution gives a white precipitate that is insoluble in excess NaOH(aq). What could the compound Y be?",
+    options: ["aluminium sulfate", "calcium carbonate", "copper(II) carbonate", "zinc carbonate"],
+    correct: 1,
+    explanation: "The gas with acid shows Y is a carbonate, the colourless solution rules out copper(II), and the white precipitate insoluble in excess NaOH fits calcium hydroxide rather than zinc hydroxide, which dissolves in excess. Y is calcium carbonate — option B.",
+    concept: "Identifying a carbonate from a reaction scheme"
+  },
+  {
+    stem: "A student adds aqueous sodium hydroxide or aqueous ammonia to aqueous solutions of four different metal compounds. Which solution contains Zn²⁺ ions?",
+    options: ["NaOH: precipitate, dissolves in excess; NH₃: precipitate, dissolves in excess", "NaOH: precipitate, dissolves in excess; NH₃: precipitate, remains in excess", "NaOH: precipitate, remains in excess; NH₃: no precipitate", "NaOH: no precipitate; NH₃: no precipitate"],
+    correct: 0,
+    explanation: "Zinc hydroxide is a white precipitate that dissolves in excess of both sodium hydroxide and aqueous ammonia. This combination distinguishes Zn²⁺ from Al³⁺ and Pb²⁺, whose precipitates do not dissolve in excess ammonia — option A.",
+    concept: "Distinguishing zinc ions with NaOH and ammonia"
+  },
+  {
+    stem: "The results of tests carried out on compound X are shown. What is compound X?",
+    list: ["Dilute hydrochloric acid added — gas given off which turned limewater cloudy.", "Warm with aqueous sodium hydroxide — gas evolved which turned red litmus blue."],
+    options: ["ammonium carbonate", "ammonium nitrate", "calcium carbonate", "calcium nitrate"],
+    correct: 0,
+    explanation: "The gas turning limewater cloudy is carbon dioxide, showing X is a carbonate. The gas turning red litmus blue is ammonia, showing X contains ammonium ions. X is ammonium carbonate — option A.",
+    concept: "Identifying ammonium carbonate from tests"
+  },
+  {
+    stem: "Two tests are carried out on a solution of compound X. What is compound X?",
+    list: ["Add nitric acid followed by aqueous silver nitrate — white precipitate formed.", "Excess aqueous sodium hydroxide added — white precipitate formed that does not re-dissolve."],
+    options: ["aluminium chloride", "aluminium sulfate", "calcium chloride", "calcium sulfate"],
+    correct: 2,
+    explanation: "The white precipitate with acidified silver nitrate shows chloride ions are present. The white precipitate with excess sodium hydroxide that does not re-dissolve fits calcium hydroxide; aluminium hydroxide would dissolve in excess. X is calcium chloride — option C.",
+    concept: "Identifying calcium chloride from tests"
+  },
+  {
+    stem: "When chlorine water is added to a colourless solution of X, a dark brown solution is obtained. What is X?",
+    options: ["KCl", "KI", "NaBr", "NaF"],
+    correct: 1,
+    explanation: "Chlorine displaces iodine from potassium iodide, and the iodine formed gives a dark brown solution. With sodium bromide the bromine formed gives an orange solution, and chlorine does not displace chlorine or fluorine from KCl or NaF — option B.",
+    concept: "Chlorine displacing iodine"
+  },
+  {
+    stem: "One mole of compound X gives three moles of ions in aqueous solution. X reacts with ammonium carbonate to give an acidic gas. What is compound X?",
+    options: ["calcium hydroxide", "ethanoic acid", "sodium hydroxide", "sulfuric acid"],
+    correct: 3,
+    explanation: "Sulfuric acid ionises to give three moles of ions per mole: 2H⁺ and SO₄²⁻. It also reacts with ammonium carbonate to release carbon dioxide, an acidic gas. Calcium hydroxide and sodium hydroxide are alkalis and would release ammonia, not an acidic gas — option D.",
+    concept: "Ions from sulfuric acid"
+  },
+  {
+    stem: "A pale green solution X gives a green precipitate with excess aqueous sodium hydroxide. An alkaline gas is only given off when the mixture is warmed with powdered aluminium. Which ions does X contain?",
+    options: ["ammonium and copper(II)", "ammonium and iron(III)", "copper(II) and nitrate", "iron(II) and nitrate"],
+    correct: 3,
+    explanation: "A pale green solution and green precipitate show iron(II) ions. Ammonia is released only when aluminium is added, which is the test for nitrate ions; ammonium ions would release ammonia with sodium hydroxide alone. X contains iron(II) and nitrate ions — option D.",
+    concept: "Identifying iron(II) and nitrate ions"
+  },
+  {
+    stem: "The diagrams show mixtures of chemicals that react to produce gases, each with damp litmus paper at the mouth of the tube. In which reaction will the litmus paper change colour?",
+    options: ["damp blue litmus paper; dilute hydrochloric acid + zinc", "damp red litmus paper; dilute hydrochloric acid + sodium carbonate", "damp blue litmus paper; aqueous sodium hydroxide + ammonium chloride", "damp red litmus paper; aqueous sodium hydroxide + sodium nitrate and aluminium"],
+    correct: 3,
+    explanation: "Sodium hydroxide, aluminium and a nitrate produce ammonia, which turns damp red litmus blue. Hydrogen (A) has no effect on litmus, carbon dioxide (B) leaves red litmus red, and ammonia (C) leaves blue litmus blue — option D.",
+    concept: "Ammonia turning red litmus blue"
+  },
+  {
+    stem: "The table shows the results of two tests carried out on separate portions of a solution of salt X. What is X?",
+    list: ["Test 1: acidified aqueous barium nitrate added — white precipitate.", "Test 2: aqueous sodium hydroxide added — white precipitate soluble in an excess of aqueous sodium hydroxide."],
+    options: ["calcium chloride", "iron(II) sulfate", "lead(II) nitrate", "zinc sulfate"],
+    correct: 3,
+    explanation: "The white precipitate with acidified barium nitrate shows sulfate ions. The white precipitate with sodium hydroxide that dissolves in excess shows zinc (or aluminium or lead(II)) ions; of the options, only zinc sulfate fits both tests — option D.",
+    concept: "Identifying zinc sulfate from tests"
+  },
+  {
+    stem: "A salt is dissolved in water. The results of two separate tests on it are shown in the table. What is the salt?",
+    list: ["Test 1: add aqueous ammonia — a white precipitate which dissolves when an excess of aqueous ammonia is added.", "Test 2: add dilute nitric acid then aqueous barium nitrate — a white precipitate."],
+    options: ["aluminium chloride", "aluminium sulfate", "zinc chloride", "zinc sulfate"],
+    correct: 3,
+    explanation: "A white precipitate with ammonia that dissolves in excess ammonia is the test for zinc ions (aluminium hydroxide does not dissolve in excess ammonia). The white precipitate with acidified barium nitrate shows sulfate ions. The salt is zinc sulfate — option D.",
+    concept: "Identifying zinc sulfate from tests"
+  }
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount');
+  const progressLabel = document.getElementById('quiz-progress-label');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items');
+    const reviseBox = document.getElementById('revise-list');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items"></ul>';
+      document.getElementById('revise-items').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start').addEventListener('click', () => {
+    document.getElementById('quiz-intro').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-intro').classList.add('active');
+  });
+
 </script>
 </body>
 </html>

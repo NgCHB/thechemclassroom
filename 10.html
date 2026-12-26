@@ -614,7 +614,33 @@
     </div>
   </section>
 
-  <section class="panel" id="practice" role="tabpanel"></section>
+  <section class="panel" id="practice" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro">
+      <div class="kicker">Practice quiz</div>
+      <h2>Ammonia — 17 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start">Start quiz</button>
+    </div>
+
+    <div id="quiz-play">
+      <div class="quiz-progress" id="quiz-progress-label">Question 1 of 17</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+      <div id="quiz-card-mount"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big">0 / 17</div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <div class="revise-list" id="revise-list">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart">Restart quiz</button>
+    </div>
+
+  </section>
 
 </main>
 
@@ -651,6 +677,326 @@
 
   // Load the video for whichever panel starts active (L1) as soon as the page loads.
   loadPanelVideo(document.querySelector('.panel.active'));
+
+  /* ---------- Quiz data ---------- */
+  const imgIconSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+
+// Chapter 10 Ammonia — practice quiz data.
+// Converted 2026-12-26 from quiz-source/25.pdf (Save My Exams O Level
+// "Properties and Uses of Ammonia", 17 questions, in PDF order with
+// options A-D in PDF order). Answer keys from quiz-source/keys.txt
+// line 25: DBACBCDCABADBDBBB — all verified against the chemistry,
+// no discrepancies. No questions omitted: the paper contains no
+// equilibrium-shift questions (Q3 mentions eutrophication and Q4 the
+// Contact process only as distractors; Q12/Q15 test neutralisation
+// and ammonia's alkalinity, so all are kept).
+// "Sulfur" spelling used consistently in text (the PDF uses sulphur;
+// cropped diagrams retain the original spelling).
+// Diagram images cropped from the PDF into site/images/:
+// Q1 fertiliser flow chart 10-1.jpg, Q8 ammonia manufacture 10-2.jpg,
+// Q12 ammonium sulfate stages 10-3.jpg, Q15 pipe diagram 10-4.jpg.
+const quizData = [
+  {
+    stem: "The diagram shows a flow chart for the manufacture of fertiliser. In the flow chart, what are W, X, Y and Z?",
+    image: "Flow chart: fractional distillation of air gives gas W; cracking of hydrocarbons gives gas X; W and X react at pressure Y and 450 °C to give product Z, which is made into fertiliser",
+    imageFile: "10-1.jpg",
+    options: ["W = H₂, X = N₂, Y = high, Z = NH₃", "W = O₂, X = SO₂, Y = high, Z = SO₃", "W = O₂, X = SO₂, Y = low, Z = SO₃", "W = N₂, X = H₂, Y = high, Z = NH₃"],
+    correct: 3,
+    explanation: "This is the Haber process. Nitrogen, W, comes from fractional distillation of air, and hydrogen, X, from cracking hydrocarbons. They react at high pressure (about 200 atm) and 450 °C to form ammonia, Z, which is then converted into fertilisers — option D.",
+    concept: "Haber process raw materials and conditions"
+  },
+  {
+    stem: "An ammonium salt was added to excess hot aqueous sodium hydroxide. Ammonia gas was evolved. When no more ammonia was evolved, aluminium was added to the solution remaining and more ammonia gas was given off. What was the ammonium salt?",
+    options: ["NH₄Cl", "NH₄NO₃", "(NH₄)₂CO₃", "(NH₄)₂SO₄"],
+    correct: 1,
+    explanation: "Hot sodium hydroxide releases ammonia from the ammonium ions in any ammonium salt. The second batch of ammonia, produced when aluminium is added to the alkaline solution, shows that nitrate ions were present: aluminium reduces nitrate ions to ammonia in alkaline conditions. So the salt was ammonium nitrate — option B.",
+    concept: "Testing for ammonium and nitrate ions"
+  },
+  {
+    stem: "Ammonium nitrate, NH₄NO₃, is an artificial fertiliser produced from ammonia. What is an advantage of using ammonium nitrate as a fertiliser?",
+    options: ["It contains a large percentage by mass of nitrogen.", "It gives off ammonia gas.", "Nitrates are insoluble.", "Nitrates can cause eutrophication."],
+    correct: 0,
+    explanation: "Both ions in ammonium nitrate contain nitrogen, so about 35% of its mass is nitrogen, the element plants need for making proteins. Nitrates are in fact soluble, which is why plants can absorb them, and eutrophication is a disadvantage, not an advantage — option A.",
+    concept: "Ammonium nitrate as a nitrogen fertiliser"
+  },
+  {
+    stem: "Hydrogen and nitrogen react to form ammonia: N₂ + 3H₂ ⇌ 2NH₃. Which statement is correct?",
+    options: ["Ammonia is made in industry by the Contact process.", "Ammonia is used in industry to make hydrogen and nitrogen.", "Hydrogen, for the forward reaction, is obtained from cracking oil.", "Weed killers are manufactured from ammonia."],
+    correct: 2,
+    explanation: "Ammonia is made by the Haber process, not the Contact process (which makes sulfuric acid). The hydrogen comes from cracking oil fractions (or from natural gas), while the nitrogen comes from the air. Ammonia is used mainly to make fertilisers and nitric acid — option C.",
+    concept: "Sources of reactants in the Haber process"
+  },
+  {
+    stem: "Which aqueous reagent liberates ammonia from ammonium nitrate on warming?",
+    options: ["calcium nitrate", "potassium hydroxide", "sodium chloride", "sulfuric acid"],
+    correct: 1,
+    explanation: "Ammonium salts release ammonia gas when warmed with an alkali: NH₄⁺ + OH⁻ → NH₃ + H₂O. Potassium hydroxide is an alkali; the other reagents are neutral salts or an acid, so they do not react in this way — option B.",
+    concept: "Ammonium salts with alkalis"
+  },
+  {
+    stem: "Which of the following pairs of compounds react together to produce ammonia?",
+    list: ["ammonium nitrate and calcium carbonate", "ammonium nitrate and calcium oxide", "ammonium sulfate and calcium hydroxide", "ammonium sulfate and calcium nitrate"],
+    options: ["1 and 2 only", "1 and 4 only", "2 and 3 only", "3 and 4 only"],
+    correct: 2,
+    explanation: "Ammonia is produced when an ammonium salt is heated with a base or alkali. Calcium oxide (2) and calcium hydroxide (3) are bases, so those pairs work. Calcium carbonate is too weak a base here and calcium nitrate is a neutral salt, so 1 and 4 do not produce ammonia — option C.",
+    concept: "Bases that liberate ammonia from ammonium salts"
+  },
+  {
+    stem: "Which compound will not produce ammonia when heated with ammonium sulfate?",
+    options: ["calcium oxide", "magnesium oxide", "sodium hydroxide", "sulfuric acid"],
+    correct: 3,
+    explanation: "Ammonium sulfate releases ammonia when heated with a base or alkali, such as calcium oxide, magnesium oxide or sodium hydroxide. Sulfuric acid is an acid, so it cannot remove the ammonium ions as ammonia — option D.",
+    concept: "Ammonium salts need a base to release ammonia"
+  },
+  {
+    stem: "The diagram shows processes that take place in the manufacture of ammonia. What are substances W and X and catalyst Y?",
+    image: "Flow diagram: substance W is cracked to give hydrogen; substance X undergoes fractional distillation to give nitrogen; hydrogen and nitrogen react over catalyst Y to form ammonia",
+    imageFile: "10-2.jpg",
+    options: ["W = air, X = oil, Y = iron", "W = air, X = oil, Y = vanadium(V) oxide", "W = oil, X = air, Y = iron", "W = oil, X = air, Y = vanadium(V) oxide"],
+    correct: 2,
+    explanation: "Hydrogen is obtained by cracking oil, so W is oil. Nitrogen is obtained by fractional distillation of air, so X is air. The Haber process catalyst is iron; vanadium(V) oxide is the Contact process catalyst — option C.",
+    concept: "Haber process raw materials and catalyst"
+  },
+  {
+    stem: "Which gas reacts with sulfuric acid to form a fertiliser?",
+    options: ["ammonia, NH₃", "carbon dioxide, CO₂", "hydrogen, H₂", "nitrogen, N₂"],
+    correct: 0,
+    explanation: "Ammonia is alkaline and neutralises sulfuric acid to form ammonium sulfate: 2NH₃ + H₂SO₄ → (NH₄)₂SO₄, an important nitrogen fertiliser. Carbon dioxide, hydrogen and nitrogen do not react with sulfuric acid in this way — option A.",
+    concept: "Making ammonium sulfate fertiliser"
+  },
+  {
+    stem: "Which type of compound will liberate ammonia when heated with ammonium sulfate?",
+    options: ["an acid", "an alkali", "a reducing agent", "a salt"],
+    correct: 1,
+    explanation: "Hydroxide ions from an alkali convert ammonium ions into ammonia gas and water on warming: NH₄⁺ + OH⁻ → NH₃ + H₂O. Acids, reducing agents and ordinary salts do not do this — option B.",
+    concept: "Alkalis liberate ammonia from ammonium salts"
+  },
+  {
+    stem: "Ammonia gas is produced when solid ammonium chloride is heated with",
+    options: ["calcium hydroxide.", "calcium sulfate.", "hydrochloric acid.", "magnesium nitrate."],
+    correct: 0,
+    explanation: "Calcium hydroxide is an alkali (a base), so heating it with ammonium chloride releases ammonia: 2NH₄Cl + Ca(OH)₂ → CaCl₂ + 2NH₃ + 2H₂O. This is the usual laboratory preparation of ammonia. The other substances are salts or an acid and give no ammonia — option A.",
+    concept: "Laboratory preparation of ammonia"
+  },
+  {
+    stem: "Ammonium sulfate is an important fertiliser. During which stage in the manufacture of ammonium sulfate does a neutralisation reaction occur?",
+    image: "Flow diagram: sulfur to sulfur dioxide (stage A), to sulfur trioxide (stage B), to sulfuric acid (stage C), to ammonium sulfate (stage D)",
+    imageFile: "10-3.jpg",
+    options: ["stage A", "stage B", "stage C", "stage D"],
+    correct: 3,
+    explanation: "Stages A and B are oxidations of sulfur and sulfur dioxide, and stage C forms sulfuric acid. Only in stage D does an acid react with an alkali: ammonia neutralises sulfuric acid to give ammonium sulfate, 2NH₃ + H₂SO₄ → (NH₄)₂SO₄ — option D.",
+    concept: "Neutralisation in ammonium sulfate manufacture"
+  },
+  {
+    stem: "Ammonia may be obtained from ammonium chloride by heating with",
+    options: ["aqueous calcium chloride.", "aqueous sodium hydroxide.", "dilute hydrochloric acid.", "water."],
+    correct: 1,
+    explanation: "An alkali is needed to convert ammonium ions into ammonia gas on heating. Aqueous sodium hydroxide provides hydroxide ions: NH₄Cl + NaOH → NaCl + NH₃ + H₂O. Calcium chloride solution, dilute acid and water cannot do this — option B.",
+    concept: "Preparing ammonia from ammonium chloride"
+  },
+  {
+    stem: "Which method would not produce ammonia gas?",
+    options: ["heating concentrated aqueous ammonia", "heating ammonium chloride with calcium hydroxide", "heating ammonium sulfate with sodium hydroxide", "heating ammonium sulfate with dilute hydrochloric acid"],
+    correct: 3,
+    explanation: "Heating concentrated aqueous ammonia drives off dissolved ammonia gas, and heating an ammonium salt with an alkali (calcium hydroxide or sodium hydroxide) also releases ammonia. Dilute hydrochloric acid is an acid, so it does not liberate ammonia from ammonium sulfate — option D.",
+    concept: "Methods of producing ammonia gas"
+  },
+  {
+    stem: "The diagram shows some of the stages in the manufacture of ammonium sulfate. From which connecting pipe would a major leak most increase the pH value of rain?",
+    image: "Diagram: nitrogen and hydrogen (pipe A) react to form ammonia (pipe B), which reacts with sulfuric acid (pipe C) to give ammonium sulfate; sulfur dioxide and oxygen form sulfur trioxide (pipe D) then sulfuric acid",
+    imageFile: "10-4.jpg",
+    options: ["pipe A", "pipe B", "pipe C", "pipe D"],
+    correct: 1,
+    explanation: "Pipe B carries ammonia, an alkaline gas. Leaking ammonia would dissolve in rainwater and raise its pH. Pipes C and D carry sulfuric acid and sulfur trioxide, which would lower the pH, and pipe A carries neutral nitrogen and hydrogen — option B.",
+    concept: "Ammonia as an alkaline gas"
+  },
+  {
+    stem: "Which statement about the manufacture of ammonia by the Haber Process is correct?",
+    options: ["The reactants and product are elements.", "The reactants and product are gases.", "The reactants and product are compounds.", "The reactants are both obtained from the air."],
+    correct: 1,
+    explanation: "In N₂ + 3H₂ ⇌ 2NH₃, nitrogen and hydrogen are elements but ammonia is a compound, so A and C are wrong. Only the nitrogen comes from the air; the hydrogen comes from oil or natural gas. All three substances are gases under the reaction conditions — option B.",
+    concept: "Haber process reactants and product"
+  },
+  {
+    stem: "In the Haber process, nitrogen and hydrogen react to form ammonia. What is the source of the hydrogen?",
+    options: ["air", "oil", "limestone", "sulfuric acid"],
+    correct: 1,
+    explanation: "The nitrogen comes from fractional distillation of air, but the hydrogen is obtained from oil fractions by cracking (or from natural gas). Air contains almost no hydrogen, and limestone and sulfuric acid are not used as hydrogen sources here — option B.",
+    concept: "Source of hydrogen for the Haber process"
+  }
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount');
+  const progressLabel = document.getElementById('quiz-progress-label');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items');
+    const reviseBox = document.getElementById('revise-list');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items"></ul>';
+      document.getElementById('revise-items').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start').addEventListener('click', () => {
+    document.getElementById('quiz-intro').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-intro').classList.add('active');
+  });
+
 </script>
 </body>
 </html>

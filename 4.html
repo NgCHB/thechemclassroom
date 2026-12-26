@@ -565,6 +565,8 @@
   .revise-list li{ margin-bottom: 0.3rem; }
 
   #quiz-play{ display:none; }
+  #quiz-play-2{ display:none; }
+  #quiz-play-3{ display:none; }
 
   footer{
     text-align:center;
@@ -589,6 +591,8 @@
   <button class="tab-btn" data-panel="l3" role="tab" aria-selected="false">L3</button>
   <button class="tab-btn" data-panel="t" role="tab" aria-selected="false">T</button>
   <button class="tab-btn" data-panel="practice" role="tab" aria-selected="false">P</button>
+  <button class="tab-btn" data-panel="p2" role="tab" aria-selected="false">P2</button>
+  <button class="tab-btn" data-panel="p3" role="tab" aria-selected="false">P3</button>
 </nav>
 
 <main>
@@ -640,7 +644,89 @@
     </div>
   </section>
 
-  <section class="panel" id="practice" role="tabpanel"></section>
+  <section class="panel" id="practice" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro">
+      <div class="kicker">Practice quiz</div>
+      <h2>Ionic Bonding — 14 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start">Start quiz</button>
+    </div>
+
+    <div id="quiz-play">
+      <div class="quiz-progress" id="quiz-progress-label">Question 1 of 14</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+      <div id="quiz-card-mount"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big">0 / 14</div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <div class="revise-list" id="revise-list">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart">Restart quiz</button>
+    </div>
+
+  </section>
+
+  <section class="panel" id="p2" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro-2">
+      <div class="kicker">Practice quiz</div>
+      <h2>Covalent Bonding — 19 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start-2">Start quiz</button>
+    </div>
+
+    <div id="quiz-play-2">
+      <div class="quiz-progress" id="quiz-progress-label-2">Question 1 of 19</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill-2"></div></div>
+      <div id="quiz-card-mount-2"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results-2">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big-2">0 / 19</div>
+      <div class="score-pct" id="score-pct-2">0%</div>
+      <div class="revise-list" id="revise-list-2">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items-2"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart-2">Restart quiz</button>
+    </div>
+
+  </section>
+
+  <section class="panel" id="p3" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro-3">
+      <div class="kicker">Practice quiz</div>
+      <h2>Metallic Bonding — 8 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start-3">Start quiz</button>
+    </div>
+
+    <div id="quiz-play-3">
+      <div class="quiz-progress" id="quiz-progress-label-3">Question 1 of 8</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill-3"></div></div>
+      <div id="quiz-card-mount-3"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results-3">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big-3">0 / 8</div>
+      <div class="score-pct" id="score-pct-3">0%</div>
+      <div class="revise-list" id="revise-list-3">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items-3"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart-3">Restart quiz</button>
+    </div>
+
+  </section>
 
 </main>
 
@@ -677,6 +763,881 @@
 
   // Load the video for whichever panel starts active (L1) as soon as the page loads.
   loadPanelVideo(document.querySelector('.panel.active'));
+
+  /* ---------- Quiz data ---------- */
+  const imgIconSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+
+  {
+// Chapter 4 Chemical Bonding — Ionic Bonding practice quiz data.
+// Converted 2026-12-26 from quiz-source/05.pdf (Save My Exams O Level
+// "Ionic Bonding" question paper, 14 questions, in PDF order with
+// options A-D in PDF order). Answer key from keys.txt line 05
+// (CBDDCCCBBADADD); all keys verified against the chemistry, no
+// discrepancies. No questions omitted.
+// Diagram images cropped from the PDF into site/images/ (chapter 4
+// sequence shared across the three bonding quizzes):
+// Q3 particle arrangements 4-1.jpg, Q5 option diagrams
+// 4-2A.jpg-4-2D.jpg, Q14 dot-and-cross diagram 4-3.jpg.
+// Q6/Q8/Q9 tables transcribed as text.
+const quizData = [
+  {
+    stem: "What happens when sodium chloride melts?",
+    options: ["Covalent bonds in a giant lattice are broken.", "Electrons are released from atoms.", "Electrostatic forces of attraction between ions are overcome.", "Molecules are separated into ions."],
+    correct: 2,
+    explanation: "Solid sodium chloride is a giant lattice of Na⁺ and Cl⁻ ions held together by strong electrostatic attractions. Melting provides enough energy to overcome these attractions so the ions can move, but no covalent bonds or molecules are involved — option C.",
+    concept: "Melting an ionic lattice"
+  },
+  {
+    stem: "Which statement describes ionic bonding?",
+    options: ["a lattice of ions in a sea of electrons", "electrostatic attraction between oppositely charged ions", "the sharing of electrons between atoms to gain a noble gas configuration", "the transfer of electrons from atoms of a non-metal to the atoms of a metal"],
+    correct: 1,
+    explanation: "Ionic bonding is the electrostatic attraction between oppositely charged ions, such as Na⁺ and Cl⁻ in sodium chloride. A lattice in a sea of electrons describes metallic bonding, and sharing electrons describes covalent bonding — option B.",
+    concept: "Definition of ionic bonding"
+  },
+  {
+    stem: "The diagrams show the arrangement of particles in three solids: krypton, potassium and sodium chloride. In which order are the solids shown?",
+    image: "Three particle diagrams: first a lattice of positive and negative ions, second positive ions with free electrons labelled e⁻, third closely packed identical atoms",
+    imageFile: "4-1.jpg",
+    options: ["krypton; potassium; sodium chloride", "krypton; sodium chloride; potassium", "sodium chloride; krypton; potassium", "sodium chloride; potassium; krypton"],
+    correct: 3,
+    explanation: "The first diagram shows alternating positive and negative ions, so it is sodium chloride. The second shows positive ions with delocalised electrons, so it is the metal potassium. The third shows identical uncharged atoms packed together, so it is krypton — option D.",
+    concept: "Recognising ionic, metallic and atomic structures"
+  },
+  {
+    stem: "An ionic bond is formed by",
+    options: ["electron sharing between metals and non-metals.", "electron sharing between non-metals.", "electron transfer between non-metals.", "electron transfer from metals to non-metals."],
+    correct: 3,
+    explanation: "Ionic compounds form when metal atoms transfer electrons to non-metal atoms, producing positive and negative ions that attract each other. Sharing electrons forms covalent bonds instead — option D.",
+    concept: "Electron transfer in ionic bonding"
+  },
+  {
+    stem: "Which diagram correctly shows the arrangement of the ions in solid sodium chloride?",
+    optionsType: "image",
+    optionImages: ["4-2A.jpg", "4-2B.jpg", "4-2C.jpg", "4-2D.jpg"],
+    options: ["A", "B", "C", "D"],
+    correct: 2,
+    explanation: "In solid sodium chloride the Na⁺ and Cl⁻ ions alternate regularly throughout the lattice, so each ion is surrounded by ions of opposite charge. Only diagram C alternates at every position; the others place ions of the same charge next to each other — option C.",
+    concept: "Alternating ions in the sodium chloride lattice"
+  },
+  {
+    stem: "Four substances have the following electrical properties. What are these four substances?",
+    list: ["W — does not conduct under any conditions", "X — conducts only in aqueous solution", "Y — conducts in both the molten and solid states", "Z — conducts in both the molten and aqueous states"],
+    options: ["W = HCl, X = S, Y = NaCl, Z = Pb", "W = Pb, X = HCl, Y = NaCl, Z = S", "W = S, X = HCl, Y = Pb, Z = NaCl", "W = S, X = NaCl, Y = HCl, Z = Pb"],
+    correct: 2,
+    explanation: "Sulfur is a non-metal that never conducts, so W is S. Hydrogen chloride conducts only when dissolved in water, where it ionises, so X is HCl. Lead is a metal and conducts as a solid and liquid, so Y is Pb. Sodium chloride conducts when molten or aqueous because its ions become mobile, so Z is NaCl — option C.",
+    concept: "Electrical conductivity and bonding type"
+  },
+  {
+    stem: "In terms of electrons, what happens when potassium combines with iodine to form a compound?",
+    options: ["The atoms of both elements each lose one electron.", "The atoms of both elements each gain one electron.", "The potassium atoms each lose one electron and the iodine atoms each gain one electron.", "The potassium atoms each gain one electron and the iodine atoms each lose one electron."],
+    correct: 2,
+    explanation: "Potassium is in Group I, so each atom loses its one outer electron to form K⁺. Iodine is in Group VII, so each atom gains one electron to form I⁻ and complete its outer shell — option C.",
+    concept: "Electron transfer forming potassium iodide"
+  },
+  {
+    stem: "The table gives the arrangements of electrons in the atoms of four different elements. Which element does not form an ionic compound with chlorine?",
+    options: ["A — arrangement of electrons 2.1", "B — arrangement of electrons 2.4", "C — arrangement of electrons 2.8.1", "D — arrangement of electrons 2.8.2"],
+    correct: 1,
+    explanation: "Elements with 1 or 2 outer electrons are metals and transfer electrons to chlorine, forming ionic compounds. The element with arrangement 2.4 has four outer electrons, like carbon, so it shares electrons with chlorine and forms a covalent compound instead — option B.",
+    concept: "Which elements form ionic compounds"
+  },
+  {
+    stem: "For which compound is the type of bonding correct?",
+    options: ["ammonia — ionic", "carbon dioxide — covalent", "sodium chloride — covalent", "water — ionic"],
+    correct: 1,
+    explanation: "Carbon dioxide is made of two non-metals sharing electrons, so its bonding is covalent. Ammonia and water are also covalent, while sodium chloride is ionic — option B.",
+    concept: "Classifying bonding in compounds"
+  },
+  {
+    stem: "Which compound has both ionic and covalent bonds?",
+    options: ["ammonium chloride", "carbon dioxide", "ethyl ethanoate", "sodium chloride"],
+    correct: 0,
+    explanation: "Ammonium chloride contains NH₄⁺ and Cl⁻ ions held by ionic attraction, but within the ammonium ion the nitrogen and hydrogen atoms are joined by covalent bonds. The other compounds contain only one type of bonding — option A.",
+    concept: "Compounds with ionic and covalent bonds"
+  },
+  {
+    stem: "Why does molten sodium chloride conduct electricity?",
+    options: ["An electron is completely transferred from sodium to chlorine.", "Sodium ions are only weakly attracted to the chloride ions.", "The electrons in the sodium chloride are free to move.", "The sodium ions and the chloride ions are free to move."],
+    correct: 3,
+    explanation: "In the solid, the ions are locked in the lattice and cannot move. When sodium chloride melts, the lattice breaks down and the Na⁺ and Cl⁻ ions become free to move to the electrodes, carrying the charge — option D.",
+    concept: "Why molten ionic compounds conduct"
+  },
+  {
+    stem: "How does a magnesium atom form a bond with an oxygen atom?",
+    options: ["by giving one pair of electrons to the oxygen atom", "by sharing one pair of electrons, both electrons provided by the magnesium atom", "by sharing two pairs of electrons, both pairs provided by the oxygen atom", "by sharing two pairs of electrons, each atom donating one pair of electrons"],
+    correct: 0,
+    explanation: "Magnesium has two outer electrons and oxygen needs two more to complete its outer shell. The magnesium atom transfers both electrons — one pair — to the oxygen atom, forming Mg²⁺ and O²⁻ ions — option A.",
+    concept: "Formation of magnesium oxide"
+  },
+  {
+    stem: "Hydrogen can form both ionic and covalent compounds. With which element will hydrogen form an ionic compound?",
+    options: ["carbon", "chlorine", "nitrogen", "sodium"],
+    correct: 3,
+    explanation: "Carbon, chlorine and nitrogen are non-metals, so they share electrons with hydrogen in covalent compounds. Sodium is a metal and transfers its outer electron to hydrogen, forming the ionic compound sodium hydride, NaH — option D.",
+    concept: "Ionic compounds of hydrogen"
+  },
+  {
+    stem: "The diagram shows the arrangement of electrons in a molecule of compound YZ₂. What are elements Y and Z?",
+    image: "Dot-and-cross diagram of YZ₂: central Y atom sharing one pair of electrons with each of two Z atoms; key shows circles are outer electrons of Y and crosses are outer electrons of Z",
+    imageFile: "4-3.jpg",
+    options: ["Y = calcium, Z = chlorine", "Y = carbon, Z = oxygen", "Y = oxygen, Z = hydrogen", "Y = sulfur, Z = chlorine"],
+    correct: 3,
+    explanation: "Counting the circles, atom Y has six outer electrons, so Y is in Group VI — sulfur. Each Z atom has seven outer electrons (count the crosses), so Z is in Group VII — chlorine. The molecule is SCl₂ — option D.",
+    concept: "Identifying elements from a dot-and-cross diagram"
+  }
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount');
+  const progressLabel = document.getElementById('quiz-progress-label');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items');
+    const reviseBox = document.getElementById('revise-list');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items"></ul>';
+      document.getElementById('revise-items').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start').addEventListener('click', () => {
+    document.getElementById('quiz-intro').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-intro').classList.add('active');
+  });  }
+
+  {
+// Chapter 4 Chemical Bonding — Covalent Bonding practice quiz data.
+// Converted 2026-12-26 from quiz-source/06.pdf (Save My Exams O Level
+// "Covalent Bonding" question paper, 19 questions, in PDF order with
+// options A-D in PDF order). Answer key from keys.txt line 06
+// (ADBDAABDBBACCDCCBDD); all keys verified against the chemistry.
+// KEY FIX (Bernard-approved 2026-12-26): Q16 form key was C
+// (bromine gives an electron to rubidium); corrected to D
+// (bromine receives an electron from rubidium, forming Rb⁺ and
+// Br⁻). No questions omitted.
+// Diagram images cropped from the PDF into site/images/ (chapter 4
+// sequence shared across the three bonding quizzes, continuing after
+// the ionic quiz): Q4 sulfuric acid structure 4-4.jpg, Q12 structure
+// 4-5.jpg, Q13 ethyl propanoate structure 4-6.jpg.
+// Q3 structures and Q12/Q17 tables transcribed as text.
+const quizData = [
+  {
+    stem: "In order to form a compound with oxygen, an atom of a Group II element must",
+    options: ["transfer two electrons to an atom of oxygen.", "receive two electrons from an atom of oxygen.", "share two electrons with an atom of oxygen.", "bond with two atoms of oxygen."],
+    correct: 0,
+    explanation: "A Group II atom has two outer electrons, and an oxygen atom needs two electrons to complete its outer shell. The metal atom transfers its two electrons to the oxygen atom, forming 2+ and 2− ions — option A.",
+    concept: "Group II elements reacting with oxygen"
+  },
+  {
+    stem: "Which molecule contains three shared pairs of electrons between two of its atoms?",
+    options: ["CO₂", "C₂H₄", "H₂O", "N₂"],
+    correct: 3,
+    explanation: "In N₂ the two nitrogen atoms share three pairs of electrons in a triple bond, N≡N. CO₂ and C₂H₄ contain double bonds (two shared pairs) and H₂O contains only single bonds — option D.",
+    concept: "Triple bonds"
+  },
+  {
+    stem: "Which compound contains only eight covalent bonds?",
+    options: ["CH₂OH bonded to CH₂OH", "CH₂OH bonded to CH₃", "COOH bonded to COOH", "COOH bonded to CH₂OH"],
+    correct: 1,
+    explanation: "Count every bond, including C–H and O–H bonds. CH₃–CH₂OH (ethanol) has one C–C, five C–H, one C–O and one O–H bond, totalling eight. The other three compounds each have nine bonds when the double bond in COOH is counted as two — option B.",
+    concept: "Counting covalent bonds in a molecule"
+  },
+  {
+    stem: "A molecule of sulfuric acid has the structural formula shown. How many electrons are involved in forming all the covalent bonds in one molecule?",
+    image: "Structural formula of sulfuric acid: sulfur double-bonded to two oxygen atoms and single-bonded to two OH groups",
+    imageFile: "4-4.jpg",
+    options: ["6", "8", "12", "16"],
+    correct: 3,
+    explanation: "The structure has two S=O double bonds (4 shared pairs), two S–O single bonds and two O–H bonds, giving 8 shared pairs in total. Each pair contains 2 electrons, so 16 electrons are involved — option D.",
+    concept: "Counting bonding electrons"
+  },
+  {
+    stem: "Which molecule has the largest number of electrons involved in covalent bonds?",
+    options: ["C₂H₄", "CO₂", "CH₃OH", "N₂"],
+    correct: 0,
+    explanation: "C₂H₄ has a C=C double bond plus four C–H bonds, which is 6 shared pairs or 12 electrons. CO₂ has 4 shared pairs, CH₃OH has 5 and N₂ has 3, so ethene has the most — option A.",
+    concept: "Comparing numbers of bonding electrons"
+  },
+  {
+    stem: "Which molecule has only four electrons involved in covalent bonds?",
+    options: ["H₂S", "CO₂", "Cl₂", "N₂"],
+    correct: 0,
+    explanation: "H₂S has two single H–S bonds, which is two shared pairs or four electrons. CO₂ has four shared pairs, Cl₂ has one shared pair (two electrons) and N₂ has three shared pairs — option A.",
+    concept: "Counting bonding electrons"
+  },
+  {
+    stem: "Which compound has molecules each of which contains only two covalent bonds?",
+    options: ["CH₄", "H₂O", "MgCl₂", "Na₂O"],
+    correct: 1,
+    explanation: "Each water molecule has two O–H single bonds. Methane has four C–H bonds, while MgCl₂ and Na₂O are ionic compounds and do not exist as molecules — option B.",
+    concept: "Number of bonds in simple molecules"
+  },
+  {
+    stem: "Which molecule contains a total of three covalent bonds?",
+    options: ["C₂H₄", "H₂", "H₂O", "N₂"],
+    correct: 3,
+    explanation: "The two nitrogen atoms in N₂ are joined by a triple bond, which counts as three covalent bonds. H₂ has one bond, H₂O has two, and C₂H₄ has six counting its double bond as two — option D.",
+    concept: "Triple bonds"
+  },
+  {
+    stem: "A covalent bond is formed by",
+    options: ["electron sharing between metals and non-metals.", "electron sharing between non-metals.", "electron transfer between non-metals.", "electron transfer from metals to non-metals."],
+    correct: 1,
+    explanation: "Covalent bonding occurs when non-metal atoms share pairs of electrons so that each atom achieves a full outer shell. Transfer of electrons from a metal to a non-metal forms ionic bonds instead — option B.",
+    concept: "Definition of covalent bonding"
+  },
+  {
+    stem: "How many of the molecules shown contain only one covalent bond? Cl₂, H₂, HCl, N₂, O₂",
+    options: ["2", "3", "4", "5"],
+    correct: 1,
+    explanation: "Cl₂, H₂ and HCl each have a single bond between their two atoms. O₂ has a double bond and N₂ has a triple bond, so three of the five molecules contain only one covalent bond — option B.",
+    concept: "Single, double and triple bonds"
+  },
+  {
+    stem: "Which pair of elements, when combined together, do not form a covalent compound?",
+    options: ["caesium and fluorine", "nitrogen and chlorine", "phosphorus and fluorine", "sulfur and chlorine"],
+    correct: 0,
+    explanation: "Caesium is a metal and fluorine is a non-metal, so caesium transfers an electron to fluorine and they form the ionic compound caesium fluoride. The other pairs are all non-metals, which share electrons covalently — option A.",
+    concept: "Ionic versus covalent compound formation"
+  },
+  {
+    stem: "The diagram shows the structure of a covalent compound containing the element hydrogen, H, and the unknown elements X, Y and Z. To which groups of the Periodic Table do these three elements, X, Y and Z, belong?",
+    image: "Structure diagram: H₃X–X(=Y)–Y–Z with two H atoms on Z; the second X is double-bonded to Y and single-bonded to the other Y",
+    imageFile: "4-5.jpg",
+    options: ["X group 1, Y group 5, Z group 6", "X group 4, Y group 5, Z group 1", "X group 4, Y group 6, Z group 5", "X group 5, Y group 1, Z group 4"],
+    correct: 2,
+    explanation: "Each X atom forms four bonds, so X is in Group IV. Each Y atom forms two bonds (one double bond, or two single bonds), so Y is in Group VI. Z forms three bonds, so Z is in Group V — option C.",
+    concept: "Deducing groups from numbers of bonds"
+  },
+  {
+    stem: "The diagram shows the molecule ethyl propanoate. How many bonding pairs of electrons are there in the molecule?",
+    image: "Structural formula of ethyl propanoate: CH₃–CH₂–C(=O)–O–CH₂–CH₃",
+    imageFile: "4-6.jpg",
+    options: ["13", "16", "17", "20"],
+    correct: 2,
+    explanation: "Count all the bonds: ten C–H bonds, three C–C bonds, two C–O single bonds and one C=O double bond which counts as two pairs. That gives 10 + 3 + 2 + 2 = 17 bonding pairs — option C.",
+    concept: "Counting bonding pairs in an ester"
+  },
+  {
+    stem: "Which statement is always true when two atoms join together by a covalent bond?",
+    options: ["One atom is a metal, the other atom is a non-metal.", "One atom loses one electron, the other atom gains one electron.", "The two atoms share one electron.", "The two atoms share two electrons."],
+    correct: 3,
+    explanation: "A covalent bond is a shared pair of electrons, so the two atoms always share at least two electrons. Both atoms are non-metals, and electrons are shared rather than transferred — option D.",
+    concept: "Shared pairs in covalent bonding"
+  },
+  {
+    stem: "In which substance is each carbon atom covalently bonded to only three other atoms?",
+    options: ["carbon dioxide", "diamond", "graphite", "methane"],
+    correct: 2,
+    explanation: "In graphite each carbon atom is bonded to three other carbon atoms in flat hexagonal layers, with one electron per atom delocalised. In diamond each carbon bonds to four others, in methane to four hydrogens, and in carbon dioxide carbon bonds to only two oxygens — option C.",
+    concept: "Structure of graphite"
+  },
+  {
+    stem: "Rubidium is in Group I and bromine is in Group VII of the Periodic Table. How is a compound formed between rubidium and bromine?",
+    options: ["Each atom of bromine shares an electron with an atom of rubidium.", "Each atom of bromine shares a pair of electrons with an atom of rubidium.", "Each atom of bromine gives an electron to an atom of rubidium.", "Each atom of bromine receives an electron from an atom of rubidium."],
+    correct: 3,
+    explanation: "Rubidium is a metal with one outer electron, which it transfers to a bromine atom. This forms Rb⁺ and Br⁻ ions, giving the ionic compound rubidium bromide — option D.",
+    concept: "Formation of an ionic compound"
+  },
+  {
+    stem: "The table shows the properties of some substances. Which substance is a covalent compound?",
+    options: ["melting point −38 °C, solid conducts, liquid conducts", "melting point −7 °C, solid does not conduct, liquid does not conduct", "melting point 801 °C, solid does not conduct, liquid conducts", "melting point 1540 °C, solid conducts, liquid conducts"],
+    correct: 1,
+    explanation: "Simple covalent compounds have low melting points because only weak forces between molecules need to be overcome, and they do not conduct electricity in any state because they have no ions or delocalised electrons. The high-melting-point substances that conduct when liquid are ionic, and those conducting as solids are metals — option B.",
+    concept: "Properties of covalent compounds"
+  },
+  {
+    stem: "Which two statements about a covalent bond are correct?",
+    list: ["1 — It can be formed between two metal atoms.", "2 — It can be formed between two non-metal atoms.", "3 — It is formed by the transfer of electrons between atoms.", "4 — It is formed by sharing electrons between atoms."],
+    options: ["1 and 3", "1 and 4", "2 and 3", "2 and 4"],
+    correct: 3,
+    explanation: "Covalent bonds form between non-metal atoms by sharing pairs of electrons, so statements 2 and 4 are correct. Metals bond metallically, and transfer of electrons gives ionic bonding — option D.",
+    concept: "Features of covalent bonding"
+  },
+  {
+    stem: "How many electrons are shared in the covalent bonding of a methane molecule?",
+    options: ["2", "4", "6", "8"],
+    correct: 3,
+    explanation: "Methane, CH₄, has four C–H single bonds. Each bond is a shared pair of electrons, so 4 × 2 = 8 electrons are shared in total — option D.",
+    concept: "Bonding in methane"
+  }
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount-2');
+  const progressLabel = document.getElementById('quiz-progress-label-2');
+  const progressFill = document.getElementById('quiz-progress-fill-2');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback-2"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev-2">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action-2" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev-2');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback-2');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action-2');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play-2').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results-2');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big-2').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct-2').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items-2');
+    const reviseBox = document.getElementById('revise-list-2');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items-2"></ul>';
+      document.getElementById('revise-items-2').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start-2').addEventListener('click', () => {
+    document.getElementById('quiz-intro-2').classList.remove('active');
+    document.getElementById('quiz-play-2').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart-2').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results-2').classList.remove('active');
+    document.getElementById('quiz-play-2').style.display = 'none';
+    document.getElementById('quiz-intro-2').classList.add('active');
+  });
+
+  }
+
+  {
+// Chapter 4 Chemical Bonding — Metallic Bonding practice quiz data.
+// Converted 2026-12-26 from quiz-source/07.pdf (Save My Exams O Level
+// "Metallic Bonding" question paper, 8 questions, in PDF order with
+// options A-D in PDF order). Answer key from keys.txt line 07
+// (CABBDDAC); all keys verified against the chemistry, no
+// discrepancies. No questions omitted.
+// No diagram images needed: Q1 circuit and Q4 lattice diagrams are
+// not required to answer (stems state the needed information);
+// Q2/Q3 tables transcribed as text / table options.
+const quizData = [
+  {
+    stem: "Copper wire is used to complete an electrical circuit. What happens in the copper wire?",
+    options: ["Electrons move along the wire to the negative terminal. Positive ions stay in position.", "Electrons move along the wire to the positive terminal. Positive ions move to the negative terminal.", "Electrons move along the wire to the positive terminal. Positive ions stay in position.", "Negative ions move along the wire to the positive terminal. Positive ions move to the negative terminal."],
+    correct: 2,
+    explanation: "In a metal the delocalised electrons are free to move and drift towards the positive terminal when a circuit is connected. The positive ions stay fixed in the lattice and only vibrate about their positions — option C.",
+    concept: "Conduction in metals"
+  },
+  {
+    stem: "Which substance has metallic bonding?",
+    options: ["conducts electricity when solid and when liquid; product formed on reaction with oxygen is a solid", "conducts electricity when solid and when liquid; product formed on reaction with oxygen is a gas", "does not conduct when solid, conducts when liquid; no reaction with oxygen", "does not conduct when solid or when liquid; product formed on reaction with oxygen is a solid"],
+    correct: 0,
+    explanation: "Metals conduct electricity in both the solid and liquid states because their delocalised electrons can move, and most metals react with oxygen to form solid metal oxides. A substance conducting only when liquid is ionic, and one that never conducts is covalent — option A.",
+    concept: "Identifying metallic bonding from properties"
+  },
+  {
+    stem: "A metal consists of a lattice of positive ions in a 'sea of electrons'. What happens to the electrons and positive ions in a metal wire when an electric current is passed through it?",
+    optionsType: "table",
+    tableHead: ["electrons", "positive ions"],
+    options: [
+      ["replaced by new electrons", "replaced by new ions"],
+      ["replaced by new electrons", "unchanged"],
+      ["unchanged", "replaced by new ions"],
+      ["unchanged", "unchanged"]
+    ],
+    correct: 1,
+    explanation: "When current flows, electrons drift through the wire and are continually replaced by new electrons entering from the supply. The positive ions remain in their lattice positions and are unchanged — option B.",
+    concept: "Electron flow in a metal wire"
+  },
+  {
+    stem: "Element X has a lattice of positive ions and a 'sea of electrons'. Which property will X have?",
+    options: ["It conducts electricity by the movement of ions and electrons.", "It has a high melting point.", "It is decomposed by an electric current.", "It is not malleable."],
+    correct: 1,
+    explanation: "Element X is a metal, and the strong attraction between the positive ions and the sea of delocalised electrons gives metals high melting points. Metals conduct by electron movement only, are not decomposed by electricity, and are malleable — option B.",
+    concept: "Properties of metals"
+  },
+  {
+    stem: "In which of the following is there a lattice of positive ions in a 'sea of electrons'?",
+    options: ["liquid potassium chloride", "sand", "solid graphite", "solid magnesium"],
+    correct: 3,
+    explanation: "Magnesium is a metal, so solid magnesium has positive ions in a sea of delocalised electrons. Liquid potassium chloride contains mobile positive and negative ions, sand is covalent silicon dioxide, and graphite is layers of carbon atoms — option D.",
+    concept: "Metallic structure"
+  },
+  {
+    stem: "Below are two statements about metals. Which is correct?",
+    list: ["1 — Metals contain a lattice of negative ions in a 'sea of electrons'.", "2 — The electrical conductivity of metals is related to the mobility of the electrons in the structure."],
+    options: ["Both statements are correct and statement 1 explains statement 2.", "Both statements are correct but statement 1 does not explain statement 2.", "Statement 1 is correct and statement 2 is incorrect.", "Statement 2 is correct and statement 1 is incorrect."],
+    correct: 3,
+    explanation: "Metals contain a lattice of positive ions, not negative ions, so statement 1 is wrong. Statement 2 is correct because metals conduct electricity due to their delocalised electrons being free to move through the structure — option D.",
+    concept: "Metallic bonding and conductivity"
+  },
+  {
+    stem: "The conduction of electricity by metals is carried out by the movement of",
+    options: ["electrons only.", "electrons and positive ions.", "negative ions only.", "negative ions and positive ions."],
+    correct: 0,
+    explanation: "Only the delocalised electrons move through a metal when it conducts; the positive ions stay in fixed lattice positions. Movement of both positive and negative ions is how molten or aqueous ionic compounds conduct — option A.",
+    concept: "Charge carriers in metals"
+  },
+  {
+    stem: "All of the following substances can conduct electricity. Which substance's conductivity is not due to the movement of electrons?",
+    options: ["aluminium", "graphite", "lithium chloride", "mercury"],
+    correct: 2,
+    explanation: "Aluminium and mercury are metals and graphite has delocalised electrons, so all three conduct by electron movement. Lithium chloride is ionic and conducts (when molten or aqueous) by movement of its Li⁺ and Cl⁻ ions — option C.",
+    concept: "Electronic versus ionic conduction"
+  }
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount-3');
+  const progressLabel = document.getElementById('quiz-progress-label-3');
+  const progressFill = document.getElementById('quiz-progress-fill-3');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback-3"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev-3">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action-3" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev-3');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback-3');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action-3');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play-3').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results-3');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big-3').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct-3').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items-3');
+    const reviseBox = document.getElementById('revise-list-3');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items-3"></ul>';
+      document.getElementById('revise-items-3').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start-3').addEventListener('click', () => {
+    document.getElementById('quiz-intro-3').classList.remove('active');
+    document.getElementById('quiz-play-3').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart-3').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results-3').classList.remove('active');
+    document.getElementById('quiz-play-3').style.display = 'none';
+    document.getElementById('quiz-intro-3').classList.add('active');
+  });
+
+  }
 </script>
 </body>
 </html>

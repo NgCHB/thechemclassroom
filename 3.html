@@ -617,7 +617,33 @@
     </div>
   </section>
 
-  <section class="panel" id="practice" role="tabpanel"></section>
+  <section class="panel" id="practice" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro">
+      <div class="kicker">Practice quiz</div>
+      <h2>Atomic Structure — 33 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start">Start quiz</button>
+    </div>
+
+    <div id="quiz-play">
+      <div class="quiz-progress" id="quiz-progress-label">Question 1 of 33</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+      <div id="quiz-card-mount"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big">0 / 33</div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <div class="revise-list" id="revise-list">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart">Restart quiz</button>
+    </div>
+
+  </section>
 
 </main>
 
@@ -654,6 +680,442 @@
 
   // Load the video for whichever panel starts active (L1) as soon as the page loads.
   loadPanelVideo(document.querySelector('.panel.active'));
+
+  /* ---------- Quiz data ---------- */
+  const imgIconSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+
+// Chapter 3 Atomic Structure — practice quiz data.
+// Converted 2026-12-26 from quiz-source/04.pdf (Save My Exams O Level
+// "Atomic structure" question paper, 33 questions, in PDF order with
+// options A-D in PDF order). No questions omitted (none cover the
+// excluded topics). Answer key from quiz-source/keys.txt line 04.
+// Diagram option images cropped from the PDF into site/images/:
+// Q2 dot-and-cross diagrams 3-1A.jpg–3-1D.jpg, Q14 graphs
+// 3-2A.jpg–3-2D.jpg, Q25 charged-plate diagrams 3-3A.jpg–3-3D.jpg.
+// Tables (Q4, Q6, Q9, Q20, Q21, Q29) transcribed as text/list or
+// two-column table options.
+// KEY FIX (Bernard-approved 2026-12-26): Q9 form key was C (10
+// bonding, 4 non-bonding electrons), but the stem says "consider
+// all the electrons": hydrazine has 18 electrons in total, 10 in
+// the five bonds, leaving 8 non-bonding (two lone pairs plus the
+// two nitrogen inner shells of 2 electrons each) — option D.
+const quizData = [
+  {
+    stem: "The symbols for two ions are shown: ¹⁹₉F⁻ and ²¹₁₁Na⁺. Which statement is correct?",
+    options: ["The fluoride ion contains more electrons than the sodium ion.", "The sodium ion contains more neutrons than the fluoride ion.", "The two ions contain the same number of electrons as each other.", "The two ions contain the same number of protons as each other."],
+    correct: 2,
+    explanation: "F⁻ has 9 protons and has gained one electron, so it has 10 electrons. Na⁺ has 11 protons and has lost one electron, so it also has 10 electrons. The two ions therefore contain the same number of electrons — option C.",
+    concept: "Counting electrons in ions"
+  },
+  {
+    stem: "Which dot-and-cross diagram, showing all the outer shell electrons of each atom, is not correct?",
+    optionsType: "image",
+    optionImages: ["3-1A.jpg", "3-1B.jpg", "3-1C.jpg", "3-1D.jpg"],
+    options: ["H₂ diagram", "HCl diagram", "CO₂ diagram", "CH₄ diagram"],
+    correct: 1,
+    explanation: "Chlorine has 7 electrons in its outer shell, so in hydrogen chloride the chlorine should show 6 non-bonding outer electrons as well as the shared pair. Diagram B shows only the shared pair around chlorine, omitting its other outer electrons, so it is not correct — option B.",
+    concept: "Dot-and-cross diagrams"
+  },
+  {
+    stem: "An oxygen atom contains 8 electrons, 8 protons and 10 neutrons. What is the nucleon number of this atom?",
+    options: ["8", "10", "16", "18"],
+    correct: 3,
+    explanation: "The nucleon number is the total number of protons and neutrons in the nucleus. Here that is 8 + 10 = 18; electrons are not counted — option D.",
+    concept: "Nucleon number"
+  },
+  {
+    stem: "A radioactive isotope of carbon has more nucleons than the non-radioactive isotope, ¹²₆C. How many protons, neutrons and electrons could there be in this radioactive isotope of carbon?",
+    options: ["6 protons, 6 neutrons, 6 electrons", "6 protons, 8 neutrons, 6 electrons", "8 protons, 6 neutrons, 8 electrons", "8 protons, 8 neutrons, 8 electrons"],
+    correct: 1,
+    explanation: "Isotopes of carbon must still have 6 protons (and 6 electrons in a neutral atom), because the proton number defines the element. Having more nucleons than ¹²C means more neutrons, for example 8 neutrons as in carbon-14 — option B.",
+    concept: "Isotopes of carbon"
+  },
+  {
+    stem: "A hydride is a compound containing only two elements, one of which is hydrogen. Which element can form the greatest number of different hydrides?",
+    options: ["carbon", "chlorine", "nitrogen", "oxygen"],
+    correct: 0,
+    explanation: "Carbon atoms can bond to each other in long chains and rings, forming the huge family of hydrocarbons, all of which are hydrides of carbon. Chlorine, nitrogen and oxygen form only a small number of hydrogen compounds — option A.",
+    concept: "Carbon chains and hydrides"
+  },
+  {
+    stem: "The table contains information on the structure of four particles. What are the values of W, X, Y and Z in the table?",
+    list: ["Mg: proton number 12, protons 12, neutrons W, electrons 12", "Mg²⁺: proton number 12, protons 12, neutrons 12, electrons X", "F: proton number Y, protons 9, neutrons 10, electrons 9", "F⁻: proton number 9, protons 9, neutrons 10, electrons Z"],
+    options: ["W = 10, X = 12, Y = 9, Z = 10", "W = 12, X = 10, Y = 9, Z = 10", "W = 12, X = 10, Y = 10, Z = 9", "W = 12, X = 12, Y = 10, Z = 9"],
+    correct: 1,
+    explanation: "Mg and Mg²⁺ have the same nucleus, so W = 12 neutrons; Mg²⁺ has lost 2 electrons, so X = 10. The proton number of fluorine equals its number of protons, so Y = 9, and F⁻ has gained one electron, so Z = 10 — option B.",
+    concept: "Particles in atoms and ions"
+  },
+  {
+    stem: "Which element requires the largest number of electrons for one mole of the metal to be formed from its aqueous ions during electrolysis?",
+    options: ["aluminium", "calcium", "copper", "sodium"],
+    correct: 0,
+    explanation: "Each ion must gain electrons equal to its charge: Al³⁺ needs 3 electrons, Ca²⁺ and Cu²⁺ need 2, and Na⁺ needs 1. So one mole of aluminium requires the most electrons, 3 moles of them — option A.",
+    concept: "Electrons needed to discharge ions"
+  },
+  {
+    stem: "Naturally-occurring bromine has a relative atomic mass of 80 and consists entirely of two isotopes of relative atomic masses 79 and 81. What can be deduced about naturally-occurring bromine from this information only?",
+    options: ["Bromine contains the two isotopes in equal proportions.", "Bromine has different oxidation states.", "Bromine isotopes have different numbers of protons.", "Bromine is radioactive."],
+    correct: 0,
+    explanation: "The relative atomic mass is the weighted average of the isotope masses. An average of exactly 80, midway between 79 and 81, means the two isotopes must be present in equal proportions — option A.",
+    concept: "Relative atomic mass and isotope abundance"
+  },
+  {
+    stem: "The structural formula of the covalent molecule hydrazine, N₂H₄, is H₂N–NH₂: each nitrogen atom is bonded to two hydrogen atoms and to the other nitrogen atom. Consider all the electrons in a molecule of hydrazine. Which description fits the arrangement of these electrons in the molecule?",
+    optionsType: "table",
+    tableHead: ["Total number of electrons involved in bonding", "Total number of electrons not involved in bonding"],
+    options: [["5", "4"], ["5", "8"], ["10", "4"], ["10", "8"]],
+    correct: 3,
+    explanation: "Consider all the electrons: N₂H₄ has 18 electrons in total (7 from each nitrogen and 1 from each hydrogen). Hydrazine has five covalent bonds (four N–H bonds and one N–N bond), each a shared pair, so 10 electrons are involved in bonding. That leaves 8 electrons not involved in bonding — the two nitrogen lone pairs (4 electrons) plus the two nitrogen inner shells (2 electrons each) — option D.",
+    concept: "Bonding and non-bonding electrons"
+  },
+  {
+    stem: "An atom, X, contains 16 protons. Which statement about X is correct?",
+    options: ["It cannot form an ion.", "It contains 6 electrons in the outer shell.", "It contains 6 neutrons.", "It has relative atomic mass of 16."],
+    correct: 1,
+    explanation: "A neutral atom with 16 protons has 16 electrons, arranged 2,8,6, so there are 6 electrons in the outer shell. This is sulfur, which can form ions such as S²⁻ — option B.",
+    concept: "Electronic configuration from proton number"
+  },
+  {
+    stem: "Which statement about the particles O²⁻, F⁻, Ne, Na⁺ and Mg²⁺ is true? They all",
+    options: ["contain more electrons than protons.", "contain more neutrons than protons.", "contain the same number of electrons.", "contain the same number of neutrons."],
+    correct: 2,
+    explanation: "O²⁻ (8 + 2), F⁻ (9 + 1), Ne (10), Na⁺ (11 − 1) and Mg²⁺ (12 − 2) each contain 10 electrons. They are isoelectronic, with the electronic configuration 2,8 — option C.",
+    concept: "Isoelectronic particles"
+  },
+  {
+    stem: "Which statement about both chlorine atoms and chloride ions is correct?",
+    options: ["They are chemically identical.", "They are isotopes of chlorine.", "They have the same number of protons.", "They have the same physical properties."],
+    correct: 2,
+    explanation: "A chloride ion forms when a chlorine atom gains an electron; the nucleus is unchanged, so both contain 17 protons. The extra electron gives the ion very different chemical and physical properties from the atom — option C.",
+    concept: "Atoms compared with their ions"
+  },
+  {
+    stem: "A researcher notices that atoms of an element are releasing energy. Why are the atoms releasing energy?",
+    options: ["The atoms are absorbing light.", "The atoms are evaporating.", "The atoms are radioactive.", "The atoms react with argon in the air."],
+    correct: 2,
+    explanation: "Radioactive atoms have unstable nuclei that decay, releasing energy as radiation. Absorbing light takes energy in, evaporation is a change of state of bulk matter, and argon is unreactive — option C.",
+    concept: "Radioactivity"
+  },
+  {
+    stem: "Which graph shows the number of electrons in the outer shell of an atom, plotted against the proton (atomic) number for the first ten elements in the Periodic Table?",
+    optionsType: "image",
+    optionImages: ["3-2A.jpg", "3-2B.jpg", "3-2C.jpg", "3-2D.jpg"],
+    options: ["Graph A", "Graph B", "Graph C", "Graph D"],
+    correct: 2,
+    explanation: "Hydrogen has 1 outer electron and helium 2, filling the first shell. Lithium then starts a new shell with 1 outer electron, rising steadily to 8 at neon. Only graph C shows this dip at lithium followed by a rise to 8 — option C.",
+    concept: "Outer-shell electrons across a period"
+  },
+  {
+    stem: "Hydrogen can form both H⁺ ions and H⁻ ions. Which one of the statements below is correct?",
+    options: ["An H⁺ ion has more protons than an H⁻ ion.", "An H⁺ ion has no electrons.", "An H⁻ ion has one more electron than an H⁺ ion.", "An H⁻ ion is formed when a hydrogen atom loses an electron."],
+    correct: 1,
+    explanation: "A hydrogen atom has one proton and one electron. Forming H⁺ removes that single electron, leaving a bare proton with no electrons at all. H⁻ has two electrons, which is two more than H⁺, not one — option B.",
+    concept: "Hydrogen ions H⁺ and H⁻"
+  },
+  {
+    stem: "An element X forms a positive ion with the electronic structure 2,8,8. What is the proton (atomic) number of X?",
+    options: ["16", "17", "18", "19"],
+    correct: 3,
+    explanation: "The ion contains 2 + 8 + 8 = 18 electrons. Since it is a positive ion, the atom lost electrons to form it; with a full outer shell of 8, it most likely lost one electron, so the atom had 19 electrons and 19 protons — option D.",
+    concept: "Proton number from an ion's configuration"
+  },
+  {
+    stem: "Which statement about the numbers of particles in atoms is correct? Apart from hydrogen, most atoms contain",
+    options: ["more neutrons than protons.", "more protons than neutrons.", "more electrons than protons.", "more protons than electrons."],
+    correct: 0,
+    explanation: "In a neutral atom the numbers of protons and electrons are equal. For most elements beyond hydrogen, the nucleus contains at least as many neutrons as protons, and usually more, which helps hold the nucleus together — option A.",
+    concept: "Relative numbers of subatomic particles"
+  },
+  {
+    stem: "In which option do the three particles each have the same number of electrons?",
+    options: ["Cl⁻, Br⁻, I⁻", "F⁻, Ne, Na⁺", "K⁺, Ca²⁺, Br⁻", "Li⁺, Na⁺, K⁺"],
+    correct: 1,
+    explanation: "F⁻ has 9 + 1 = 10 electrons, Ne has 10, and Na⁺ has 11 − 1 = 10. The particles in the other options all have different electron counts from each other — option B.",
+    concept: "Isoelectronic particles"
+  },
+  {
+    stem: "The atoms ⁶⁴₂₉Cu and ⁶⁵₃₀Zn have the same",
+    options: ["nucleon number.", "number of electrons.", "number of neutrons.", "proton number."],
+    correct: 2,
+    explanation: "Neutrons = nucleon number − proton number. Copper has 64 − 29 = 35 neutrons and zinc has 65 − 30 = 35 neutrons, so they have the same number of neutrons — option C.",
+    concept: "Calculating neutrons from nuclide symbols"
+  },
+  {
+    stem: "In one molecule of carbon dioxide, CO₂, what is the total number of electrons present and how many are involved in bonding between the carbon and oxygen atoms?",
+    optionsType: "table",
+    tableHead: ["Total number of electrons", "Electrons involved in bonding"],
+    options: [["16", "4"], ["16", "8"], ["22", "4"], ["22", "8"]],
+    correct: 3,
+    explanation: "Carbon has 6 electrons and each oxygen has 8, giving 6 + 8 + 8 = 22 electrons in total. Carbon dioxide has two double bonds, O=C=O, and each double bond contains 4 electrons, so 8 electrons are involved in bonding — option D.",
+    concept: "Electrons in a carbon dioxide molecule"
+  },
+  {
+    stem: "What is the structure of the ion ⁹⁰₃₈Sr²⁺?",
+    options: ["38 protons, 52 neutrons, 36 electrons", "38 protons, 52 neutrons, 38 electrons", "38 protons, 90 neutrons, 36 electrons", "52 protons, 38 neutrons, 36 electrons"],
+    correct: 0,
+    explanation: "The proton number 38 gives 38 protons. Neutrons = 90 − 38 = 52. The 2+ charge means two electrons have been lost from the neutral atom's 38, leaving 36 electrons — option A.",
+    concept: "Structure of an ion from its symbol"
+  },
+  {
+    stem: "Metals have positive ions in a ‘sea of electrons’. Which metal atom provides most electrons for the sea?",
+    options: ["aluminium", "calcium", "magnesium", "sodium"],
+    correct: 0,
+    explanation: "Each metal atom contributes its outer-shell electrons to the sea: aluminium contributes 3, calcium and magnesium contribute 2 each, and sodium contributes 1. Aluminium therefore provides the most electrons per atom — option A.",
+    concept: "Metallic bonding and outer electrons"
+  },
+  {
+    stem: "In which compound does the element X have the highest oxidation state?",
+    options: ["X₂O", "X₄O", "XO₂", "XO₄"],
+    correct: 3,
+    explanation: "Oxygen has oxidation state −2. In XO₄ the four oxygens total −8, so X must be +8 to balance. This is higher than in XO₂ (+4), X₂O (+1) or X₄O (+½) — option D.",
+    concept: "Oxidation states in oxides"
+  },
+  {
+    stem: "Which atom has the same electronic configuration as the strontium ion?",
+    options: ["calcium", "krypton", "rubidium", "selenium"],
+    correct: 1,
+    explanation: "Strontium (proton number 38) forms Sr²⁺ by losing its two outer electrons, leaving 36 electrons. Krypton has proton number 36, so a krypton atom also has 36 electrons with the same configuration — option B.",
+    concept: "Electronic configuration of Sr²⁺"
+  },
+  {
+    stem: "A beam of particles contains neutrons, n, protons, p, and electrons, e. The beam is passed between charged plates. Which diagram shows how the particles are affected by the plates?",
+    optionsType: "image",
+    optionImages: ["3-3A.jpg", "3-3B.jpg", "3-3C.jpg", "3-3D.jpg"],
+    options: ["Diagram A", "Diagram B", "Diagram C", "Diagram D"],
+    correct: 0,
+    explanation: "Electrons are negatively charged, so they are attracted towards the positive plate; protons are positively charged and are deflected towards the negative plate. Neutrons have no charge and pass straight through undeflected. Only diagram A shows all three correctly — option A.",
+    concept: "Deflection of subatomic particles"
+  },
+  {
+    stem: "The atoms ³¹₁₅P and ³²₁₆S have the same",
+    options: ["nucleon number.", "number of electrons.", "number of neutrons.", "number of protons."],
+    correct: 2,
+    explanation: "Phosphorus has 31 − 15 = 16 neutrons and sulfur has 32 − 16 = 16 neutrons. Their proton numbers, electron numbers and nucleon numbers all differ — option C.",
+    concept: "Calculating neutrons from nuclide symbols"
+  },
+  {
+    stem: "An element X has two isotopes, ²³⁸X and ²³⁵X. How does ²³⁸X differ from ²³⁵X?",
+    options: ["It has 3 more protons and 3 more electrons.", "It has 3 more protons, but no more electrons.", "It has 3 more neutrons and 3 more electrons.", "It has 3 more neutrons, but no more electrons."],
+    correct: 3,
+    explanation: "Isotopes of an element have the same proton number, and hence the same number of electrons in neutral atoms. The difference in nucleon number, 238 − 235 = 3, must be due to 3 extra neutrons — option D.",
+    concept: "Differences between isotopes"
+  },
+  {
+    stem: "The formulae of the ions of four elements are shown below: O²⁻, F⁻, Li⁺, Mg²⁺. Which statement about these ions is correct? They all have",
+    options: ["the same number of electrons in their outer shells.", "the same electronic structure as a noble gas.", "the same number of protons in their nuclei.", "more electrons than protons."],
+    correct: 1,
+    explanation: "O²⁻, F⁻ and Mg²⁺ all have the 2,8 configuration of neon, while Li⁺ has the configuration 2, like helium. So every ion has the electronic structure of a noble gas, even though Li⁺ has only 2 outer electrons rather than 8 — option B.",
+    concept: "Noble-gas configurations of ions"
+  },
+  {
+    stem: "Two particles X and Y have the composition shown in the table. The particles X and Y are",
+    list: ["X: 10 electrons, 8 neutrons, 8 protons", "Y: 18 electrons, 18 neutrons, 17 protons"],
+    options: ["metal atoms.", "non-metal atoms.", "negative ions.", "positive ions."],
+    correct: 2,
+    explanation: "Particle X has 10 electrons but only 8 protons, and Y has 18 electrons but only 17 protons. Both have more electrons than protons, so both carry a negative charge and are negative ions — option C.",
+    concept: "Identifying ions from particle counts"
+  },
+  {
+    stem: "What is the nucleon number of the isotope of uranium, ²³⁵₉₂U?",
+    options: ["92", "143", "235", "327"],
+    correct: 2,
+    explanation: "In a nuclide symbol the nucleon number is written at the top left and the proton number at the bottom left. So the nucleon number is 235, while 92 is the proton number — option C.",
+    concept: "Reading nuclide symbols"
+  },
+  {
+    stem: "The letters X, Y and Z represent different atoms: ⁴⁰₁₉X, ³⁹₁₉Y and ⁴⁰₂₀Z. What can be deduced from the proton numbers and nucleon numbers of X, Y and Z?",
+    options: ["X and Y are the same element.", "X and Z are the same element.", "X has more protons than Y.", "Z has more neutrons than Y."],
+    correct: 0,
+    explanation: "X and Y both have proton number 19, so they are atoms of the same element (isotopes of each other). Z has 40 − 20 = 20 neutrons and Y has 39 − 19 = 20 neutrons, so Z does not have more neutrons than Y — option A.",
+    concept: "Isotopes and proton number"
+  },
+  {
+    stem: "Which of the following contains the same number of electrons as an atom of neon?",
+    options: ["Cl⁻", "Li", "Li⁺", "O²⁻"],
+    correct: 3,
+    explanation: "Neon has proton number 10, so its atom has 10 electrons. O²⁻ has 8 + 2 = 10 electrons, whereas Cl⁻ has 18, Li has 3 and Li⁺ has 2 — option D.",
+    concept: "Isoelectronic particles"
+  },
+  {
+    stem: "An atom of element X is represented by ⁷₃X. Which statement about an atom of X is correct?",
+    options: ["It is in Group III of the Periodic Table.", "It is in Group VII of the Periodic Table.", "The total number of protons and electrons is 6.", "The total number of protons and neutrons is 10."],
+    correct: 2,
+    explanation: "The proton number is 3, so the neutral atom has 3 protons and 3 electrons, a total of 6. Its configuration is 2,1, placing it in Group I, and protons plus neutrons equals the nucleon number, 7 — option C.",
+    concept: "Reading nuclide symbols"
+  }
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount');
+  const progressLabel = document.getElementById('quiz-progress-label');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items');
+    const reviseBox = document.getElementById('revise-list');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items"></ul>';
+      document.getElementById('revise-items').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start').addEventListener('click', () => {
+    document.getElementById('quiz-intro').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-intro').classList.add('active');
+  });
+
 </script>
 </body>
 </html>

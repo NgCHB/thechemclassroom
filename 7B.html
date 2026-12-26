@@ -662,7 +662,33 @@
     </div>
   </section>
 
-  <section class="panel" id="practice" role="tabpanel"></section>
+  <section class="panel" id="practice" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro">
+      <div class="kicker">Practice quiz</div>
+      <h2>Chemical Calculations II — 44 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start">Start quiz</button>
+    </div>
+
+    <div id="quiz-play">
+      <div class="quiz-progress" id="quiz-progress-label">Question 1 of 44</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+      <div id="quiz-card-mount"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big">0 / 44</div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <div class="revise-list" id="revise-list">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart">Restart quiz</button>
+    </div>
+
+  </section>
 
 </main>
 
@@ -699,6 +725,246 @@
 
   // Load the video for whichever panel starts active (L1) as soon as the page loads.
   loadPanelVideo(document.querySelector('.panel.active'));
+
+  /* ---------- Quiz data ---------- */
+  const imgIconSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+
+// Chapter 7B Chemical Calculations — practice quiz data.
+// Chem Calculations Paper II whole (quiz-source/12.pdf, Save My Exams
+// "Formulae, Stoichiometry and the Mole Concept" Question Paper 2),
+// placed on Chapter 7B per Bernard's decision 2026-12-26 (Paper I
+// whole on 7A, Paper II whole on 7B, Chapter 6 practice blank;
+// supersedes the sorted 6/7A/7B version). 44 questions, Q1-Q44 in
+// PDF order, options A-D in PDF order; keys from
+// quiz-source/keys.txt line 12: CABCCCDDBBACBCDABBDDCBCBCADDDCBCDAACACCBBBAC.
+// No questions omitted (none on the excluded topics: equilibrium
+// shift, Contact process, molten cryolite electrolysis,
+// eutrophication, blast-furnace iron extraction).
+// Images: 7B-1.jpg (Q33 temperature graph). Q6 and Q42 diagrams
+// described in words instead of cropped (not needed to answer).
+// Mr/Ar values added in brackets to some stems; "sulfur/sulfate"
+// spelling used (PDF mixes sulphur/sulphate).
+// KEY/PRINT DOUBT: Q4 options are printed in the PDF with units
+// g/dm3, which must be a misprint for mol/dm3; units corrected here,
+// key C (0.10) is chemically correct. No other key discrepancies.
+const quizData = [
+  {"stem": "Calcium reacts with water as shown: Ca(s) + 2H₂O(l) → Ca(OH)₂(aq) + H₂(g). What is the total mass of the solution that remains when 40 g of calcium reacts with 100 g of water? [Ar: Ca, 40]", "options": ["58 g", "74 g", "138 g", "140 g"], "correct": 2, "explanation": "40 g of calcium is 1 mol, which produces 1 mol of hydrogen gas (2 g) that escapes. The solution left behind has mass 40 + 100 − 2 = 138 g — option C.", "concept": "Mass changes in reactions"},
+  {"stem": "Hydrogen reacts with oxygen as shown in the equation below: 2H₂(g) + O₂(g) → 2H₂O(l). How much gas will remain if 2 dm³ of hydrogen are reacted with 1 dm³ of oxygen at room temperature?", "options": ["0 dm³", "1 dm³", "2 dm³", "3 dm³"], "correct": 0, "explanation": "The equation needs hydrogen and oxygen in a 2 : 1 volume ratio, exactly the amounts given, so both gases react completely. The product, water, is a liquid, so no gas remains — option A.", "concept": "Limiting reactants and gas volumes"},
+  {"stem": "Element Z is in Group VI of the Periodic Table. Which formula is incorrect?", "options": ["Z²⁻", "Z₂O₃", "ZO₄²⁻", "ZO₃"], "correct": 1, "explanation": "A Group VI element forms a 2− ion, an oxide ZO₃ (like SO₃) and an oxoanion ZO₄²⁻ (like SO₄²⁻). Z₂O₃ would require Z to have an oxidation state of +3, which Group VI elements do not show in such oxides, so it is the incorrect formula — option B.", "concept": "Formulae of Group VI compounds"},
+  {"stem": "What is the concentration of hydrogen ions in 0.05 mol/dm³ sulfuric acid?", "options": ["0.025 mol/dm³", "0.05 mol/dm³", "0.10 mol/dm³", "2.0 mol/dm³"], "correct": 2, "explanation": "Sulfuric acid is diprotic: each H₂SO₄ molecule provides two H⁺ ions. So [H⁺] = 2 × 0.05 = 0.10 mol/dm³ — option C.", "concept": "Hydrogen ion concentration"},
+  {"stem": "Which equation describes the most suitable reaction for making lead sulfate?", "options": ["Pb + H₂SO₄ → PbSO₄ + H₂", "PbCO₃ + H₂SO₄ → PbSO₄ + CO₂ + H₂O", "Pb(NO₃)₂ + H₂SO₄ → PbSO₄ + 2HNO₃", "Pb(OH)₂ + H₂SO₄ → PbSO₄ + 2H₂O"], "correct": 2, "explanation": "Lead sulfate is insoluble, so it is made by precipitation: mixing a soluble lead salt with dilute sulfuric acid. Lead nitrate is soluble, whereas lead metal, lead carbonate and lead hydroxide become coated with insoluble lead sulfate, which stops the reaction — option C.", "concept": "Preparing insoluble salts by precipitation"},
+  {"stem": "A sample of copper contains a metal impurity which is below copper in the reactivity series. The sample is refined by electrolysis using impure copper as the anode and pure copper as the cathode in aqueous copper(II) sulfate. The loss in mass of the anode (positive electrode) is 50 g and the gain in mass of the cathode (negative electrode) is 45 g. What is the percentage purity of this sample of copper?", "options": ["10.0%", "11.1%", "90.0%", "95.0%"], "correct": 2, "explanation": "Only copper from the anode is deposited on the cathode, so the 45 g gained is the mass of pure copper in the 50 g that left the anode; the impurity falls away as sludge. Percentage purity = (45 ÷ 50) × 100 = 90.0% — option C.", "concept": "Percentage purity"},
+  {"stem": "One mole of a sample of hydrated sodium sulfide contains 162 g of water of crystallisation. What is the correct formula of this compound?", "options": ["Na₂S.3H₂O", "Na₂S.5H₂O", "Na₂S.7H₂O", "Na₂S.9H₂O"], "correct": 3, "explanation": "Each mole of water has a mass of 18 g, so 162 g of water of crystallisation is 162 ÷ 18 = 9 moles. The formula is Na₂S.9H₂O — option D.", "concept": "Water of crystallisation"},
+  {"stem": "When added to 20 cm³ of 0.5 mol/dm³ sulfuric acid, which substance would give a neutral solution?", "options": ["20 cm³ of 0.5 mol/dm³ sodium hydroxide", "10 cm³ of 0.5 mol/dm³ sodium hydroxide", "40 cm³ of 1.0 mol/dm³ sodium hydroxide", "20 cm³ of 1.0 mol/dm³ sodium hydroxide"], "correct": 3, "explanation": "H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O, so twice as many moles of NaOH as H₂SO₄ are needed. The acid contains 20/1000 × 0.5 = 0.010 mol, needing 0.020 mol of NaOH, which is 20 cm³ of 1.0 mol/dm³ sodium hydroxide — option D.", "concept": "Titration calculations"},
+  {"stem": "Carbon dioxide can be obtained as shown in the equation: 3Na₂CO₃ + 2H₃PO₄ → 2Na₃PO₄ + 3CO₂ + 3H₂O. How many moles of phosphoric acid, H₃PO₄, are needed to produce 1.5 mol of carbon dioxide?", "options": ["0.5", "1.0", "1.5", "2.0"], "correct": 1, "explanation": "The equation shows 2 mol of H₃PO₄ producing 3 mol of CO₂. To produce 1.5 mol of CO₂, half as much again is needed: 1.5 × 2/3 = 1.0 mol of acid — option B.", "concept": "Stoichiometry from equations"},
+  {"stem": "The fertiliser ammonium nitrate (NH₄NO₃, Mr = 80) is manufactured from ammonia (NH₃, Mr = 17) by a two-stage process. Stage 1: NH₃ + 2O₂ → HNO₃ + H₂O. Stage 2: HNO₃ + NH₃ → NH₄NO₃. What is the maximum mass of fertiliser that can be made if only 17 tonnes of ammonia is available?", "options": ["34 tonnes", "40 tonnes", "80 tonnes", "97 tonnes"], "correct": 1, "explanation": "Adding the stages, 2 mol of NH₃ are needed for every 1 mol of NH₄NO₃ (one mole is oxidised to nitric acid, the other neutralises it). 17 tonnes of NH₃ is proportional to 1 mol, so 0.5 mol of NH₄NO₃ is formed: 0.5 × 80 = 40 tonnes — option B.", "concept": "Stoichiometry and yield"},
+  {"stem": "The element X forms a gaseous molecule X₂. One volume of X₂ combines with one volume of hydrogen to form two volumes of a gaseous hydride. What is the formula for the hydride of X?", "options": ["HX", "HX₂", "H₂X", "H₂X₂"], "correct": 0, "explanation": "Gas volumes are in the mole ratio X₂ + H₂ → 2 hydride. Sharing the atoms equally between the two product molecules gives one H and one X in each, so the hydride is HX — option A.", "concept": "Gas volumes and formula deduction"},
+  {"stem": "Which substance has the highest percentage by mass of nitrogen?", "options": ["NH₄NO₃ (Mr = 80)", "(NH₄)₂SO₄ (Mr = 132)", "CO(NH₂)₂ (Mr = 60)", "(NH₄)₃PO₄ (Mr = 149)"], "correct": 2, "explanation": "Percentage of nitrogen: NH₄NO₃ gives 28/80 = 35%, (NH₄)₂SO₄ gives 28/132 ≈ 21%, CO(NH₂)₂ gives 28/60 ≈ 47% and (NH₄)₃PO₄ gives 42/149 ≈ 28%. Urea, CO(NH₂)₂, has the highest percentage — option C.", "concept": "Percentage by mass of an element"},
+  {"stem": "The element sulfur, S, is in Group VI of the Periodic Table. Which formula is incorrect?", "options": ["S²⁻", "S₂O₃", "SO₄²⁻", "SO₃"], "correct": 1, "explanation": "Sulfur forms the sulfide ion S²⁻, sulfur trioxide SO₃ and the sulfate ion SO₄²⁻. S₂O₃ is not a real sulfur oxide (the thiosulfate ion is S₂O₃²⁻), so it is the incorrect formula — option B.", "concept": "Formulae of sulfur compounds"},
+  {"stem": "Which equation represents the reaction of calcium with cold water?", "options": ["Ca + H₂O → CaO + H₂", "2Ca + 2H₂O → 2CaOH + H₂", "Ca + 2H₂O → Ca(OH)₂ + H₂", "Ca + 2H₂O → Ca(OH)₂ + 2H₂"], "correct": 2, "explanation": "Calcium reacts with cold water to form calcium hydroxide and hydrogen: Ca + 2H₂O → Ca(OH)₂ + H₂. The formula of calcium hydroxide is Ca(OH)₂, not CaOH, and the equation must balance — option C.", "concept": "Reaction of calcium with water"},
+  {"stem": "The equation represents the action of dilute nitric acid on copper: xCu + yHNO₃ → xCu(NO₃)₂ + 4H₂O + 2NO. What are the values of x and y?", "options": ["x = 1, y = 4", "x = 1, y = 8", "x = 3, y = 4", "x = 3, y = 8"], "correct": 3, "explanation": "Balancing hydrogen: y = 8 (to give 4H₂O). Balancing nitrogen: y = 2x + 2, so 8 = 2x + 2 and x = 3. This also balances oxygen — option D.", "concept": "Balancing equations"},
+  {"stem": "All ammonium salts on heating with sodium hydroxide produce ammonia gas. From which ammonium salt can the greatest mass of ammonia be obtained?", "options": ["0.5 mol (NH₄)₃PO₄", "0.5 mol (NH₄)₂SO₄", "1.0 mol NH₄Cl", "1.0 mol NH₄NO₃"], "correct": 0, "explanation": "Each NH₄⁺ ion gives one NH₃ molecule. The moles of NH₄⁺ are: 0.5 × 3 = 1.5, 0.5 × 2 = 1.0, 1.0 and 1.0 respectively. Ammonium phosphate gives the most ammonia — option A.", "concept": "Stoichiometry of ammonium salts"},
+  {"stem": "When ethanol is left standing in the air for some time it becomes acidic. Which equation represents this change?", "options": ["CH₃CH₂OH + CO → CH₃CH₂CO₂H", "CH₃CH₂OH + O₂ → CH₃CO₂H + H₂O", "CH₃CH₂OH + 3O₂ → 2CO₂ + 3H₂O", "2CH₃CH₂OH + O₂ → 2CH₃CO₂H + 2H₂"], "correct": 1, "explanation": "Ethanol is oxidised by oxygen in the air to ethanoic acid and water: CH₃CH₂OH + O₂ → CH₃CO₂H + H₂O. Complete combustion to carbon dioxide would need a flame, and hydrogen is not a product of oxidation — option B.", "concept": "Oxidation of ethanol to ethanoic acid"},
+  {"stem": "The symbols and electronic structures for some elements are shown. Which formula is correct for a compound containing silicon?", "list": ["silicon, Si (2,8,4)", "oxygen, O (2,6)", "hydrogen, H (1)", "fluorine, F (2,7)", "nitrogen, N (2,5)"], "options": ["Si₄F", "SiH₄", "SiN₅", "Si₂O"], "correct": 1, "explanation": "Silicon (2,8,4) forms four covalent bonds. It combines with four hydrogen atoms to give SiH₄ (like CH₄). SiF₄, Si₃N₄ and SiO₂ would be the correct formulae with the other elements — option B.", "concept": "Formula from electronic structures"},
+  {"stem": "2 dm³ of aqueous sodium hydroxide of concentration 5 mol/dm³ were required for an experiment. How many moles of sodium hydroxide were needed to make up this solution?", "options": ["2.5", "5", "7", "10"], "correct": 3, "explanation": "Moles = concentration × volume in dm³ = 5 × 2 = 10 mol — option D.", "concept": "Concentration calculations"},
+  {"stem": "An 8 g sample of oxygen atoms contains the same number of atoms as 16 g of element X. What is the relative atomic mass, Ar, of X?", "options": ["4", "8", "16", "32"], "correct": 3, "explanation": "8 g of oxygen atoms is 8/16 = 0.5 mol of atoms. The same number of atoms of X has a mass of 16 g, so one mole of X atoms has a mass of 32 g and Ar(X) = 32 — option D.", "concept": "Relative atomic mass from equal atom numbers"},
+  {"stem": "Which quantity is the same for one mole of ethanol and one mole of ethane?", "options": ["mass", "number of atoms", "number of molecules", "volume at r.t.p."], "correct": 2, "explanation": "One mole of any substance contains the same number of molecules (the Avogadro constant). The masses differ (Mr 46 vs 30), the numbers of atoms per molecule differ (9 vs 8), and ethanol is a liquid at r.t.p. while ethane is a gas — option C.", "concept": "The mole and Avogadro's constant"},
+  {"stem": "In an experiment 264 g of strontium reacts with 213 g of chlorine. What is the formula of strontium chloride? [Ar: Sr, 88; Cl, 35.5]", "options": ["SrCl", "SrCl₂", "SrCl₃", "Sr₂Cl"], "correct": 1, "explanation": "Moles of Sr = 264/88 = 3 and moles of Cl atoms = 213/35.5 = 6, a ratio of 1 : 2. The formula is SrCl₂ — option B.", "concept": "Empirical formula from reacting masses"},
+  {"stem": "Three elements X, Y and Z have consecutive, increasing proton numbers. If element X is a noble gas, what will be the symbol for the ions of element Z in its compounds?", "options": ["Z²⁻", "Z⁺", "Z²⁺", "Z³⁺"], "correct": 2, "explanation": "Y is the element after a noble gas, so it is in Group 1 and forms Y⁺ ions. Z is next, in Group 2, so it loses two electrons to form Z²⁺ ions — option C.", "concept": "Ion charges and the Periodic Table"},
+  {"stem": "How many moles per dm³ of gaseous carbon dioxide are there if 4.4 g occupies 500 cm³? [Mr: CO₂, 44]", "options": ["0.1 mol/dm³", "0.2 mol/dm³", "2.2 mol/dm³", "8.8 mol/dm³"], "correct": 1, "explanation": "4.4 g of CO₂ is 4.4/44 = 0.10 mol. In 500 cm³ (0.500 dm³) this is 0.10 ÷ 0.500 = 0.2 mol/dm³ — option B.", "concept": "Concentration calculations"},
+  {"stem": "Aluminium sulfate can be obtained as shown in the equation: 2Al(OH)₃ + 3H₂SO₄ → Al₂(SO₄)₃ + 6H₂O. How many moles of sulfuric acid are needed to produce 0.5 mol of aluminium sulfate?", "options": ["0.5", "1.0", "1.5", "3.0"], "correct": 2, "explanation": "The equation shows 3 mol of H₂SO₄ producing 1 mol of Al₂(SO₄)₃. For 0.5 mol of the sulfate, half as much acid is needed: 1.5 mol — option C.", "concept": "Stoichiometry from equations"},
+  {"stem": "What is the ratio of the volume of 2 g of hydrogen to the volume of 16 g of methane, both volumes at r.t.p.?", "options": ["1 to 1", "1 to 2", "1 to 8", "2 to 1"], "correct": 0, "explanation": "2 g of H₂ (Mr = 2) is 1 mol and 16 g of CH₄ (Mr = 16) is also 1 mol. Equal numbers of moles of gas occupy equal volumes, so the ratio is 1 to 1 — option A.", "concept": "Gas volumes and moles"},
+  {"stem": "What is the mass of aluminium in 204 g of aluminium oxide, Al₂O₃? [Ar: Al, 27; O, 16]", "options": ["26 g", "27 g", "54 g", "108 g"], "correct": 3, "explanation": "Mr(Al₂O₃) = (2 × 27) + (3 × 16) = 102, of which aluminium contributes 54. So 204 g (2 mol) of the oxide contains 2 × 54 = 108 g of aluminium — option D.", "concept": "Mass of an element in a compound"},
+  {"stem": "The relative molecular mass, Mr, of copper(II) sulfate, CuSO₄, is 160. The relative molecular mass, Mr, of water is 18. What is the percentage by mass of water in copper(II) sulfate crystals, CuSO₄.5H₂O?", "options": ["(18 × 100) ÷ 160", "(5 × 18 × 100) ÷ (160 + 18)", "(18 × 100) ÷ (160 + 18)", "(5 × 18 × 100) ÷ (160 + (5 × 18))"], "correct": 3, "explanation": "The crystals contain 5 × 18 = 90 mass units of water out of a total Mr of 160 + 90. The percentage by mass of water is therefore (5 × 18 × 100) ÷ (160 + (5 × 18)) — option D.", "concept": "Percentage by mass of water of crystallisation"},
+  {"stem": "The formula of china clay (aluminium silicate) was shown in an old book as Al₂O₃.2SiO₂.2H₂O. This formula is shown in a modern book as Al₂(OH)_xSi₂O_y. What are the values of x and y in the modern formula?", "optionsType": "table", "tableHead": ["x", "y"], "options": [["2", "4"], ["2", "5"], ["4", "3"], ["4", "5"]], "correct": 3, "explanation": "The old formula contains Al₂Si₂, H₄ and 3 + 4 + 2 = 9 oxygen atoms in total. In Al₂(OH)_xSi₂O_y the four hydrogens must be in hydroxide groups, so x = 4, using 4 oxygens and leaving y = 9 − 4 = 5 — option D.", "concept": "Counting atoms in formulae"},
+  {"stem": "What is the concentration of iodine, I₂, molecules in a solution containing 2.54 g of iodine in 250 cm³ of solution? [Mr: I₂, 254]", "options": ["0.01 mol/dm³", "0.02 mol/dm³", "0.04 mol/dm³", "0.08 mol/dm³"], "correct": 2, "explanation": "2.54 g of I₂ is 2.54/254 = 0.010 mol. In 250 cm³ (0.250 dm³) the concentration is 0.010 ÷ 0.250 = 0.04 mol/dm³ — option C.", "concept": "Concentration calculations"},
+  {"stem": "The formula of an oxide of uranium is UO₂. What is the formula of the corresponding chloride?", "options": ["UCl₂", "UCl₄", "U₂Cl", "U₄Cl"], "correct": 1, "explanation": "In UO₂, two oxide ions (O²⁻) give a total charge of 4−, so uranium is U⁴⁺. Combining U⁴⁺ with chloride ions (Cl⁻) gives UCl₄ — option B.", "concept": "Deducing formulae from ion charges"},
+  {"stem": "The equation for the burning of hydrogen in oxygen is shown below: 2H₂(g) + O₂(g) → 2H₂O(g). Which information does this equation give about the reaction?", "options": ["36 g of steam can be obtained from 16 g of oxygen.", "2 g of hydrogen combine with 1 g of oxygen.", "2 mol of steam can be obtained from 1 mol of oxygen.", "2 atoms of hydrogen combine with 2 atoms of oxygen."], "correct": 2, "explanation": "The coefficients give the mole ratio: 1 mol of O₂ produces 2 mol of steam. In mass terms 32 g of oxygen (not 16 g) gives 36 g of steam, and 4 g of hydrogen combines with 32 g of oxygen — option C.", "concept": "Interpreting equations in moles"},
+  {"stem": "A solution of hydrochloric acid has a concentration of 2 mol/dm³. Different volumes of the acid are added to different volumes of aqueous sodium hydroxide: NaOH + HCl → NaCl + H₂O. The maximum temperature of each mixture is measured. The graph shows the results. What is the concentration of the aqueous sodium hydroxide?", "image": "Graph of maximum temperature against volume of HCl added (0 to 50 cm3) with corresponding NaOH volumes (50 to 0 cm3); the peak is at 30 cm3 HCl and 20 cm3 NaOH", "imageFile": "7B-1.jpg", "options": ["0.67 mol/dm³", "1.3 mol/dm³", "1.5 mol/dm³", "3.0 mol/dm³"], "correct": 3, "explanation": "The temperature peaks where the acid and alkali exactly neutralise each other: at 30 cm³ of HCl and 20 cm³ of NaOH. Moles of HCl = 30/1000 × 2 = 0.060 mol, so 20 cm³ of NaOH contains 0.060 mol, giving a concentration of 0.060 ÷ 0.020 = 3.0 mol/dm³ — option D.", "concept": "Titration calculations from a graph"},
+  {"stem": "'Cracking' of hydrocarbons breaks them into smaller molecules. Which example of 'cracking' would produce the largest volume of products from one mole of hydrocarbon? Assume that all measurements are made at the same temperature and pressure.", "options": ["C₆H₁₄(g) → 3C₂H₄(g) + H₂(g)", "C₈H₁₈(g) → 2C₃H₈(g) + C₂H₂(g)", "C₁₀H₂₂(g) → C₈H₁₈(g) + C₂H₄(g)", "C₁₂H₂₆(g) → C₈H₁₈(g) + 2C₂H₄(g)"], "correct": 0, "explanation": "Gas volume is proportional to the number of moles of gas produced. The four reactions produce 4, 3, 2 and 3 moles of gaseous products respectively, so cracking hexane gives the largest volume — option A.", "concept": "Gas volumes and mole ratios"},
+  {"stem": "When 20 cm³ of a gaseous alkene burns in an excess of oxygen, 60 cm³ of carbon dioxide are formed. Both volumes are measured at r.t.p. What is the formula of the alkene?", "options": ["C₃H₆", "C₃H₈", "C₆H₁₂", "C₆H₁₄"], "correct": 0, "explanation": "20 cm³ of alkene gives 60 cm³ of CO₂, so each alkene molecule contains 60 ÷ 20 = 3 carbon atoms. Alkenes have the general formula C_nH_2n, so the alkene is C₃H₆ — option A.", "concept": "Gas volumes in combustion"},
+  {"stem": "'Meta-fuel', C₈H₁₆O₄, is a fuel used in camping stoves. What is the equation for its complete combustion?", "options": ["C₈H₁₆O₄ + 2O₂ → 8C + 8H₂O", "C₈H₁₆O₄ + 5O₂ → 8CO + 8H₂O", "C₈H₁₆O₄ + 10O₂ → 8CO₂ + 8H₂O", "C₈H₁₆O₄ + 8O₂ → 4CO₂ + 4CO + 8H₂O"], "correct": 2, "explanation": "Complete combustion produces carbon dioxide and water only: 8CO₂ + 8H₂O contain 24 oxygen atoms. The fuel supplies 4, so 20 more are needed, i.e. 10O₂ — option C.", "concept": "Complete combustion equations"},
+  {"stem": "All ammonium salts on heating with sodium hydroxide produce ammonia gas. From which ammonium salt can the greatest mass of ammonia be obtained?", "options": ["0.5 mol (NH₄)₃PO₄", "0.5 mol (NH₄)₂SO₄", "1.0 mol NH₄Cl", "1.0 mol NH₄NO₃"], "correct": 0, "explanation": "Each NH₄⁺ ion gives one NH₃ molecule. The moles of NH₄⁺ are: 0.5 × 3 = 1.5, 0.5 × 2 = 1.0, 1.0 and 1.0 respectively. Ammonium phosphate gives the most ammonia — option A.", "concept": "Stoichiometry of ammonium salts"},
+  {"stem": "A 25 cm³ sample of dilute sulfuric acid contains 0.025 moles of the acid. What is the hydrogen ion concentration in the solution?", "options": ["0.25 mol/dm³", "0.50 mol/dm³", "1.00 mol/dm³", "2.00 mol/dm³"], "correct": 2, "explanation": "The acid concentration is 0.025 ÷ 0.025 = 1.0 mol/dm³. Each H₂SO₄ molecule provides two H⁺ ions, so the hydrogen ion concentration is 2.00 mol/dm³ — option C.", "concept": "Hydrogen ion concentration"},
+  {"stem": "Elements X and Y combine to form the gas XY₂. What are X and Y?", "optionsType": "table", "tableHead": ["X", "Y"], "options": [["calcium", "chlorine"], ["carbon", "hydrogen"], ["carbon", "oxygen"], ["hydrogen", "oxygen"]], "correct": 2, "explanation": "XY₂ is a gas: carbon dioxide, CO₂, fits, with X = carbon and Y = oxygen. Calcium chloride is a solid with formula CaCl₂, carbon and hydrogen form CH₄, and hydrogen and oxygen form H₂O — option C.", "concept": "Formulae of familiar compounds"},
+  {"stem": "Which sulfide contains the greatest mass of sulfur in a 10 g sample?", "list": ["A: NiS, mass of one mole = 90 g", "B: FeS₂, mass of one mole = 120 g", "C: MoS₂, mass of one mole = 160 g", "D: PbS, mass of one mole = 239 g"], "options": ["NiS", "FeS₂", "MoS₂", "PbS"], "correct": 1, "explanation": "Work out the mass of sulfur per mole: NiS has 32 g in 90 g, FeS₂ has 64 g in 120 g, MoS₂ has 64 g in 160 g and PbS has 32 g in 239 g. FeS₂ has the largest fraction of sulfur (about 53%), so a 10 g sample contains the most sulfur — option B.", "concept": "Percentage by mass of an element"},
+  {"stem": "124 g of phosphorus vapour has the same volume as 71 g of chlorine gas at the same temperature and pressure. What is the formula of a molecule of phosphorus?", "options": ["P₈", "P₄", "P₂", "P"], "correct": 1, "explanation": "Equal gas volumes contain equal numbers of moles. 71 g of Cl₂ (Mr = 71) is 1 mol, so 124 g of phosphorus vapour is also 1 mol, giving Mr = 124. With Ar(P) = 31, each molecule contains 124 ÷ 31 = 4 atoms: P₄ — option B.", "concept": "Molecular formula from gas volumes and mass"},
+  {"stem": "An 80 cm³ sample of air is trapped in a syringe. The air is slowly passed over heated iron in a tube until there is no further decrease in volume. When cooled to the original temperature, which volume of gas remains?", "options": ["80 cm³", "64 cm³", "20 cm³", "16 cm³"], "correct": 1, "explanation": "The heated iron reacts with and removes the oxygen from the air. Air is about 20% oxygen and 80% nitrogen, so 80% of the 80 cm³ remains: 64 cm³ — option B.", "concept": "Composition of air and gas volumes"},
+  {"stem": "What is the mass of magnesium which completely reacts with 250 cm³ of 1.0 mol/dm³ sulfuric acid? [Ar: Mg, 24]", "options": ["6 g", "12 g", "48 g", "96 g"], "correct": 0, "explanation": "Moles of H₂SO₄ = 250/1000 × 1.0 = 0.25 mol. Mg + H₂SO₄ → MgSO₄ + H₂ is 1 : 1, so 0.25 mol of magnesium reacts, with mass 0.25 × 24 = 6 g — option A.", "concept": "Reacting masses from concentration"},
+  {"stem": "A volume of ethane, C₂H₆, at r.t.p. has a mass of 20 g. What is the mass of an equal volume of propene, C₃H₆, at r.t.p.?", "options": ["20 g", "21 g", "28 g", "42 g"], "correct": 2, "explanation": "Equal volumes of gases at the same temperature and pressure contain equal numbers of moles, so the masses are in the ratio of the Mr values. Mr(C₂H₆) = 30 and Mr(C₃H₆) = 42, so the propene mass is 20 × 42/30 = 28 g — option C.", "concept": "Equal gas volumes and Mr ratio"},
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount');
+  const progressLabel = document.getElementById('quiz-progress-label');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items');
+    const reviseBox = document.getElementById('revise-list');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items"></ul>';
+      document.getElementById('revise-items').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start').addEventListener('click', () => {
+    document.getElementById('quiz-intro').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-intro').classList.add('active');
+  });
+
 </script>
 </body>
 </html>

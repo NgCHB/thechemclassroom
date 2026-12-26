@@ -565,6 +565,9 @@
   .revise-list li{ margin-bottom: 0.3rem; }
 
   #quiz-play{ display:none; }
+  #quiz-play-2{ display:none; }
+  #quiz-play-3{ display:none; }
+  #quiz-play-4{ display:none; }
 
   footer{
     text-align:center;
@@ -589,6 +592,9 @@
   <button class="tab-btn" data-panel="l3" role="tab" aria-selected="false">L3</button>
   <button class="tab-btn" data-panel="t" role="tab" aria-selected="false">T</button>
   <button class="tab-btn" data-panel="practice" role="tab" aria-selected="false">P</button>
+  <button class="tab-btn" data-panel="p2" role="tab" aria-selected="false">P2</button>
+  <button class="tab-btn" data-panel="p3" role="tab" aria-selected="false">P3</button>
+  <button class="tab-btn" data-panel="p4" role="tab" aria-selected="false">P4</button>
 </nav>
 
 <main>
@@ -642,7 +648,117 @@
     </div>
   </section>
 
-  <section class="panel" id="practice" role="tabpanel"></section>
+  <section class="panel" id="practice" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro">
+      <div class="kicker">Practice quiz</div>
+      <h2>Metals I — Properties of Metals — 15 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start">Start quiz</button>
+    </div>
+
+    <div id="quiz-play">
+      <div class="quiz-progress" id="quiz-progress-label">Question 1 of 15</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+      <div id="quiz-card-mount"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big">0 / 15</div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <div class="revise-list" id="revise-list">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart">Restart quiz</button>
+    </div>
+
+  </section>
+
+  <section class="panel" id="p2" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro-2">
+      <div class="kicker">Practice quiz</div>
+      <h2>Metals II — Reactivity Series — 39 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start-2">Start quiz</button>
+    </div>
+
+    <div id="quiz-play-2">
+      <div class="quiz-progress" id="quiz-progress-label-2">Question 1 of 39</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill-2"></div></div>
+      <div id="quiz-card-mount-2"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results-2">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big-2">0 / 39</div>
+      <div class="score-pct" id="score-pct-2">0%</div>
+      <div class="revise-list" id="revise-list-2">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items-2"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart-2">Restart quiz</button>
+    </div>
+
+  </section>
+
+  <section class="panel" id="p3" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro-3">
+      <div class="kicker">Practice quiz</div>
+      <h2>Metals III — Extraction of Metals — 6 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start-3">Start quiz</button>
+    </div>
+
+    <div id="quiz-play-3">
+      <div class="quiz-progress" id="quiz-progress-label-3">Question 1 of 6</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill-3"></div></div>
+      <div id="quiz-card-mount-3"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results-3">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big-3">0 / 6</div>
+      <div class="score-pct" id="score-pct-3">0%</div>
+      <div class="revise-list" id="revise-list-3">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items-3"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart-3">Restart quiz</button>
+    </div>
+
+  </section>
+
+  <section class="panel" id="p4" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro-4">
+      <div class="kicker">Practice quiz</div>
+      <h2>Metals IV — Iron — 16 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start-4">Start quiz</button>
+    </div>
+
+    <div id="quiz-play-4">
+      <div class="quiz-progress" id="quiz-progress-label-4">Question 1 of 16</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill-4"></div></div>
+      <div id="quiz-card-mount-4"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results-4">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big-4">0 / 16</div>
+      <div class="score-pct" id="score-pct-4">0%</div>
+      <div class="revise-list" id="revise-list-4">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items-4"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart-4">Restart quiz</button>
+    </div>
+
+  </section>
 
 </main>
 
@@ -679,6 +795,1303 @@
 
   // Load the video for whichever panel starts active (L1) as soon as the page loads.
   loadPanelVideo(document.querySelector('.panel.active'));
+
+  /* ---------- Quiz data ---------- */
+  const imgIconSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+
+  {
+// Chapter 15 Reactivity Series, Metals I — practice quiz data.
+// Converted 2026-12-26 from quiz-source/15.pdf (Save My Exams O Level
+// Properties of Metals, 15 questions, PDF order, options A-D in PDF order).
+// No questions omitted. Images: Q3 15-1.jpg, Q7 15-2.jpg, Q10 15-3.jpg,
+// Q13 15-4.jpg, Q15 15-5.jpg (labelled diagrams in stem image).
+// Key (keys.txt line 15) BAABCABAABAABBC verified; no discrepancies.
+const quizData = [
+  {
+    stem: "The diagram shows the structure of brass, with zinc atoms among copper atoms. Why is brass harder than pure copper?",
+    options: ["The zinc atoms form strong covalent bonds with copper atoms.", "The zinc atoms prevent layers of copper atoms from sliding over each other easily.", "The zinc atoms prevent the ‘sea of electrons’ from moving freely in the solid.", "Zinc atoms have more electrons than copper atoms."],
+    correct: 1,
+    explanation: "In pure copper the regular layers of atoms slide over each other easily, making it soft and malleable. The zinc atoms in brass are a different size, so they distort the regular arrangement and stop the layers sliding, making brass harder — option B.",
+    concept: "Why alloys are harder than pure metals"
+  },
+  {
+    stem: "Brass is an alloy. Which statement about brass is correct?",
+    options: ["It contains a sea of electrons.", "It contains positive and negative ions which are free to move.", "It is a compound of a metal and a non-metal.", "It is a compound of two or more metals."],
+    correct: 0,
+    explanation: "Brass is a mixture of copper and zinc, not a compound, so it has no fixed formula. Like other metals and alloys, it consists of positive ions in a sea of delocalised electrons, which is why it conducts electricity — option A.",
+    concept: "Alloys as mixtures with metallic bonding"
+  },
+  {
+    stem: "Which diagram shows the structure of an alloy?",
+    image: "Four structure diagrams: A mixed large and small circles, B hexagonal layers, C a cubic lattice, D regular rows of equal circles",
+    imageFile: "15-1.jpg",
+    options: ["Diagram A", "Diagram B", "Diagram C", "Diagram D"],
+    correct: 0,
+    explanation: "An alloy contains atoms of different sizes mixed together, disrupting the regular layers of a pure metal. Diagram A shows large and small atoms mixed; B is graphite layers, C is a giant covalent lattice and D is a pure metal with atoms all the same size — option A.",
+    concept: "Recognising an alloy structure diagram"
+  },
+  {
+    stem: "Which two statements about alloys are correct?",
+    list: ["Alloys are formed by mixing two metals.", "Alloys do not conduct electricity.", "Atoms in an alloy must all be the same size.", "In an alloy there is metallic bonding."],
+    options: ["1 and 2", "1 and 4", "2 and 3", "3 and 4"],
+    correct: 1,
+    explanation: "Alloys are formed by mixing metals (statement 1) and are held together by metallic bonding (statement 4). They do conduct electricity, and their atoms are not all the same size — that size difference is what makes them hard — option B.",
+    concept: "Properties and bonding of alloys"
+  },
+  {
+    stem: "The diagram shows the structure of an alloy, with a few larger atoms among smaller ones. Which statement about alloys is correct?",
+    options: ["Alloys can only be formed by mixing copper or iron with other metals.", "High carbon steel alloys are soft and easily shaped.", "In an alloy there is attraction between positive ions and delocalised electrons.", "The alloy brass has a chemical formula."],
+    correct: 2,
+    explanation: "Metallic bonding in an alloy is the attraction between the positive metal ions and the sea of delocalised electrons. Alloys are mixtures, so brass has no chemical formula, and high carbon steel is hard and brittle, not soft — option C.",
+    concept: "Metallic bonding in alloys"
+  },
+  {
+    stem: "Metallic objects may be decorated by having very thin layers of gold applied to them. Which properties of gold make it suitable for this use? Each option gives: it conducts electricity — it is malleable — it is unreactive.",
+    options: ["✗ — ✓ — ✓", "✓ — ✗ — ✓", "✓ — ✓ — ✗", "✓ — ✓ — ✓"],
+    correct: 0,
+    explanation: "A thin decorative layer needs gold to be malleable, so it can be beaten or spread very thinly, and unreactive, so it does not tarnish. Its electrical conductivity is irrelevant for decoration — option A.",
+    concept: "Uses of gold: malleability and unreactivity"
+  },
+  {
+    stem: "Which diagram represents the structure of an alloy?",
+    image: "Four structure diagrams: A ionic lattice, B positive ions of two sizes with delocalised electrons, C and D covalent networks",
+    imageFile: "15-2.jpg",
+    options: ["Diagram A", "Diagram B", "Diagram C", "Diagram D"],
+    correct: 1,
+    explanation: "Diagram B shows positive ions of two different sizes in a sea of delocalised electrons — an alloy. A is an ionic lattice with positive and negative ions, while C and D are giant covalent structures — option B.",
+    concept: "Recognising an alloy structure diagram"
+  },
+  {
+    stem: "Alloys are usually harder than the metals from which they are made. Which difference between the metals explains the greater hardness of alloys?",
+    options: ["atomic radius", "boiling point", "density", "malleability"],
+    correct: 0,
+    explanation: "The atoms of the different metals have different atomic radii. The differently sized atoms distort the regular layers so they cannot slide over each other easily, making the alloy harder — option A.",
+    concept: "Atomic size difference and alloy hardness"
+  },
+  {
+    stem: "A substance Q conducts electricity both when solid and molten. What is Q?",
+    options: ["an alloy", "a hydrocarbon", "a metal oxide", "a salt"],
+    correct: 0,
+    explanation: "Only metals and alloys conduct electricity in both the solid and molten states, because their delocalised electrons are free to move in both. A salt conducts only when molten, and hydrocarbons and metal oxides do not conduct — option A.",
+    concept: "Electrical conductivity of alloys"
+  },
+  {
+    stem: "The diagrams show the structures of two forms of carbon, S and T. Which set of data is correct for these two structures? Each option gives: conducts electricity — very hard material — can be used as lubricant.",
+    image: "Structure S: hexagonal layers; structure T: tetrahedral network",
+    imageFile: "15-3.jpg",
+    options: ["T — T — S", "S — T — S", "S — S — T", "T — S — T"],
+    correct: 1,
+    explanation: "S is graphite, with layers that slide over each other, so it conducts electricity (delocalised electrons between layers) and is used as a lubricant. T is diamond, a rigid tetrahedral network, so it is very hard — option B.",
+    concept: "Graphite and diamond structures and properties"
+  },
+  {
+    stem: "Substance X has a melting point higher than 500 °C. It is insoluble both in water and in organic solvents. It conducts electricity when both solid and molten. What is X?",
+    options: ["copper", "mercury", "poly(ethene)", "sodium chloride"],
+    correct: 0,
+    explanation: "Conducting electricity as a solid points to a metal or graphite; the high melting point and insolubility also fit a metal. Copper fits all the properties: mercury melts below 500 °C, poly(ethene) does not conduct, and sodium chloride conducts only when molten or in solution — option A.",
+    concept: "Identifying a metal from its properties"
+  },
+  {
+    stem: "Alloys are usually harder than the metals from which they are made. Which difference between the metals explains the greater hardness of alloys?",
+    options: ["atomic radii", "densities", "electrical conductivities", "relative atomic masses"],
+    correct: 0,
+    explanation: "It is the different atomic radii of the metals that matter: atoms of a different size break up the regular layers and prevent them sliding, so the alloy is harder than the pure metals — option A.",
+    concept: "Atomic radii and alloy hardness"
+  },
+  {
+    stem: "The diagrams show the arrangements of the electrons of four elements. Which two elements are metals?",
+    image: "Electron arrangements: element 1 is 2,1; element 2 is 2,6; element 3 is 2,8,2; element 4 is 2,8,7",
+    imageFile: "15-4.jpg",
+    options: ["1 and 2", "1 and 3", "2 and 4", "3 and 4"],
+    correct: 1,
+    explanation: "Metals have few electrons in their outer shell. Element 1 has one outer electron (2,1) and element 3 has two (2,8,2), so both are metals. Elements 2 and 4 have many outer electrons and are non-metals — option B.",
+    concept: "Metals and outer-shell electrons"
+  },
+  {
+    stem: "How does the mass of a sample of copper(II) oxide change when it is heated in hydrogen and in oxygen?",
+    options: ["decreases — decreases", "decreases — unchanged", "unchanged — decreases", "unchanged — unchanged"],
+    correct: 1,
+    explanation: "Hydrogen reduces copper(II) oxide to copper, removing oxygen, so the mass decreases. Heating in oxygen causes no further reaction because the copper is already fully oxidised, so the mass is unchanged. Each option gives: mass after heating in hydrogen — mass after heating in oxygen — option B.",
+    concept: "Reduction of copper(II) oxide by hydrogen"
+  },
+  {
+    stem: "Which diagram represents the structure of the metal sodium?",
+    image: "Four diagrams: A ionic lattice, B diamond network, C positive ions with delocalised electrons, D graphite layers",
+    imageFile: "15-5.jpg",
+    options: ["Diagram A", "Diagram B", "Diagram C", "Diagram D"],
+    correct: 2,
+    explanation: "A metal consists of positive ions surrounded by a sea of delocalised electrons, which is diagram C. A is an ionic lattice, B is diamond and D is graphite — option C.",
+    concept: "Metallic structure diagram"
+  },
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount');
+  const progressLabel = document.getElementById('quiz-progress-label');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items');
+    const reviseBox = document.getElementById('revise-list');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items"></ul>';
+      document.getElementById('revise-items').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start').addEventListener('click', () => {
+    document.getElementById('quiz-intro').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-intro').classList.add('active');
+  });  }
+
+  {
+// Chapter 15 Reactivity Series, Metals II — practice quiz data.
+// Converted 2026-12-26 from quiz-source/16.pdf (Save My Exams O Level
+// Reactivity Series, 39 questions, PDF order, options A-D in PDF order).
+// No questions omitted. Images: Q32 15-6.jpg, Q35 15-7.jpg, Q37 15-8.jpg,
+// Q38 15-9.jpg. Other tables/diagrams transcribed as text.
+// Key (keys.txt line 16) BDCCCAAADDDBBADCCDBDBDAADBBABAADADABDDC
+// verified against the chemistry. KEY FIX (approved pattern 2026-12-26): Q7 form key A (calcium) corrected to C (iron); form key was
+// but chemically iron (C) reacts rapidly with steam and only very slowly
+// with cold water; calcium reacts readily with cold water. Key kept in data.
+const quizData = [
+  {
+    stem: "Which metal oxide will be reduced by heating with iron?",
+    options: ["calcium oxide", "lead oxide", "magnesium oxide", "zinc oxide"],
+    correct: 1,
+    explanation: "A metal can reduce the oxide of a less reactive metal. Iron is more reactive than lead, so it reduces lead oxide, but calcium, magnesium and zinc are all more reactive than iron, so iron cannot reduce their oxides — option B.",
+    concept: "Displacement reduction of metal oxides"
+  },
+  {
+    stem: "An underwater iron pipe can be protected from rusting by attaching a block of metal Z to it. Metal Z can be ……1…… because it is ……2…… reactive than iron. Which words correctly complete gaps 1 and 2?",
+    options: ["copper — less", "copper — more", "magnesium — less", "magnesium — more"],
+    correct: 3,
+    explanation: "This is sacrificial protection: the attached metal must be more reactive than iron so that it corrodes in preference to the iron. Magnesium is more reactive than iron; copper is less reactive and would not protect it — option D.",
+    concept: "Sacrificial protection of iron"
+  },
+  {
+    stem: "Iron(III) oxide can be reduced to iron by carbon. Which other element can reduce iron(III) oxide to iron?",
+    options: ["copper", "lead", "magnesium", "silver"],
+    correct: 2,
+    explanation: "Only an element more reactive than iron can take the oxygen from iron(III) oxide. Magnesium is above iron in the reactivity series; copper, lead and silver are below it — option C.",
+    concept: "Reducing iron(III) oxide"
+  },
+  {
+    stem: "Metal X oxidises in air. The formula of the oxide is XO. X displaces zinc from aqueous zinc nitrate. Which could be X?",
+    options: ["aluminium", "lead", "magnesium", "sodium"],
+    correct: 2,
+    explanation: "The formula XO means X forms 2+ ions, ruling out aluminium (3+) and sodium (1+). X must also be more reactive than zinc to displace it, which magnesium is and lead is not — option C.",
+    concept: "Identifying a metal from oxide formula and displacement"
+  },
+  {
+    stem: "Four metals and hydrogen are arranged in order of decreasing reactivity: potassium, aluminium, zinc, hydrogen, copper. Which statement about these elements is correct?",
+    options: ["Aluminium is formed when aluminium oxide is heated with hydrogen.", "Copper displaces zinc from zinc sulfate solution.", "Copper is formed when copper(II) oxide is heated with hydrogen.", "When added to water, aluminium forms positive ions more readily than potassium."],
+    correct: 2,
+    explanation: "Hydrogen can reduce the oxide of a metal below it in the series, so copper(II) oxide is reduced to copper. Aluminium is above hydrogen so its oxide is not reduced by hydrogen, copper cannot displace zinc, and potassium forms ions more readily than aluminium — option C.",
+    concept: "Hydrogen reduction and the reactivity series"
+  },
+  {
+    stem: "An element is burned in an excess of oxygen. Which statement about the oxide formed is always correct?",
+    options: ["The mass of oxide formed is greater than the mass of element burned.", "The oxide formed is a crystalline solid.", "The oxide formed is soluble in water.", "The oxide formed is white in colour."],
+    correct: 0,
+    explanation: "Burning in oxygen adds oxygen atoms to the element, so the oxide always has a greater mass than the element burned. Oxides may be gases, insoluble, or coloured, so the other statements are not always true — option A.",
+    concept: "Mass increase on forming an oxide"
+  },
+  {
+    stem: "Which metal can react rapidly with steam but reacts only very slowly with cold water?",
+    options: ["calcium", "copper", "iron", "potassium"],
+    correct: 2,
+    explanation: "Iron reacts with steam when heated to form iron(II,III) oxide and hydrogen, but only rusts very slowly in cold water. Calcium and potassium react readily with cold water, and copper does not react with either — option C.",
+    concept: "Reaction of iron with steam"
+  },
+  {
+    stem: "Which metal can react with water at r.t.p.?",
+    options: ["calcium", "copper", "lead", "zinc"],
+    correct: 0,
+    explanation: "Calcium is high enough in the reactivity series to react with cold water, forming calcium hydroxide and hydrogen. Zinc reacts only with steam, and lead and copper do not react with water — option A.",
+    concept: "Metals reacting with cold water"
+  },
+  {
+    stem: "Substance P reacts with dilute hydrochloric acid to produce a gas. This gas reduces substance Q when Q is heated in it. What are substances P and Q? Each option gives P — Q.",
+    options: ["copper — copper(II) oxide", "lead — lead(II) oxide", "magnesium — zinc oxide", "zinc — copper(II) oxide"],
+    correct: 3,
+    explanation: "P must react with dilute hydrochloric acid to give hydrogen, which rules out copper and lead. The hydrogen must reduce Q: it reduces copper(II) oxide but not zinc oxide, since zinc is above hydrogen in the series — option D.",
+    concept: "Hydrogen as a reducing agent"
+  },
+  {
+    stem: "A powdered mixture of metals contains aluminium, calcium, silver and iron. Excess hydrochloric acid is added until no more mixture dissolves. What is the undissolved residue?",
+    options: ["aluminium", "calcium", "iron", "silver"],
+    correct: 3,
+    explanation: "Aluminium, calcium and iron are above hydrogen in the reactivity series and dissolve in excess hydrochloric acid, forming chlorides and hydrogen. Silver is below hydrogen and does not react, so it remains as the residue — option D.",
+    concept: "Metals reacting with dilute acid"
+  },
+  {
+    stem: "A metal M forms a chloride which dissolves in cold water and has an oxide which dissolves in both strong acids and strong alkalis. What is M?",
+    options: ["iron", "lead", "sodium", "zinc"],
+    correct: 3,
+    explanation: "An oxide that dissolves in both acids and alkalis is amphoteric, like zinc oxide. Zinc chloride is also soluble in cold water, whereas lead(II) chloride is not — option D.",
+    concept: "Amphoteric oxides"
+  },
+  {
+    stem: "Which gas could be used to convert copper(II) oxide to copper?",
+    options: ["carbon dioxide", "hydrogen", "nitrogen", "oxygen"],
+    correct: 1,
+    explanation: "Hydrogen is a reducing agent and removes oxygen from copper(II) oxide when heated: CuO + H₂ → Cu + H₂O. Carbon dioxide and nitrogen are unreactive here, and oxygen would do the opposite — option B.",
+    concept: "Reduction of copper(II) oxide"
+  },
+  {
+    stem: "An alloy of copper and zinc is added to an excess of dilute hydrochloric acid. The resulting mixture is then filtered. Which observations are correct? Each option gives filtrate — residue.",
+    options: ["colourless solution — none", "colourless solution — red-brown", "blue solution — grey", "blue solution — none"],
+    correct: 1,
+    explanation: "Zinc reacts with the acid to form colourless zinc chloride solution, while copper does not react with dilute hydrochloric acid and remains as a red-brown residue. No blue copper(II) ions are formed — option B.",
+    concept: "Copper–zinc alloy with dilute acid"
+  },
+  {
+    stem: "The results of two tests on a solution X are shown. With aqueous sodium hydroxide: white precipitate, which dissolves in excess. With aqueous ammonia: white precipitate, which remains in excess. Which ion is present in solution X?",
+    options: ["Al³⁺", "Ca²⁺", "Cu²⁺", "Zn²⁺"],
+    correct: 0,
+    explanation: "Aluminium ions give a white precipitate of aluminium hydroxide with sodium hydroxide that dissolves in excess, forming an aluminate, but the precipitate does not dissolve in excess aqueous ammonia. Zinc hydroxide would dissolve in excess ammonia, calcium gives no precipitate with ammonia, and copper gives blue precipitates — option A.",
+    concept: "Identifying aluminium ions with alkalis"
+  },
+  {
+    stem: "When electrolysed using inert electrodes, which dilute solution would produce the greatest increase in mass of the cathode? [Ar: Al, 27; Cu, 64; Pb, 207; Ag, 108]",
+    options: ["aluminium sulfate", "copper(II) sulfate", "lead nitrate", "silver nitrate"],
+    correct: 3,
+    explanation: "For the same charge, the mass deposited depends on Ar divided by the ion charge: Ag 108/1 = 108, Pb 207/2 = 103.5, Cu 64/2 = 32, and aluminium is not deposited from aqueous solution at all. Silver gives the greatest mass increase — option D.",
+    concept: "Mass deposited during electrolysis"
+  },
+  {
+    stem: "The metals iron, lead and zinc can be manufactured by the reduction of their oxides with coke. What is the correct order of the ease of reduction of the metal oxides, from easiest to most difficult to reduce?",
+    options: ["iron → lead → zinc", "iron → zinc → lead", "lead → iron → zinc", "zinc → iron → lead"],
+    correct: 2,
+    explanation: "The more reactive the metal, the more difficult its oxide is to reduce. Reactivity increases lead < iron < zinc, so the oxides become more difficult to reduce in the order lead, iron, zinc — option C.",
+    concept: "Ease of reduction of metal oxides"
+  },
+  {
+    stem: "Three beakers are set up: a rod of metal Z in aqueous metal W salt; a rod of metal W in aqueous metal X salt; a rod of metal X in aqueous metal Y salt. In beaker 1 metal W is displaced from solution. In beaker 2 metal X is displaced. In beaker 3 metal Y is displaced. What is the order of decreasing reactivity of the four metals?",
+    options: ["W, X, Y, Z", "X, Y, W, Z", "Z, W, X, Y", "Z, X, W, Y"],
+    correct: 2,
+    explanation: "A metal displaces a less reactive metal from its salt solution, so Z is more reactive than W, W more than X, and X more than Y. The order of decreasing reactivity is Z, W, X, Y — option C.",
+    concept: "Displacement reactions and reactivity order"
+  },
+  {
+    stem: "A metal, X, has a low melting point, reacts with water, forms only one oxide and is extracted from its ore by electrolysis. What is the identity of X?",
+    options: ["aluminium", "copper", "iron", "sodium"],
+    correct: 3,
+    explanation: "Reacting with water and needing electrolysis for extraction point to a very reactive metal, and the low melting point fits sodium. Aluminium has a high melting point and does not react with cold water; copper and iron are extracted by reduction — option D.",
+    concept: "Identifying sodium from its properties"
+  },
+  {
+    stem: "Iron pipes corrode rapidly when exposed to sea water. Which metal, when attached to the iron, would not offer protection against corrosion?",
+    options: ["aluminium", "copper", "magnesium", "zinc"],
+    correct: 1,
+    explanation: "Sacrificial protection needs a metal more reactive than iron, such as aluminium, magnesium or zinc, which corrodes instead of the iron. Copper is less reactive than iron, so it offers no protection and can even speed up corrosion — option B.",
+    concept: "Sacrificial protection"
+  },
+  {
+    stem: "Metal M will displace copper from aqueous copper(II) sulfate solution, but will not displace iron from aqueous iron(II) sulfate solution. M is extracted from its oxide by heating the oxide with carbon. What is the order of reactivity of these four metals, from least reactive to most reactive?",
+    options: ["sodium, metal M, iron, copper", "sodium, iron, metal M, copper", "copper, iron, metal M, sodium", "copper, metal M, iron, sodium"],
+    correct: 3,
+    explanation: "M displaces copper but not iron, so M sits between copper and iron in reactivity, and sodium is far more reactive than all of them. From least to most reactive: copper, metal M, iron, sodium — option D.",
+    concept: "Placing a metal in the reactivity series"
+  },
+  {
+    stem: "Which carbonate decomposes on heating to give a black solid and a colourless gas?",
+    options: ["calcium carbonate", "copper(II) carbonate", "sodium carbonate", "zinc carbonate"],
+    correct: 1,
+    explanation: "Copper(II) carbonate decomposes on heating to black copper(II) oxide and carbon dioxide. Calcium carbonate gives white calcium oxide, zinc carbonate gives zinc oxide (white when cold), and sodium carbonate does not decompose on heating — option B.",
+    concept: "Thermal decomposition of carbonates"
+  },
+  {
+    stem: "Which row shows the three metals in the correct order of decreasing reactivity, most active first?",
+    options: ["copper, zinc, iron", "iron, copper, zinc", "iron, zinc, copper", "zinc, iron, copper"],
+    correct: 3,
+    explanation: "In the reactivity series zinc is above iron, which is above copper. So the order of decreasing reactivity is zinc, iron, copper — option D.",
+    concept: "Order of zinc, iron and copper"
+  },
+  {
+    stem: "From your knowledge of the manufacture of both aluminium and iron, what is the order of chemical reactivity of aluminium, carbon and iron towards oxygen, most reactive first?",
+    options: ["aluminium, carbon, iron", "aluminium, iron, carbon", "carbon, aluminium, iron", "carbon, iron, aluminium"],
+    correct: 0,
+    explanation: "Aluminium is so reactive towards oxygen that it must be extracted by electrolysis, while carbon can reduce iron oxide, showing carbon is more reactive than iron but less than aluminium. The order is aluminium, carbon, iron — option A.",
+    concept: "Reactivity of aluminium, carbon and iron"
+  },
+  {
+    stem: "A dark, shiny solid, X, conducts electricity. Oxygen combines with X to form a gaseous oxide. What is X?",
+    options: ["graphite", "iodine", "iron", "lead"],
+    correct: 0,
+    explanation: "Graphite is a dark, shiny solid that conducts electricity because of its delocalised electrons, and it burns in oxygen to form gaseous carbon dioxide. Iron and lead form solid oxides, and iodine does not conduct — option A.",
+    concept: "Properties of graphite"
+  },
+  {
+    stem: "Tests were carried out on a solution containing ions of the metal X: adding sodium chloride solution — no change; adding sodium sulfate solution — no change; adding sodium hydroxide solution — a precipitate was formed, soluble in excess of the hydroxide. What is metal X?",
+    options: ["calcium", "iron", "lead", "zinc"],
+    correct: 3,
+    explanation: "No precipitate with chloride or sulfate rules out lead, which forms insoluble lead(II) chloride and sulfate. A hydroxide precipitate soluble in excess sodium hydroxide fits zinc (amphoteric zinc hydroxide); calcium hydroxide is only slightly soluble and iron hydroxides do not dissolve in excess — option D.",
+    concept: "Identifying zinc ions"
+  },
+  {
+    stem: "When zinc is added to a solution of a metal sulfate, the metal is deposited and zinc ions are produced in solution. Which metal is deposited?",
+    options: ["calcium", "copper", "magnesium", "potassium"],
+    correct: 1,
+    explanation: "Zinc displaces only metals below it in the reactivity series from their solutions. Copper is below zinc; calcium, magnesium and potassium are above it — option B.",
+    concept: "Displacement by zinc"
+  },
+  {
+    stem: "Which oxide is most readily reduced to the metal by heating in a stream of hydrogen?",
+    options: ["calcium oxide", "lead(II) oxide", "sodium oxide", "zinc oxide"],
+    correct: 1,
+    explanation: "Hydrogen reduces oxides of metals below it in the reactivity series, and the lower the metal, the more readily. Lead is below hydrogen, while calcium, sodium and zinc are above it — option B.",
+    concept: "Reduction of oxides by hydrogen"
+  },
+  {
+    stem: "The element chromium liberates hydrogen from dilute hydrochloric acid although it does not react with cold water. When a piece of chromium is placed in lead(II) nitrate solution, crystals of lead appear. What is the order of decreasing reactivity of the metals lead, calcium and chromium?",
+    options: ["calcium, chromium, lead", "calcium, lead, chromium", "chromium, calcium, lead", "lead, chromium, calcium"],
+    correct: 0,
+    explanation: "Chromium displaces lead, so chromium is more reactive than lead. Calcium reacts with cold water while chromium does not, so calcium is more reactive than chromium: calcium, chromium, lead — option A.",
+    concept: "Deducing reactivity order from reactions"
+  },
+  {
+    stem: "Dry hydrogen gas is passed over a heated powdered solid and then through a cooled U-tube before the excess hydrogen is burned in air. A colourless liquid collects in the U-tube. What could the powdered solid be?",
+    options: ["calcium oxide", "copper(II) oxide", "magnesium", "zinc oxide"],
+    correct: 1,
+    explanation: "The colourless liquid is water, formed when hydrogen reduces the oxide. Hydrogen reduces copper(II) oxide to copper and water, but it cannot reduce calcium oxide or zinc oxide, and magnesium metal would give no water — option B.",
+    concept: "Hydrogen reduction producing water"
+  },
+  {
+    stem: "A simple cell is made from metals X and Y in an electrolyte, connected to a voltmeter. Which two metals produce the highest reading on the voltmeter? Each option gives X — Y.",
+    options: ["magnesium — copper", "magnesium — iron", "zinc — copper", "zinc — iron"],
+    correct: 0,
+    explanation: "The voltage of a simple cell increases with the difference in reactivity between the two metals. Magnesium and copper are furthest apart in the reactivity series of the pairs given, so they give the highest reading — option A.",
+    concept: "Voltage of a simple cell"
+  },
+  {
+    stem: "Apparatus measures the volume of hydrogen given off when an excess of dilute hydrochloric acid is added to powdered metal at room temperature and pressure. The experiment is carried out three times, using the same mass of powder each time: pure magnesium, pure zinc, and a mixture of magnesium and zinc. Which powder gives the greatest volume of hydrogen and which the least volume?",
+    options: ["greatest: magnesium — least: zinc", "greatest: magnesium — least: the mixture", "greatest: zinc — least: magnesium", "greatest: zinc — least: the mixture"],
+    correct: 0,
+    explanation: "Each mole of metal produces one mole of hydrogen, and the same mass of magnesium (Ar 24) contains more moles than the same mass of zinc (Ar 65). So magnesium gives the greatest volume, zinc the least, and the mixture is in between — option A.",
+    concept: "Moles of metal and volume of hydrogen"
+  },
+  {
+    stem: "Two cells were set up as shown in the diagram. The arrows show the direction of electron flow in the external circuits. Which set of metals would give the electron flows in the directions shown? Each option gives metal X — metal Y — metal Z.",
+    image: "Two cells in dilute sulfuric acid: X with Y, and Y with Z, electron flow arrows pointing from X to Y and from Y to Z",
+    imageFile: "15-6.jpg",
+    options: ["Ag — Cu — Zn", "Ag — Zn — Cu", "Cu — Zn — Ag", "Zn — Cu — Ag"],
+    correct: 3,
+    explanation: "Electrons flow from the more reactive metal to the less reactive one. The arrows show X is more reactive than Y, and Y more reactive than Z, giving Zn, Cu, Ag in decreasing reactivity — option D.",
+    concept: "Electron flow in simple cells"
+  },
+  {
+    stem: "Metal carbonates decompose when heated. Which carbonate is most stable to heat?",
+    options: ["calcium carbonate", "copper(II) carbonate", "lead(II) carbonate", "zinc carbonate"],
+    correct: 0,
+    explanation: "The more reactive the metal, the more stable its carbonate is to heat. Calcium is the most reactive of these metals, so calcium carbonate is the most stable — option A.",
+    concept: "Stability of metal carbonates"
+  },
+  {
+    stem: "Which metal will displace hydrogen from aqueous solutions of acids but not from cold water?",
+    options: ["calcium", "copper", "sodium", "zinc"],
+    correct: 3,
+    explanation: "Zinc is above hydrogen in the reactivity series, so it reacts with dilute acids to give hydrogen, but it does not react with cold water (only with steam). Calcium and sodium react with cold water, and copper does not react with acids — option D.",
+    concept: "Zinc with acids and water"
+  },
+  {
+    stem: "The diagrams show the reactions of three different metals with dilute hydrochloric acid: metal W gives no bubbles, metal X gives many bubbles of hydrogen, metal Y gives fewer bubbles. What are metals W, X and Y? Each option gives W — X — Y.",
+    image: "Three test tubes of dilute hydrochloric acid: metal W with no bubbles, metal X with many bubbles of hydrogen, metal Y with fewer bubbles",
+    imageFile: "15-7.jpg",
+    options: ["copper — magnesium — zinc", "copper — zinc — magnesium", "magnesium — zinc — copper", "zinc — magnesium — copper"],
+    correct: 0,
+    explanation: "No bubbles means the metal is below hydrogen: copper. Many bubbles means a fast reaction: magnesium. Fewer bubbles means a slower reaction: zinc. So W is copper, X is magnesium and Y is zinc — option A.",
+    concept: "Rate of reaction of metals with acid"
+  },
+  {
+    stem: "Which oxide can be reduced to the metal by hydrogen?",
+    options: ["calcium oxide", "copper(II) oxide", "magnesium oxide", "sodium oxide"],
+    correct: 1,
+    explanation: "Hydrogen reduces oxides of metals below it in the reactivity series, such as copper(II) oxide. Calcium, magnesium and sodium are above hydrogen, so their oxides are not reduced by hydrogen — option B.",
+    concept: "Reduction by hydrogen"
+  },
+  {
+    stem: "Apparatus was set up as shown, with metals X and Y in an electrolyte and electrons flowing from X to Y in the external circuit. For which pair of metals would electrons flow in the direction shown? Each option gives metal X — metal Y.",
+    image: "Simple cell with metal X and metal Y in electrolyte, electron flow arrow from X towards Y",
+    imageFile: "15-8.jpg",
+    options: ["copper — zinc", "iron — aluminium", "iron — magnesium", "zinc — silver"],
+    correct: 3,
+    explanation: "Electrons flow from the more reactive metal to the less reactive metal, so X must be more reactive than Y. Only zinc (X) with silver (Y) fits; in the other pairs Y is more reactive than X — option D.",
+    concept: "Electron flow in a simple cell"
+  },
+  {
+    stem: "Two cells were set up as shown in the diagram. The arrows show the direction of electron flow in the external circuits. Which set of metals would give the electron flows in the directions shown? Each option gives metal X — metal Y — metal Z.",
+    image: "Two cells in dilute sulfuric acid: X with Y, and Y with Z, electron flow arrows pointing from X to Y and from Y to Z",
+    imageFile: "15-9.jpg",
+    options: ["Ag — Cu — Zn", "Ag — Zn — Cu", "Cu — Zn — Ag", "Zn — Cu — Ag"],
+    correct: 3,
+    explanation: "Electrons flow from the more reactive metal to the less reactive one, so reactivity decreases X, then Y, then Z. That matches zinc, copper, silver — option D.",
+    concept: "Electron flow in simple cells"
+  },
+  {
+    stem: "An experiment is carried out to find the order of reactivity of some metals. Three metals are placed in solutions containing aqueous metal ions. Results: Mg reacts with Al³⁺, Fe²⁺ and Zn²⁺; Fe does not react with Mg²⁺, Al³⁺ or Zn²⁺; Zn does not react with Mg²⁺ or Al³⁺ but reacts with Fe²⁺. What is the order of reactivity (most reactive first)?",
+    options: ["Mg, Zn, Fe, Al", "Fe, Zn, Al, Mg", "Mg, Al, Zn, Fe", "Mg, Al, Fe, Zn"],
+    correct: 2,
+    explanation: "Magnesium displaces all three other metals, so it is most reactive. Zinc displaces iron but not aluminium or magnesium, and iron displaces none of them. The order is Mg, Al, Zn, Fe — option C.",
+    concept: "Displacement results and reactivity order"
+  },
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount-2');
+  const progressLabel = document.getElementById('quiz-progress-label-2');
+  const progressFill = document.getElementById('quiz-progress-fill-2');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback-2"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev-2">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action-2" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev-2');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback-2');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action-2');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play-2').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results-2');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big-2').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct-2').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items-2');
+    const reviseBox = document.getElementById('revise-list-2');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items-2"></ul>';
+      document.getElementById('revise-items-2').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start-2').addEventListener('click', () => {
+    document.getElementById('quiz-intro-2').classList.remove('active');
+    document.getElementById('quiz-play-2').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart-2').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results-2').classList.remove('active');
+    document.getElementById('quiz-play-2').style.display = 'none';
+    document.getElementById('quiz-intro-2').classList.add('active');
+  });
+
+  }
+
+  {
+// Chapter 15 Reactivity Series, Metals III — practice quiz data.
+// Converted 2026-12-26 from quiz-source/17.pdf (Save My Exams O Level
+// Extraction of Metals, 7 questions). PDF Q1 omitted (electrolysis of
+// aluminium oxide dissolved in molten cryolite, per Bernard's omission
+// list); remaining 6 questions in PDF order, options A-D in PDF order.
+// No diagram images needed; tables/series transcribed as text.
+// Key (keys.txt line 17) DDACBBA; included questions D A C B B A,
+// verified against the chemistry; no discrepancies.
+const quizData = [
+  {
+    stem: "Metals usually occur in their ore combined with another element. Which metal is least likely to occur combined with another element?",
+    options: ["aluminium", "calcium", "magnesium", "silver"],
+    correct: 3,
+    explanation: "Silver is very unreactive, low in the reactivity series, so it is often found native (uncombined) in the Earth's crust. Aluminium, calcium and magnesium are reactive metals that always occur combined in ores — option D.",
+    concept: "Native metals and reactivity"
+  },
+  {
+    stem: "Which element can only be extracted from its ore using electrolysis?",
+    options: ["calcium", "copper", "lead", "silver"],
+    correct: 0,
+    explanation: "Calcium is above carbon in the reactivity series, so its oxide cannot be reduced by carbon and electrolysis is needed. Copper, lead and silver are below carbon and can be extracted by reduction or occur native — option A.",
+    concept: "Extraction by electrolysis"
+  },
+  {
+    stem: "Scrap iron is often recycled. Which reason for recycling is not correct?",
+    options: ["It reduces the amount of pollution at the site of the ore extraction.", "It reduces the amount of waste taken to landfill sites.", "It reduces the need to collect the scrap iron.", "It saves natural resources."],
+    correct: 2,
+    explanation: "Recycling scrap iron saves natural resources, reduces landfill waste and reduces pollution from mining and extraction. It does not reduce the need to collect scrap iron — collecting it is exactly what recycling requires — option C.",
+    concept: "Reasons for recycling iron"
+  },
+  {
+    stem: "The position of metal M in the reactivity series is shown, in decreasing reactivity: K, Na, M, Al, Zn, Fe, Pb, Cu, Ag. Which method will be used to extract M from its ore?",
+    options: ["electrolysis of its aqueous sulfate", "electrolysis of its molten oxide", "reduction of its oxide by heating with coke", "reduction of its oxide by heating with hydrogen"],
+    correct: 1,
+    explanation: "M is above aluminium and well above carbon in the reactivity series, so its oxide cannot be reduced by coke or hydrogen. It must be extracted by electrolysis of its molten oxide; electrolysis of an aqueous solution would give hydrogen instead — option B.",
+    concept: "Extraction method and reactivity position"
+  },
+  {
+    stem: "Some metals can be obtained by the reduction of their oxides with hydrogen. Which line of the table is correct? Each option gives aluminium — copper — silver — sodium (✓ = can be obtained, ✗ = cannot be obtained).",
+    options: ["✓ — ✓ — ✗ — ✗", "✗ — ✓ — ✓ — ✗", "✗ — ✗ — ✓ — ✓", "✓ — ✗ — ✓ — ✗"],
+    correct: 1,
+    explanation: "Hydrogen reduces oxides of metals below it in the reactivity series, such as copper and silver. Aluminium and sodium are above hydrogen, so their oxides cannot be reduced by hydrogen — option B.",
+    concept: "Reduction of oxides by hydrogen"
+  },
+  {
+    stem: "Which statement is not a reason for the importance of recycling aluminium?",
+    options: ["Aluminium is a rare metal in the Earth’s crust.", "The demand for aluminium continues to rise annually.", "The extraction of aluminium from its ore is expensive.", "The properties of aluminium make it one of the most useful of all metals."],
+    correct: 0,
+    explanation: "Aluminium is actually the most abundant metal in the Earth's crust, so rarity is not a reason to recycle it. Recycling matters because demand is rising, extraction by electrolysis is expensive, and aluminium is a very useful metal — option A.",
+    concept: "Reasons for recycling aluminium"
+  },
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount-3');
+  const progressLabel = document.getElementById('quiz-progress-label-3');
+  const progressFill = document.getElementById('quiz-progress-fill-3');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback-3"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev-3">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action-3" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev-3');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback-3');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action-3');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play-3').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results-3');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big-3').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct-3').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items-3');
+    const reviseBox = document.getElementById('revise-list-3');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items-3"></ul>';
+      document.getElementById('revise-items-3').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start-3').addEventListener('click', () => {
+    document.getElementById('quiz-intro-3').classList.remove('active');
+    document.getElementById('quiz-play-3').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart-3').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results-3').classList.remove('active');
+    document.getElementById('quiz-play-3').style.display = 'none';
+    document.getElementById('quiz-intro-3').classList.add('active');
+  });
+
+  }
+
+  {
+// Chapter 15 Reactivity Series, Metals IV — practice quiz data.
+// Converted 2026-12-26 from quiz-source/18.pdf (Save My Exams O Level
+// Iron, 26 questions). Omitted per Bernard's list (extraction of iron
+// using blast furnace): PDF Q2, Q5, Q8, Q10, Q11, Q12, Q13, Q15, Q19,
+// Q21. Remaining 16 questions in PDF order, options A-D in PDF order.
+// Q3 kept: mainly thermite displacement, blast furnace only as a false
+// statement. Images: Q25 15-10.jpg, Q26 15-11.jpg.
+// Key (keys.txt line 18) BCBAAADDDCCDCDCDCCCBAAAAAC; included
+// questions B B A A D D D D C C B A A A A C, verified; no discrepancies.
+const quizData = [
+  {
+    stem: "Which row correctly compares high carbon steels and low carbon steels? Each option gives high carbon steels — low carbon steels.",
+    options: ["stronger — more brittle", "stronger — more easily shaped", "weaker — more brittle", "weaker — more easily shaped"],
+    correct: 1,
+    explanation: "Adding more carbon makes steel stronger and harder but more brittle. Low carbon (mild) steel is softer and more easily shaped, which is why it is used for car bodies — option B.",
+    concept: "High and low carbon steel properties"
+  },
+  {
+    stem: "Aluminium reacts with chromium(III) oxide as shown: aluminium + chromium(III) oxide → chromium + aluminium oxide. Which statements are correct?",
+    list: ["Aluminium is more reactive than chromium.", "A similar reaction would also take place between aluminium and iron(III) oxide.", "Iron(III) oxide is reduced by another metal in the blast furnace."],
+    options: ["1, 2 and 3", "1 and 2 only", "1 and 3 only", "2 and 3 only"],
+    correct: 1,
+    explanation: "Aluminium displaces chromium, so aluminium is more reactive than chromium (1), and it likewise reduces iron(III) oxide in the thermite reaction (2). Statement 3 is wrong: iron(III) oxide in the blast furnace is reduced mainly by carbon monoxide, not by another metal — option B.",
+    concept: "Thermite-type displacement reactions"
+  },
+  {
+    stem: "Which item is made from mild steel?",
+    options: ["a car body", "a container to store gas in a chemical plant", "a scalpel for use in an operating theatre", "a set of cutlery"],
+    correct: 0,
+    explanation: "Mild (low carbon) steel is easily shaped and pressed into panels, so it is used for car bodies. Scalpels and cutlery need hard high carbon or stainless steel, and gas containers need stronger steel — option A.",
+    concept: "Uses of mild steel"
+  },
+  {
+    stem: "Iron rusts when exposed to oxygen in the presence of water. Which method will not slow down the rate of rusting of an iron roof?",
+    options: ["attaching strips of copper to it", "coating it with plastic", "galvanising it with zinc", "painting it"],
+    correct: 0,
+    explanation: "Paint and plastic act as barriers keeping out oxygen and water, and zinc galvanising protects sacrificially as well as as a barrier. Copper is less reactive than iron, so attaching it does not protect the iron and can speed up rusting — option A.",
+    concept: "Preventing rusting"
+  },
+  {
+    stem: "Aluminium and copper are often used to make coins but iron is not. Which statement explains this?",
+    options: ["Iron is above both aluminium and copper in the reactivity series.", "Iron is more expensive to manufacture than aluminium or copper.", "Iron is rarer than both aluminium and copper.", "Iron reacts with water."],
+    correct: 3,
+    explanation: "Iron rusts in moist air, so coins made from it would corrode. Iron is below aluminium in the reactivity series, cheaper to manufacture than aluminium, and abundant, so the other statements are false — option D.",
+    concept: "Why iron is not used for coins"
+  },
+  {
+    stem: "Which diagram correctly illustrates the conditions necessary for the rusting of iron and also the metal that can be used to prevent rusting by sacrificial protection?",
+    options: ["oxygen only, with copper attached to iron", "oxygen only, with magnesium attached to iron", "oxygen and water, with copper attached to iron", "oxygen and water, with magnesium attached to iron"],
+    correct: 3,
+    explanation: "Rusting needs both oxygen and water. Sacrificial protection needs a metal more reactive than iron, such as magnesium, which corrodes in preference to the iron; copper is less reactive and gives no protection — option D.",
+    concept: "Conditions for rusting and sacrificial protection"
+  },
+  {
+    stem: "The steel bodies of cars can be protected from rusting by spraying them with zinc. Why is zinc used?",
+    options: ["Zinc does not react with acidic exhaust fumes.", "Zinc forms a stable compound with iron.", "Zinc has a high melting point.", "Zinc is higher in the reactivity series than iron."],
+    correct: 3,
+    explanation: "Zinc is more reactive than iron, so it protects the steel sacrificially, corroding in preference to the iron even if the coating is scratched. It also acts as a barrier coating — option D.",
+    concept: "Galvanising and sacrificial protection"
+  },
+  {
+    stem: "Four test-tubes were set up, each with a piece of iron in water protected on one side by a different coating: A grease, B paint, C plastic, D zinc. In which test-tube is the iron least likely to rust?",
+    options: ["A (grease)", "B (paint)", "C (plastic)", "D (zinc)"],
+    correct: 3,
+    explanation: "Grease, paint and plastic are only barrier coatings, so rusting can start wherever the coating is incomplete. Zinc also protects sacrificially because it is more reactive than iron, so the iron in tube D is least likely to rust — option D.",
+    concept: "Barrier and sacrificial coatings"
+  },
+  {
+    stem: "Three types of steel have different properties: steel 1 easily shaped, steel 2 brittle, steel 3 resistant to corrosion. What are the names of these three types of steel? Each option gives steel 1 — steel 2 — steel 3.",
+    options: ["high carbon — mild — stainless", "high carbon — stainless — mild", "mild — high carbon — stainless", "mild — stainless — high carbon"],
+    correct: 2,
+    explanation: "Mild (low carbon) steel is easily shaped, high carbon steel is hard but brittle, and stainless steel resists corrosion. So steel 1 is mild, steel 2 is high carbon and steel 3 is stainless — option C.",
+    concept: "Types of steel and their properties"
+  },
+  {
+    stem: "Which metal is used in the sacrificial protection of iron pipes?",
+    options: ["copper", "lead", "magnesium", "sodium"],
+    correct: 2,
+    explanation: "Sacrificial protection uses a metal more reactive than iron that corrodes in its place; magnesium blocks are commonly attached to iron pipes and ship hulls. Copper and lead are less reactive than iron, and sodium is far too reactive — option C.",
+    concept: "Sacrificial protection of iron pipes"
+  },
+  {
+    stem: "Iron pipes corrode rapidly when exposed to sea water. Which metal, when attached to the iron, would not offer protection against corrosion?",
+    options: ["aluminium", "copper", "magnesium", "zinc"],
+    correct: 1,
+    explanation: "Only a metal more reactive than iron, such as aluminium, magnesium or zinc, can protect it sacrificially. Copper is less reactive than iron and offers no protection — option B.",
+    concept: "Sacrificial protection"
+  },
+  {
+    stem: "In which test-tube is the iron nail most likely to rust?",
+    options: ["nail in damp cotton wool (air and water present)", "nail with anhydrous calcium chloride (dry air)", "nail in boiled water under oil (water, no air)", "greased nail in water"],
+    correct: 0,
+    explanation: "Rusting needs both oxygen (air) and water. The nail in damp cotton wool has both, while the others lack water, lack air, or are protected by grease — option A.",
+    concept: "Conditions needed for rusting"
+  },
+  {
+    stem: "Experiments are set up to investigate the sacrificial protection of iron: X iron nail with copper in water, Y iron nail with magnesium in water, Z iron nail with zinc in water. In which test-tubes will the iron rust?",
+    options: ["X only", "Y only", "X and Z only", "Y and Z only"],
+    correct: 0,
+    explanation: "Magnesium and zinc are more reactive than iron, so they protect it sacrificially in tubes Y and Z. Copper is less reactive than iron, so the iron in tube X rusts — option A.",
+    concept: "Sacrificial protection experiments"
+  },
+  {
+    stem: "A boat is made from iron, with magnesium blocks attached to the iron below the water line. Why does the magnesium stop the iron from rusting?",
+    options: ["Magnesium reacts in preference to the iron.", "Magnesium reacts to form a protective coating of magnesium oxide on the iron.", "The magnesium forms an alloy with the iron.", "The magnesium stops oxygen in the water from getting to the iron."],
+    correct: 0,
+    explanation: "Magnesium is more reactive than iron, so it is oxidised (corrodes) in preference to the iron. This sacrificial protection works even though the iron is still in contact with water and oxygen — option A.",
+    concept: "Sacrificial protection of ships"
+  },
+  {
+    stem: "The diagram compares the amount of carbon in two steels, P and Q; Q contains more carbon than P. Which two diagrams correctly compare the strength and brittleness of P and Q?",
+    image: "Bar charts: Q has more carbon than P; options A-D compare strength and brittleness bars for P and Q",
+    imageFile: "15-10.jpg",
+    options: ["Diagram A", "Diagram B", "Diagram C", "Diagram D"],
+    correct: 0,
+    explanation: "More carbon makes steel both stronger and more brittle, so Q, with more carbon, has the taller bar for both strength and brittleness. That is diagram A — option A.",
+    concept: "Carbon content, strength and brittleness of steel"
+  },
+  {
+    stem: "Four experiments on rusting are shown: 1 paper-clip in dry air at 15 °C, not rusty after 1 week; 2 in tap water at 15 °C, rusts; 3 in boiled tap water under oil at 15 °C, not rusty; 4 in tap water at 25 °C, rusts. Which two experiments can be used to show that air is needed for iron to rust?",
+    image: "Four test tubes: 1 dry air, not rusty; 2 tap water, rusts; 3 boiled water under oil, not rusty; 4 tap water at 25 °C, rusts",
+    imageFile: "15-11.jpg",
+    options: ["1 and 2", "1 and 3", "2 and 3", "2 and 4"],
+    correct: 2,
+    explanation: "Experiments 2 and 3 differ only in the presence of air: tap water contains dissolved air and the clip rusts, while boiled water under oil has no air and the clip does not rust. That fair comparison shows air is needed — option C.",
+    concept: "Showing air is needed for rusting"
+  },
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount-4');
+  const progressLabel = document.getElementById('quiz-progress-label-4');
+  const progressFill = document.getElementById('quiz-progress-fill-4');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback-4"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev-4">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action-4" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev-4');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback-4');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action-4');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play-4').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results-4');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big-4').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct-4').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items-4');
+    const reviseBox = document.getElementById('revise-list-4');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items-4"></ul>';
+      document.getElementById('revise-items-4').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start-4').addEventListener('click', () => {
+    document.getElementById('quiz-intro-4').classList.remove('active');
+    document.getElementById('quiz-play-4').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart-4').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results-4').classList.remove('active');
+    document.getElementById('quiz-play-4').style.display = 'none';
+    document.getElementById('quiz-intro-4').classList.add('active');
+  });
+
+  }
 </script>
 </body>
 </html>

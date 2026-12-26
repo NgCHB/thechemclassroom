@@ -641,7 +641,33 @@
     </div>
   </section>
 
-  <section class="panel" id="practice" role="tabpanel"></section>
+  <section class="panel" id="practice" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro">
+      <div class="kicker">Practice quiz</div>
+      <h2>Purification &amp; Separation — 27 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start">Start quiz</button>
+    </div>
+
+    <div id="quiz-play">
+      <div class="quiz-progress" id="quiz-progress-label">Question 1 of 27</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+      <div id="quiz-card-mount"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big">0 / 27</div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <div class="revise-list" id="revise-list">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart">Restart quiz</button>
+    </div>
+
+  </section>
 
 </main>
 
@@ -678,6 +704,473 @@
 
   // Load the video for whichever panel starts active (L1) as soon as the page loads.
   loadPanelVideo(document.querySelector('.panel.active'));
+
+  /* ---------- Quiz data ---------- */
+  const imgIconSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+
+// Chapter 1B Purification & Separation — practice quiz data.
+// Converted 2026-12-26 from quiz-source/03.pdf (Save My Exams O Level
+// "Methods of Purification and Analysis" question paper, 27 questions,
+// in PDF order with options A-D in PDF order). Answer keys from
+// quiz-source/keys.txt line 03; all 27 verified against the chemistry,
+// no discrepancies. No questions omitted (none on the excluded topics).
+// Diagram images cropped from the PDF into site/images/:
+// Q4 option graphs 1B-1A.jpg–1B-1D.jpg, Q5 fractionating column
+// 1B-2.jpg, Q12 chromatogram 1B-3.jpg, Q14 Rf chromatogram 1B-4.jpg,
+// Q20 cooling curve 1B-5.jpg, Q22 option diagrams 1B-6A.jpg–1B-6D.jpg,
+// Q24 sugar chromatogram 1B-7.jpg. Tables in Q5, Q8, Q11, Q13 and Q15
+// transcribed as text/table options. "Sulfur/sulfate" spelling used
+// consistently (the PDF mixes sulfate/sulphate).
+const quizData = [
+  {
+    stem: "How can a pure sample of barium sulfate be obtained from barium carbonate?",
+    options: [
+      "Dissolve it in dilute hydrochloric acid, add dilute sulfuric acid, filter and crystallise.",
+      "Dissolve it in dilute hydrochloric acid, add dilute sulfuric acid, filter and wash.",
+      "Dissolve it in water, add dilute sulfuric acid, filter and crystallise.",
+      "Dissolve it in water, add dilute sulfuric acid, filter and wash."
+    ],
+    correct: 1,
+    explanation: "Barium carbonate is insoluble in water, so it is first dissolved in dilute hydrochloric acid to form soluble barium chloride. Adding dilute sulfuric acid then precipitates insoluble barium sulfate, which is filtered off and washed with distilled water to remove soluble impurities. Crystallisation is not used because barium sulfate is insoluble — option B.",
+    concept: "Preparing an insoluble salt by precipitation"
+  },
+  {
+    stem: "Which property of a liquid ester can be used to check its purity before use as a food flavouring?",
+    options: ["boiling point", "colour", "smell", "solubility in water"],
+    correct: 0,
+    explanation: "A pure liquid boils at a fixed, sharp temperature, whereas impurities change the boiling point and make it boil over a range. Colour, smell and solubility do not reliably show whether the ester is pure — option A.",
+    concept: "Boiling point as a test of purity"
+  },
+  {
+    stem: "In which method of separation are Rf values used?",
+    options: ["chromatography", "crystallisation", "filtration", "fractional distillation"],
+    correct: 0,
+    explanation: "Rf values come from chromatography: Rf = distance travelled by the substance ÷ distance travelled by the solvent front. They are used to identify substances by comparison with known values — option A.",
+    concept: "Rf values in chromatography"
+  },
+  {
+    stem: "A dilute solution of ethanol in water is distilled using a fractionating column. (Boiling points: ethanol, 78 °C; water, 100 °C.) Which graph shows the change in concentration of the ethanol in the boiling flask as the distillation proceeds?",
+    optionsType: "image",
+    optionImages: ["1B-1A.jpg", "1B-1B.jpg", "1B-1C.jpg", "1B-1D.jpg"],
+    options: ["Graph A", "Graph B", "Graph C", "Graph D"],
+    correct: 2,
+    explanation: "Ethanol has the lower boiling point, so it vaporises and distils over preferentially, leaving the mixture in the flask steadily poorer in ethanol. The concentration of ethanol in the flask therefore falls continuously towards zero — option C.",
+    concept: "Fractional distillation of ethanol and water"
+  },
+  {
+    stem: "The diagram shows the fractionation of crude oil, with fractions P (top) to U (bottom). Which row explains why fraction R is collected above fraction S?",
+    image: "Fractionating column with crude oil entering near the bottom and fractions P, Q, R, S, T, U collected from top to bottom; R is collected above S",
+    imageFile: "1B-2.jpg",
+    optionsType: "table",
+    tableHead: ["Boiling point of R", "Average molecular mass of R"],
+    options: [
+      ["higher than S", "greater than S"],
+      ["higher than S", "smaller than S"],
+      ["lower than S", "greater than S"],
+      ["lower than S", "smaller than S"]
+    ],
+    correct: 3,
+    explanation: "The column is hottest at the bottom and coolest at the top, so fractions with lower boiling points rise higher before condensing. R is collected above S, so R has a lower boiling point than S, and lower-boiling-point fractions contain smaller molecules with a smaller average molecular mass — option D.",
+    concept: "Fractional distillation of crude oil"
+  },
+  {
+    stem: "A mixture of two substances is spotted onto a piece of chromatography paper. The paper is inserted into a beaker containing a liquid. For separation of the substances to occur the spot of mixture must",
+    options: [
+      "be placed so that the spot is just below the level of the liquid.",
+      "be soluble in the liquid.",
+      "contain substances of the same Rf values.",
+      "contain substances that are coloured."
+    ],
+    correct: 1,
+    explanation: "The substances can only move up the paper if they dissolve in the solvent (the liquid), so the spot must be soluble in it. The spot must start above the solvent level, not below it, and separation requires different Rf values, not the same; colourless substances can also be separated (and then located with a locating agent) — option B.",
+    concept: "Requirements for paper chromatography"
+  },
+  {
+    stem: "It is suspected that a lollipop contains traces of a poisonous green dye (boiling point 73 °C) as well as two harmless orange and red dyes (boiling points 69 °C and 73 °C respectively). What is the best method by which the green dye may be detected?",
+    options: ["filtration", "fractional distillation", "paper chromatography", "recrystallisation"],
+    correct: 2,
+    explanation: "Only traces of the dyes are present and two of them have the same boiling point, so fractional distillation cannot separate or detect them. Paper chromatography separates the coloured dyes into separate spots and can detect very small amounts — option C.",
+    concept: "Detecting dyes by paper chromatography"
+  },
+  {
+    stem: "Copper(II) sulfate crystals are separated from sand using four processes. In which order are these processes used?",
+    options: [
+      "1st filtering, 2nd dissolving, 3rd crystallising, 4th evaporating",
+      "1st filtering, 2nd dissolving, 3rd evaporating, 4th crystallising",
+      "1st dissolving, 2nd evaporating, 3rd filtering, 4th crystallising",
+      "1st dissolving, 2nd filtering, 3rd evaporating, 4th crystallising"
+    ],
+    correct: 3,
+    explanation: "First add water to dissolve the copper(II) sulfate (sand does not dissolve). Then filter to remove the sand. Evaporate the filtrate until it is saturated, then leave it to crystallise on cooling — option D.",
+    concept: "Separating a soluble solid from an insoluble solid"
+  },
+  {
+    stem: "Oxygen was prepared from hydrogen peroxide, with manganese(IV) oxide as catalyst: 2H₂O₂ → 2H₂O + O₂. The oxygen was collected over water. The first few tubes of gas were rejected because the gas was contaminated by",
+    options: ["hydrogen.", "hydrogen peroxide.", "nitrogen.", "water vapour."],
+    correct: 2,
+    explanation: "The apparatus is full of air at the start, and air is about 78% nitrogen. The first gas collected is mostly this displaced air, so it is contaminated mainly by nitrogen and is rejected until pure oxygen comes over — option C.",
+    concept: "Collecting a gas over water"
+  },
+  {
+    stem: "The two statements are about the fractional distillation of crude oil. Statement 1: Fractional distillation is used to separate crude oil into useful fractions. Statement 2: The fractions with lower boiling points are found at the top of the fractionating column. What is correct about these two statements?",
+    options: [
+      "Both statements are correct and statement 2 explains statement 1.",
+      "Both statements are correct but statement 2 does not explain statement 1.",
+      "Statement 1 is correct but statement 2 is incorrect.",
+      "Statement 1 is incorrect but statement 2 is correct."
+    ],
+    correct: 1,
+    explanation: "Both statements are true: fractional distillation separates crude oil into useful fractions, and the lower-boiling-point fractions collect at the cooler top of the column. However, statement 2 describes where fractions collect; it does not explain why the technique is used, so it does not explain statement 1 — option B.",
+    concept: "Fractional distillation of crude oil"
+  },
+  {
+    stem: "The boiling points of various gases found in the air are: argon −186 °C, carbon dioxide −78 °C, nitrogen −198 °C, oxygen −183 °C. If the air is cooled, the first substance to condense is water. If the temperature is lowered further, what is the next substance to condense?",
+    options: ["argon", "carbon dioxide", "nitrogen", "oxygen"],
+    correct: 1,
+    explanation: "On cooling, substances condense in order of decreasing boiling point. After water, carbon dioxide has the highest boiling point (−78 °C, well above argon, oxygen and nitrogen), so it condenses next — option B.",
+    concept: "Condensing gases from air"
+  },
+  {
+    stem: "The diagram shows a chromatogram of several inks: black, blue, brown, green, red and yellow. Which statement is correct?",
+    image: "Chromatogram with spots for black (three spots), blue (two), brown (three), green (two), red (two) and yellow (one spot, level with the top spot of green and of black)",
+    imageFile: "1B-3.jpg",
+    options: [
+      "Black ink can be made by mixing green, red and yellow inks.",
+      "Brown ink can be made by mixing blue and red inks.",
+      "Yellow ink can be used to make brown ink.",
+      "Yellow ink may be present in green ink."
+    ],
+    correct: 3,
+    explanation: "Spots at the same height on a chromatogram are the same substance. Yellow ink gives one spot, and green ink has a spot at exactly the same height, so yellow may be one of the components of green ink. The spot patterns of black and brown do not match the combinations suggested in the other options — option D.",
+    concept: "Interpreting a chromatogram"
+  },
+  {
+    stem: "The table gives the properties of four substances (melting point, boiling point, electrical conductivity when solid, electrical conductivity when molten). Which substance is a solid metal at room temperature?",
+    list: [
+      "A: melting point 808 °C, boiling point 1465 °C, does not conduct when solid, conducts when molten",
+      "B: melting point 98 °C, boiling point 890 °C, conducts when solid, conducts when molten",
+      "C: melting point 119 °C, boiling point 445 °C, does not conduct when solid, does not conduct when molten",
+      "D: melting point −39 °C, boiling point 357 °C, conducts when solid, conducts when molten"
+    ],
+    options: ["Substance A", "Substance B", "Substance C", "Substance D"],
+    correct: 1,
+    explanation: "Metals conduct electricity in both the solid and molten states, which rules out A (an ionic compound) and C (a simple molecular substance). D conducts, but its melting point of −39 °C means it is a liquid at room temperature (like mercury). B conducts as a solid and melts at 98 °C, so it is a solid metal at room temperature — option B.",
+    concept: "Identifying a metal from its properties"
+  },
+  {
+    stem: "The diagram shows the chromatogram obtained by analysis of a single dye. Three measurements are shown: x is the distance from the dye's final position to the solvent front, y is the distance the dye has moved from its original spot, and z is the height of the original spot above the original solvent level. How is the Rf value of the dye calculated?",
+    image: "Chromatogram showing x between the solvent front and the final position of the dye, y between the final position and the original spot of dye, and z between the original spot and the original level of solvent",
+    imageFile: "1B-4.jpg",
+    options: ["x ÷ (x + y)", "y ÷ (x + y)", "x ÷ (x + y + z)", "y ÷ (x + y + z)"],
+    correct: 1,
+    explanation: "Rf = distance moved by the dye ÷ distance moved by the solvent front, both measured from the original spot. The dye moved a distance y, and the solvent front moved x + y from the starting line, so Rf = y ÷ (x + y). The measurement z is irrelevant — option B.",
+    concept: "Calculating Rf values"
+  },
+  {
+    stem: "The boiling points of the elements found in a sample of liquid air are: argon −186 °C, helium −269 °C, neon −246 °C, nitrogen −196 °C, oxygen −183 °C. Which elements would be gaseous at −190 °C?",
+    options: [
+      "argon, helium and nitrogen",
+      "argon, nitrogen and oxygen",
+      "helium, neon and nitrogen",
+      "helium, neon and oxygen"
+    ],
+    correct: 2,
+    explanation: "An element is a gas at −190 °C if its boiling point is below −190 °C. Helium (−269 °C), neon (−246 °C) and nitrogen (−196 °C) all boil below −190 °C, so they are gaseous. Argon (−186 °C) and oxygen (−183 °C) boil above −190 °C, so they would still be liquid — option C.",
+    concept: "Boiling points and states of gases in liquid air"
+  },
+  {
+    stem: "Which method could be used to obtain charcoal from a mixture of powdered charcoal with sodium chloride?",
+    options: [
+      "chromatography",
+      "filtration after shaking with water",
+      "heating the mixture",
+      "distillation"
+    ],
+    correct: 1,
+    explanation: "Sodium chloride dissolves in water but charcoal does not. Shaking the mixture with water dissolves the salt, and filtration then leaves the charcoal as the residue on the filter paper — option B.",
+    concept: "Filtration of an insoluble solid"
+  },
+  {
+    stem: "Which property shows that a liquid is pure?",
+    options: [
+      "It turns anhydrous copper(II) sulfate blue.",
+      "It is colourless and odourless.",
+      "It has no effect on red or blue litmus paper.",
+      "It boils at a fixed temperature at a given pressure."
+    ],
+    correct: 3,
+    explanation: "A pure liquid has a sharp, fixed boiling point at a given pressure; impurities alter the boiling point and make it boil over a range. The copper(II) sulfate test only shows water is present, and colour, smell and litmus tests say nothing about purity — option D.",
+    concept: "Fixed boiling point of a pure liquid"
+  },
+  {
+    stem: "A test-tube containing a liquid X is placed in a beaker of boiling water. The liquid X starts to boil immediately. What is the boiling point of liquid X?",
+    options: [
+      "100 °C",
+      "above 100 °C",
+      "between 0 °C and room temperature",
+      "between room temperature and 100 °C"
+    ],
+    correct: 3,
+    explanation: "X is a liquid at room temperature, so its boiling point is above room temperature. It boils as soon as it is warmed towards 100 °C, so its boiling point must be below 100 °C (if it were exactly 100 °C it would not boil immediately, and above 100 °C it would not boil at all in the water bath) — option D.",
+    concept: "Estimating a boiling point"
+  },
+  {
+    stem: "Which test could be used to show that a sample of water is pure?",
+    options: [
+      "It freezes at exactly 0 °C.",
+      "It turns anhydrous copper(II) sulfate blue.",
+      "It turns cobalt(II) chloride paper pink.",
+      "When it evaporates, it leaves no residue."
+    ],
+    correct: 0,
+    explanation: "Pure water has a sharp freezing point of exactly 0 °C; dissolved impurities lower the freezing point. Anhydrous copper(II) sulfate and cobalt(II) chloride paper only test for the presence of water, and leaving no residue does not rule out dissolved gases or volatile impurities — option A.",
+    concept: "Freezing point as a test of purity"
+  },
+  {
+    stem: "A sample of a pure compound is heated until it is completely molten and the compound is then allowed to cool until it is completely solid again. The graph shows how the temperature of the compound changes with time, falling from P to Q, staying constant from Q to R, then falling again from R to S. When are liquid and solid both present?",
+    image: "Cooling curve: temperature falls from P to Q, is constant from Q to R, then falls from R to S",
+    imageFile: "1B-5.jpg",
+    options: ["P to Q and R to S", "P to Q", "Q to R", "R to S"],
+    correct: 2,
+    explanation: "From P to Q the liquid is simply cooling, and from R to S the solid is cooling. The flat section Q to R is where freezing takes place: the temperature stays constant at the freezing point while liquid turns to solid, so liquid and solid are both present — option C.",
+    concept: "Cooling curves and freezing"
+  },
+  {
+    stem: "Which of the following is a pure compound?",
+    options: ["ethanol", "petrol", "steel", "tap water"],
+    correct: 0,
+    explanation: "Ethanol is a single compound with a fixed composition. Petrol is a mixture of hydrocarbons, steel is an alloy (a mixture of iron with carbon and other elements), and tap water contains dissolved salts and gases — option A.",
+    concept: "Pure substances and mixtures"
+  },
+  {
+    stem: "Substance X melts at 53 °C and boils at 100 °C. It does not dissolve in water and it does not react with water. Which diagram shows the method most suitable for separating X from a mixture of X and water?",
+    optionsType: "image",
+    optionImages: ["1B-6A.jpg", "1B-6B.jpg", "1B-6C.jpg", "1B-6D.jpg"],
+    options: ["Diagram A", "Diagram B", "Diagram C", "Diagram D"],
+    correct: 2,
+    explanation: "X melts at 53 °C, so at room temperature it is a solid, and it is insoluble in water. An insoluble solid can simply be separated from a liquid by filtration, shown in diagram C. Distillation (A and B) and evaporation (D) are unnecessary and would not recover X cleanly since it boils at the same temperature as water — option C.",
+    concept: "Choosing a separation method: filtration"
+  },
+  {
+    stem: "Which of the following is the best method of obtaining pure water from ink?",
+    options: ["chromatography", "distillation", "filtration", "freezing"],
+    correct: 1,
+    explanation: "Ink is a solution of dyes in water, so filtration cannot remove the dissolved dyes. Distillation boils the water off and condenses the steam, leaving the dyes behind and giving pure water — option B.",
+    concept: "Obtaining pure water by distillation"
+  },
+  {
+    stem: "The diagram shows the chromatogram of four different sugars, A, B, C and D, using the same solvent. Glucose has an Rf value of 0.5. Which sugar is glucose?",
+    image: "Chromatogram of sugars A, B, C and D: A's spot has moved about a quarter of the way to the solvent front, B's spot is just above the base line, C's spot is halfway to the solvent front, and D's spot is just below the solvent front",
+    imageFile: "1B-7.jpg",
+    options: ["Sugar A", "Sugar B", "Sugar C", "Sugar D"],
+    correct: 2,
+    explanation: "An Rf value of 0.5 means the spot has travelled half the distance travelled by the solvent front. Sugar C's spot is halfway between the base line and the solvent front, while A and B have moved much less and D has moved almost to the front — option C.",
+    concept: "Rf values from a chromatogram"
+  },
+  {
+    stem: "A liquid boils at a temperature of 100 °C. Which other property of the liquid proves that it is pure water?",
+    options: [
+      "It does not leave a residue when boiled.",
+      "It freezes at 0 °C.",
+      "It is neither acidic nor alkaline.",
+      "It turns white anhydrous copper(II) sulfate blue."
+    ],
+    correct: 1,
+    explanation: "Boiling at 100 °C alone does not prove the liquid is pure water, since other liquids or mixtures can boil near 100 °C. Pure water also freezes sharply at exactly 0 °C, and having both fixed points proves it is pure water. The other tests only show water is present or absent of residue — option B.",
+    concept: "Melting and boiling points of pure water"
+  },
+  {
+    stem: "The equation for the reaction between aqueous lead(II) nitrate and aqueous potassium iodide is shown. Pb(NO₃)₂(aq) + 2KI(aq) → PbI₂(s) + 2KNO₃(aq). Which method could be used to separate the products?",
+    options: ["chromatography", "crystallisation", "distillation", "filtration"],
+    correct: 3,
+    explanation: "Lead(II) iodide is formed as an insoluble solid precipitate, while potassium nitrate stays dissolved in the solution. Filtration separates the solid lead(II) iodide (residue) from the potassium nitrate solution (filtrate) — option D.",
+    concept: "Separating a precipitate by filtration"
+  },
+  {
+    stem: "What is the most suitable way of investigating the different food colourings in some drinks?",
+    options: [
+      "crystallisation",
+      "filtration",
+      "fractional distillation",
+      "paper chromatography"
+    ],
+    correct: 3,
+    explanation: "Food colourings are mixtures of soluble dyes present in small amounts. Paper chromatography separates the dyes into individual spots so they can be identified by their colours and Rf values — option D.",
+    concept: "Paper chromatography of food colourings"
+  }
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount');
+  const progressLabel = document.getElementById('quiz-progress-label');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items');
+    const reviseBox = document.getElementById('revise-list');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items"></ul>';
+      document.getElementById('revise-items').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start').addEventListener('click', () => {
+    document.getElementById('quiz-intro').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-intro').classList.add('active');
+  });
+
 </script>
 </body>
 </html>

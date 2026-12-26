@@ -658,7 +658,33 @@
     </div>
   </section>
 
-  <section class="panel" id="practice" role="tabpanel"></section>
+  <section class="panel" id="practice" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro">
+      <div class="kicker">Practice quiz</div>
+      <h2>Electrolysis — 46 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start">Start quiz</button>
+    </div>
+
+    <div id="quiz-play">
+      <div class="quiz-progress" id="quiz-progress-label">Question 1 of 46</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+      <div id="quiz-card-mount"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big">0 / 46</div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <div class="revise-list" id="revise-list">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart">Restart quiz</button>
+    </div>
+
+  </section>
 
 </main>
 
@@ -695,6 +721,728 @@
 
   // Load the video for whichever panel starts active (L1) as soon as the page loads.
   loadPanelVideo(document.querySelector('.panel.active'));
+
+  /* ---------- Quiz data ---------- */
+  const imgIconSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+
+// Chapter 13 Electrochemistry — practice quiz data.
+// Converted 2026-12-26 from quiz-source/22.pdf (Save My Exams O Level
+// "Electrolysis" question paper, 48 questions, PDF order, options A-D
+// in PDF order; answer key keys.txt line 22). 46 questions included.
+// Omitted per Bernard's instruction (electrolysis of molten cryolite /
+// aluminium extraction): PDF Q24 (reactions in electrolysis of molten
+// aluminium oxide) and Q45 (why cryolite is used).
+// Images in site/images/: Q6 anode-mass graphs 13-1A.jpg–13-1D.jpg,
+// Q10 before/after electrolysis diagram 13-2.jpg, Q32 cathode-mass
+// graphs 13-3A.jpg–13-3D.jpg, Q34 copper-plating apparatus 13-4.jpg.
+// Other diagrams/tables transcribed as text. "Sulfur/sulfate" spelling
+// used consistently. No key discrepancies found.
+const quizData = [
+  {
+    stem: "Aqueous copper(II) sulfate is electrolysed using carbon electrodes. Which observations will be made? Each option gives: at the positive electrode — electrolyte — at the negative electrode.",
+    options: [
+      "colourless gas forms — blue colour fades — pink solid forms",
+      "colourless gas forms — no change — colourless gas forms",
+      "electrode decreases in mass — blue colour fades — colourless gas forms",
+      "electrode decreases in mass — no change — pink solid forms"
+    ],
+    correct: 0,
+    explanation: "With inert carbon electrodes, Cu²⁺ ions are discharged at the negative electrode, depositing pink copper, while OH⁻ ions are discharged at the positive electrode, giving colourless oxygen gas. As Cu²⁺ ions leave the solution, the blue colour fades — option A.",
+    concept: "Electrolysis of aqueous copper(II) sulfate with carbon electrodes"
+  },
+  {
+    stem: "What are the correct anode (positive electrode) and cathode (negative electrode) products when aqueous copper(II) sulfate is electrolysed using copper electrodes?",
+    optionsType: "table",
+    tableHead: ["Anode product", "Cathode product"],
+    options: [
+      ["aqueous copper(II) ions", "copper metal"],
+      ["aqueous copper(II) ions", "hydrogen gas"],
+      ["oxygen gas", "copper metal"],
+      ["oxygen gas", "hydrogen gas"]
+    ],
+    correct: 0,
+    explanation: "The copper anode itself is oxidised and dissolves: Cu → Cu²⁺ + 2e⁻, so aqueous copper(II) ions are formed at the anode. At the cathode, Cu²⁺ ions gain electrons and copper metal is deposited — option A. No gases are produced with copper electrodes.",
+    concept: "Copper electrodes in copper(II) sulfate solution"
+  },
+  {
+    stem: "Concentrated aqueous sodium chloride is electrolysed using inert electrodes. Which statement about this electrolysis is correct?",
+    options: [
+      "Chloride ions travel through the solution to the negative electrode.",
+      "Electrons travel through the solution to the sodium ions.",
+      "Gases are given off at both electrodes.",
+      "Sodium is formed at the negative electrode."
+    ],
+    correct: 2,
+    explanation: "Chloride ions move to the positive electrode and are discharged as chlorine gas. At the negative electrode, hydrogen ions from the water are discharged in preference to sodium ions (sodium is above hydrogen in the reactivity series), giving hydrogen gas. So gases are given off at both electrodes — option C.",
+    concept: "Electrolysis of concentrated aqueous sodium chloride"
+  },
+  {
+    stem: "Which occurs during the electrolysis of dilute sulfuric acid?",
+    options: [
+      "Hydrogen and oxygen are formed in the ratio two volumes of oxygen to one volume of hydrogen.",
+      "Hydrogen is formed at the positive electrode.",
+      "Oxide ions are oxidised to oxygen.",
+      "The dilute sulfuric acid becomes more concentrated."
+    ],
+    correct: 3,
+    explanation: "Electrolysis of dilute sulfuric acid splits water into hydrogen (at the negative electrode) and oxygen (at the positive electrode) in a 2 : 1 volume ratio, hydrogen : oxygen. The sulfate and hydrogen ions from the acid remain, so as water is removed the acid becomes more concentrated — option D.",
+    concept: "Electrolysis of dilute sulfuric acid"
+  },
+  {
+    stem: "In which circuit does the bulb light? Each circuit connects two electrodes through a bulb.",
+    options: [
+      "copper and copper electrodes in aqueous copper(II) sulfate",
+      "silver and zinc electrodes in solid sodium chloride",
+      "copper and zinc electrodes in liquid ethanol",
+      "silver and copper electrodes in aqueous sulfuric acid"
+    ],
+    correct: 3,
+    explanation: "A simple cell needs two different metals and an electrolyte containing mobile ions. Silver and copper in aqueous sulfuric acid meet both conditions, so a current flows. Two copper electrodes give no voltage, solid sodium chloride has no mobile ions, and ethanol is a covalent liquid that does not conduct — option D.",
+    concept: "Conditions for a simple cell to produce a current"
+  },
+  {
+    stem: "Aqueous copper(II) sulfate is electrolysed using copper electrodes. The current is constant and the anode (positive electrode) is weighed at regular intervals. Which graph is obtained when the mass of the anode is plotted against time?",
+    optionsType: "image",
+    optionImages: ["13-1A.jpg", "13-1B.jpg", "13-1C.jpg", "13-1D.jpg"],
+    options: ["Graph A", "Graph B", "Graph C", "Graph D"],
+    correct: 2,
+    explanation: "The copper anode dissolves steadily as copper atoms are oxidised to Cu²⁺ ions: Cu → Cu²⁺ + 2e⁻. With a constant current, the mass decreases at a constant rate, giving a straight line sloping downwards from the starting mass — option C.",
+    concept: "Mass change of a copper anode during electrolysis"
+  },
+  {
+    stem: "Potassium bromide crystals are tested with electrodes connected to a lamp. The lamp does not light. Distilled water is then added to the beaker and the lamp lights. Which statement explains these results?",
+    options: [
+      "Electrons are free to move in the solution when potassium bromide dissolves.",
+      "Metal ions are free to move when potassium bromide melts.",
+      "Metal ions are free to move when potassium reacts with water.",
+      "Oppositely charged ions are free to move in the solution when potassium bromide dissolves."
+    ],
+    correct: 3,
+    explanation: "In solid potassium bromide the K⁺ and Br⁻ ions are held in fixed positions in the lattice, so they cannot carry charge. When it dissolves, the ions become free to move through the solution towards the electrodes, so the solution conducts and the lamp lights — option D.",
+    concept: "Ionic compounds conducting when dissolved"
+  },
+  {
+    stem: "Which changes are observed during the electrolysis of aqueous copper(II) sulfate using copper electrodes?",
+    list: [
+      "A pink solid is deposited on the negative electrode.",
+      "Bubbles form on the positive electrode.",
+      "The colour of the solution does not change."
+    ],
+    options: ["1 and 2 only", "1 and 3 only", "2 and 3 only", "1, 2 and 3"],
+    correct: 1,
+    explanation: "Copper is deposited as a pink solid on the negative electrode (1), and the copper anode dissolves to replace the Cu²⁺ ions removed, so the blue colour does not change (3). No gas bubbles form because the anode dissolves instead of discharging OH⁻ ions — option B.",
+    concept: "Observations with copper electrodes"
+  },
+  {
+    stem: "Which substance conducts an electric current but remains chemically unchanged?",
+    options: ["aluminium", "aqueous sodium chloride", "molten lead(II) bromide", "pure ethanoic acid"],
+    correct: 0,
+    explanation: "Metals such as aluminium conduct by mobile electrons, and the metal itself is not decomposed. Electrolytes such as aqueous sodium chloride and molten lead(II) bromide are chemically changed (decomposed) when they conduct, and pure ethanoic acid is covalent and does not conduct — option A.",
+    concept: "Metallic conduction without decomposition"
+  },
+  {
+    stem: "The diagrams show an electrolysis experiment using inert electrodes. After electrolysis, the gas collected over the negative electrode has about twice the volume of the gas over the positive electrode. Which could be liquid Y?",
+    image: "Before and after electrolysis diagrams: two inverted tubes over inert electrodes in liquid Y; after electrolysis the tube over the negative electrode contains about twice the gas volume of the tube over the positive electrode",
+    imageFile: "13-2.jpg",
+    options: ["aqueous copper(II) sulfate", "concentrated aqueous sodium chloride", "dilute sulfuric acid", "ethanol"],
+    correct: 2,
+    explanation: "A 2 : 1 gas ratio, with the larger volume at the negative electrode, is hydrogen : oxygen from the electrolysis of water in dilute sulfuric acid. Copper(II) sulfate would deposit copper at the negative electrode, concentrated sodium chloride would give chlorine and hydrogen in equal volumes, and ethanol does not conduct — option C.",
+    concept: "Identifying an electrolyte from gas volumes"
+  },
+  {
+    stem: "Which substance, when added to water, does not make a solution that is a good conductor of electricity?",
+    options: ["barium nitrate", "calcium chloride", "lead(II) nitrate", "zinc carbonate"],
+    correct: 3,
+    explanation: "Barium nitrate, calcium chloride and lead(II) nitrate are soluble ionic compounds, so they give mobile ions in solution. Zinc carbonate is insoluble in water, so almost no ions enter the solution and it does not conduct well — option D.",
+    concept: "Soluble ionic compounds as electrolytes"
+  },
+  {
+    stem: "A simple cell is made from a zinc electrode and a copper electrode in an electrolyte, connected through a voltmeter. Which statement about the process occurring when the cell is in operation is correct?",
+    options: [
+      "Cu²⁺ ions are formed in solution.",
+      "Electrons travel through the solution.",
+      "The reaction Zn → Zn²⁺ + 2e⁻ occurs.",
+      "Zinc increases in mass."
+    ],
+    correct: 2,
+    explanation: "Zinc is more reactive than copper, so zinc atoms lose electrons and form Zn²⁺ ions: Zn → Zn²⁺ + 2e⁻. The electrons travel through the external wire (not the solution), and the zinc electrode loses mass as it dissolves — option C.",
+    concept: "Reactions in a zinc–copper simple cell"
+  },
+  {
+    stem: "A diagram shows the electrolysis of aqueous sodium chloride and of molten sodium chloride, with copper wires and graphite electrodes. Which substance in the diagram has both positive ions and mobile electrons?",
+    options: ["aqueous sodium chloride", "copper wire", "graphite electrodes", "molten sodium chloride"],
+    correct: 1,
+    explanation: "A metal consists of positive metal ions in a sea of delocalised, mobile electrons. The electrolytes contain ions but no mobile electrons, and graphite conducts by electrons but has no positive ions — option B.",
+    concept: "Structure of metals: ions and mobile electrons"
+  },
+  {
+    stem: "When dilute sulfuric acid is electrolysed between inert electrodes, which statements are correct?",
+    list: [
+      "Hydrogen is released at the negative electrode.",
+      "Oxygen is released at the positive electrode.",
+      "Sulfur dioxide is released at the positive electrode.",
+      "The acid becomes more concentrated."
+    ],
+    options: ["1, 2 and 4", "1 and 2 only", "2 and 3", "3 and 4"],
+    correct: 0,
+    explanation: "Water is electrolysed: H⁺ ions form hydrogen at the negative electrode (1) and OH⁻ ions form oxygen at the positive electrode (2). Sulfate ions are not discharged, so no sulfur dioxide forms, and as water is used up the acid becomes more concentrated (4) — option A.",
+    concept: "Products of electrolysing dilute sulfuric acid"
+  },
+  {
+    stem: "Which statement about conduction of electricity is correct?",
+    options: [
+      "Electricity is conducted in aqueous solution by electrons.",
+      "Electricity is conducted in a metal wire by ions.",
+      "Electricity is conducted in a molten electrolyte by electrons.",
+      "Electricity is conducted in an acid solution by ions."
+    ],
+    correct: 3,
+    explanation: "In electrolytes — molten ionic compounds and solutions of acids, alkalis and salts — charge is carried by mobile ions. Electrons carry charge only in metals and graphite, never through a solution or melt — option D.",
+    concept: "Ions carrying charge in electrolytes"
+  },
+  {
+    stem: "In an experiment with inert electrodes, the bulb lights and a gas is produced at each electrode. What is the electrolyte X?",
+    options: ["aqueous copper(II) sulfate", "concentrated aqueous sodium chloride", "ethanol", "molten lead bromide"],
+    correct: 1,
+    explanation: "Concentrated aqueous sodium chloride gives chlorine gas at the positive electrode and hydrogen gas at the negative electrode. Copper(II) sulfate and molten lead bromide would deposit a metal at the negative electrode, and ethanol does not conduct — option B.",
+    concept: "Gases at both electrodes from concentrated sodium chloride"
+  },
+  {
+    stem: "The diagram shows the electrolysis of molten lead(II) bromide using inert electrodes, producing a brown gas at the positive electrode and a silvery metal at the negative electrode. What happens during this electrolysis?",
+    options: [
+      "Atoms change to ions.",
+      "Covalent bonds are broken.",
+      "Ions change to atoms.",
+      "New compounds are formed."
+    ],
+    correct: 2,
+    explanation: "Pb²⁺ ions gain electrons at the negative electrode to form lead atoms, and Br⁻ ions lose electrons at the positive electrode to form bromine atoms (brown gas). In electrolysis, ions are discharged and change into atoms — option C.",
+    concept: "Discharge of ions during electrolysis"
+  },
+  {
+    stem: "Which pair of metals X and Y will produce the highest voltage when used as electrodes in a simple cell?",
+    optionsType: "table",
+    tableHead: ["Metal X", "Metal Y"],
+    options: [
+      ["copper", "silver"],
+      ["magnesium", "silver"],
+      ["magnesium", "zinc"],
+      ["zinc", "copper"]
+    ],
+    correct: 1,
+    explanation: "The voltage of a simple cell increases with the difference in reactivity between the two metals. Magnesium is high in the reactivity series and silver is very low, so this pair has the largest reactivity difference and gives the highest voltage — option B.",
+    concept: "Simple cell voltage and reactivity difference"
+  },
+  {
+    stem: "How can sodium be manufactured?",
+    options: [
+      "by electrolysing aqueous sodium chloride",
+      "by electrolysing aqueous sodium hydroxide",
+      "by electrolysing molten sodium chloride",
+      "by heating sodium oxide with carbon"
+    ],
+    correct: 2,
+    explanation: "Sodium is too reactive to be extracted by carbon reduction, and in aqueous solution hydrogen is discharged instead of sodium. Electrolysing molten sodium chloride gives sodium at the negative electrode and chlorine at the positive electrode — option C.",
+    concept: "Manufacture of sodium by electrolysis of the molten chloride"
+  },
+  {
+    stem: "Which statement about the electrolysis of an aqueous solution of copper(II) sulfate with platinum electrodes is correct?",
+    options: [
+      "Oxygen is given off at the positive electrode.",
+      "The mass of the negative electrode remains constant.",
+      "The mass of the positive electrode decreases.",
+      "There is no change in the colour of the solution."
+    ],
+    correct: 0,
+    explanation: "Platinum is inert, so OH⁻ ions are discharged at the positive electrode, giving oxygen. Copper is deposited on the negative electrode so its mass increases, the platinum anode does not dissolve, and the blue colour fades as Cu²⁺ ions are removed — option A.",
+    concept: "Copper(II) sulfate with inert electrodes"
+  },
+  {
+    stem: "A concentrated aqueous solution containing both copper(II) ions and sodium ions is electrolysed. Which metal is deposited at the negative electrode and why?",
+    optionsType: "table",
+    tableHead: ["Metal deposited", "Reason"],
+    options: [
+      ["copper", "copper is less reactive than sodium"],
+      ["copper", "copper is more reactive than hydrogen"],
+      ["sodium", "copper is less reactive than hydrogen"],
+      ["sodium", "copper is more reactive than sodium"]
+    ],
+    correct: 0,
+    explanation: "The less reactive metal's ions are discharged in preference. Copper is far less reactive than sodium, so Cu²⁺ ions gain electrons at the negative electrode and copper is deposited, while Na⁺ ions stay in solution — option A.",
+    concept: "Selective discharge of metal ions"
+  },
+  {
+    stem: "Apparatus with inert electrodes and a lamp is used to electrolyse lead(II) bromide. Why does the lamp light up only when the lead(II) bromide is melted?",
+    options: [
+      "Bromine atoms in the lead(II) bromide are converted to ions when it is melted.",
+      "Electrons flow through the lead(II) bromide when it is melted.",
+      "The ions in lead(II) bromide are free to move only when the solid is melted.",
+      "There are no ions in solid lead(II) bromide."
+    ],
+    correct: 2,
+    explanation: "Lead(II) bromide is ionic in both states, but in the solid the Pb²⁺ and Br⁻ ions are locked in the lattice. Melting frees the ions to move to the electrodes, so the liquid conducts and the lamp lights — option C.",
+    concept: "Molten ionic compounds conducting electricity"
+  },
+  {
+    stem: "Which substance could be sodium chloride? Each option gives: melting point / °C — conduction of electricity when liquid — conduction in aqueous solution.",
+    options: [
+      "−114 — nil — good",
+      "180 — nil — nil (insoluble)",
+      "808 — good — good",
+      "3550 — nil — nil (insoluble)"
+    ],
+    correct: 2,
+    explanation: "Sodium chloride is an ionic compound with a high melting point (about 800 °C) that conducts when molten and when dissolved in water, because its ions become mobile in both states — option C.",
+    concept: "Properties of sodium chloride as an ionic compound"
+  },
+  {
+    stem: "Which reactions take place during the electrolysis of aqueous copper(II) sulfate with copper electrodes?",
+    optionsType: "table",
+    tableHead: ["Reaction at positive electrode", "Reaction at negative electrode"],
+    options: [
+      ["Cu²⁺ + 2e⁻ → Cu", "Cu → Cu²⁺ + 2e⁻"],
+      ["4OH⁻ → 2H₂O + O₂ + 4e⁻", "Cu²⁺ + 2e⁻ → Cu"],
+      ["Cu → Cu²⁺ + 2e⁻", "2H⁺ + 2e⁻ → H₂"],
+      ["Cu → Cu²⁺ + 2e⁻", "Cu²⁺ + 2e⁻ → Cu"]
+    ],
+    correct: 3,
+    explanation: "At the positive copper electrode, copper atoms are oxidised and dissolve: Cu → Cu²⁺ + 2e⁻. At the negative electrode, Cu²⁺ ions are reduced and deposited: Cu²⁺ + 2e⁻ → Cu. Copper is simply transferred from anode to cathode — option D.",
+    concept: "Half-equations with copper electrodes"
+  },
+  {
+    stem: "Apparatus with platinum electrodes and a lamp is used to investigate the conductivity of different solutions. Which substance, in aqueous solution of concentration 1 mol/dm³, would cause the lamp to give the brightest light?",
+    options: ["ammonia", "ethanoic acid", "ethanol", "sulfuric acid"],
+    correct: 3,
+    explanation: "Sulfuric acid is a strong acid that is fully ionised, giving a high concentration of mobile ions, so it conducts best. Ammonia and ethanoic acid are only partially ionised (weak alkali/acid), and ethanol does not ionise at all — option D.",
+    concept: "Strong acids as good conductors"
+  },
+  {
+    stem: "What products are formed when concentrated aqueous potassium chloride is electrolysed?",
+    optionsType: "table",
+    tableHead: ["At the anode (positive)", "At the cathode (negative)"],
+    options: [
+      ["chlorine", "hydrogen"],
+      ["chlorine", "potassium"],
+      ["oxygen", "hydrogen"],
+      ["oxygen", "potassium"]
+    ],
+    correct: 0,
+    explanation: "In concentrated chloride solution, Cl⁻ ions are discharged at the anode in preference to OH⁻ ions, giving chlorine. Potassium is above hydrogen in the reactivity series, so H⁺ ions are discharged at the cathode, giving hydrogen — option A.",
+    concept: "Electrolysis of concentrated aqueous potassium chloride"
+  },
+  {
+    stem: "Two cells, P and Q, containing different liquids, were connected in series with a battery, a suitable lamp and inert electrodes. For which pair of liquids did the lamp light up? Each option gives: liquid in P — liquid in Q.",
+    options: [
+      "concentrated sodium chloride solution — concentrated sugar solution",
+      "copper(II) sulfate solution — propanol",
+      "ethanol — molten lead(II) bromide",
+      "mercury — dilute hydrochloric acid"
+    ],
+    correct: 3,
+    explanation: "Both liquids must conduct for the lamp to light. Mercury is a liquid metal that conducts by electrons, and dilute hydrochloric acid conducts by its ions. Sugar solution, propanol and ethanol are covalent and do not conduct — option D.",
+    concept: "Both cells in series must contain conductors"
+  },
+  {
+    stem: "A substance Q conducts electricity both when solid and molten. What is Q?",
+    options: ["an alloy", "a hydrocarbon", "a metal oxide", "a salt"],
+    correct: 0,
+    explanation: "Alloys are mixtures of metals and conduct by mobile electrons in both the solid and molten states. Hydrocarbons never conduct, and ionic compounds such as metal oxides and salts conduct only when molten or dissolved, not as solids — option A.",
+    concept: "Alloys conducting in solid and molten states"
+  },
+  {
+    stem: "When an experiment with two electrodes in liquid X is set up, the bulb lights, but there are no decomposition products at the electrodes. What is X?",
+    options: ["aqueous sodium chloride", "bromine", "molten sodium chloride", "mercury"],
+    correct: 3,
+    explanation: "Mercury is a liquid metal: it conducts by mobile electrons and is not decomposed. Aqueous and molten sodium chloride are electrolytes and would be decomposed, while bromine is covalent and does not conduct — option D.",
+    concept: "Mercury as a liquid metal conductor"
+  },
+  {
+    stem: "What are the products formed at the electrodes during the electrolysis of molten magnesium chloride between carbon electrodes?",
+    optionsType: "table",
+    tableHead: ["Positive electrode", "Negative electrode"],
+    options: [
+      ["oxygen", "magnesium"],
+      ["magnesium", "chlorine"],
+      ["chlorine", "magnesium"],
+      ["chlorine", "hydrogen"]
+    ],
+    correct: 2,
+    explanation: "Molten magnesium chloride contains only Mg²⁺ and Cl⁻ ions. Mg²⁺ ions move to the negative electrode and form magnesium, and Cl⁻ ions move to the positive electrode and form chlorine — option C.",
+    concept: "Electrolysis of molten magnesium chloride"
+  },
+  {
+    stem: "Aqueous copper(II) sulfate is electrolysed using copper electrodes. Which graph shows how the mass of the cathode changes during electrolysis?",
+    optionsType: "image",
+    optionImages: ["13-3A.jpg", "13-3B.jpg", "13-3C.jpg", "13-3D.jpg"],
+    options: ["Graph A", "Graph B", "Graph C", "Graph D"],
+    correct: 3,
+    explanation: "Copper is deposited on the cathode at a steady rate, so its mass increases steadily from its starting (non-zero) mass, giving a straight line sloping upwards that does not start at the origin — option D.",
+    concept: "Mass change of a copper cathode during electrolysis"
+  },
+  {
+    stem: "A coil of clean copper wire is suspended in aqueous silver nitrate. Crystals of silver are deposited on the copper wire. Which statement is not correct?",
+    options: [
+      "The copper is oxidised.",
+      "The total mass of the crystals of silver increases gradually.",
+      "The total number of positive ions in the solution is unchanged.",
+      "The solution turns blue."
+    ],
+    correct: 2,
+    explanation: "Copper displaces silver: Cu + 2Ag⁺ → Cu²⁺ + 2Ag. Two Ag⁺ ions are replaced by one Cu²⁺ ion, so the total number of positive ions decreases. The copper is oxidised, silver crystals grow, and the solution turns blue from Cu²⁺ ions — option C is the incorrect statement.",
+    concept: "Displacement of silver by copper"
+  },
+  {
+    stem: "The apparatus shown was set up to copper plate the metal spoon. The experiment did not work. What was the mistake in the apparatus?",
+    image: "Copper-plating apparatus: the spoon is connected to the positive terminal and a copper foil to the negative terminal, both in copper(II) sulfate solution",
+    imageFile: "13-4.jpg",
+    options: [
+      "A variable resistor should be included in the electrical circuit.",
+      "Dilute sulfuric acid should be used as the electrolyte.",
+      "The copper electrode should all be in the solution.",
+      "The spoon should be the negative electrode."
+    ],
+    correct: 3,
+    explanation: "In electroplating, the object to be plated must be the negative electrode (cathode), so that Cu²⁺ ions are attracted to it and deposited on it. Here the spoon is connected to the positive terminal, so no copper plates onto it — option D.",
+    concept: "Electroplating: object as the cathode"
+  },
+  {
+    stem: "Aqueous copper(II) sulfate is electrolysed using copper electrodes. Which observations will be made? Each option gives: at anode (+ve) — at cathode (−ve) — electrolyte.",
+    options: [
+      "anode dissolves — pink solid forms — blue colour fades",
+      "anode dissolves — pink solid forms — no change",
+      "colourless gas forms — colourless gas forms — no change",
+      "colourless gas forms — pink solid forms — blue colour fades"
+    ],
+    correct: 1,
+    explanation: "The copper anode dissolves, copper is deposited as a pink solid on the cathode, and because Cu²⁺ ions are replaced as fast as they are removed, the blue colour of the electrolyte does not change. No gases are formed — option B.",
+    concept: "Observations with copper electrodes in copper(II) sulfate"
+  },
+  {
+    stem: "Which pair of metals X and Y will produce the highest voltage when used as electrodes in a simple cell?",
+    optionsType: "table",
+    tableHead: ["Metal X", "Metal Y"],
+    options: [
+      ["copper", "silver"],
+      ["magnesium", "silver"],
+      ["magnesium", "zinc"],
+      ["zinc", "copper"]
+    ],
+    correct: 1,
+    explanation: "The greater the difference in reactivity between the two metals, the higher the voltage. Magnesium (high in the reactivity series) with silver (very unreactive) gives the largest difference — option B.",
+    concept: "Simple cell voltage and reactivity difference"
+  },
+  {
+    stem: "The heat-reflecting shields of some space rockets are gold-plated, using electrolysis. Which electrodes and electrolyte would be used to gold-plate the heat shield? Each option gives: negative electrode — positive electrode — electrolyte.",
+    options: [
+      "carbon — heat shield — gold compound",
+      "gold — heat shield — copper compound",
+      "heat shield — carbon — copper compound",
+      "heat shield — gold — gold compound"
+    ],
+    correct: 3,
+    explanation: "The heat shield must be the negative electrode so that gold ions are deposited onto it. The positive electrode is gold, which dissolves to replace the gold ions, and the electrolyte is a solution of a gold compound — option D.",
+    concept: "Gold-plating by electrolysis"
+  },
+  {
+    stem: "Four substances have the following electrical properties. What are these four substances? Each option gives W — X — Y — Z.",
+    list: [
+      "W does not conduct under any conditions.",
+      "X conducts only in aqueous solution.",
+      "Y conducts in both the molten and solid states.",
+      "Z conducts in both the molten and aqueous states."
+    ],
+    options: [
+      "HCl — S — NaCl — Pb",
+      "Pb — HCl — NaCl — S",
+      "S — HCl — Pb — NaCl",
+      "S — NaCl — HCl — Pb"
+    ],
+    correct: 2,
+    explanation: "Sulfur (W) is a covalent non-conductor. Hydrogen chloride (X) conducts only when dissolved in water, where it ionises. Lead (Y) is a metal, conducting as solid and liquid. Sodium chloride (Z) is ionic, conducting when molten or in aqueous solution — option C.",
+    concept: "Matching substances to conduction properties"
+  },
+  {
+    stem: "In a circuit with two electrodes dipping into substance X, the lamp lights up. What could X be?",
+    options: [
+      "a solution of ethanol in water",
+      "a solution of sodium chloride in water",
+      "liquid ethanol",
+      "solid sodium chloride"
+    ],
+    correct: 1,
+    explanation: "The lamp lights only if X contains mobile ions. Aqueous sodium chloride contains Na⁺ and Cl⁻ ions free to move. Ethanol is covalent whether liquid or dissolved, and in solid sodium chloride the ions are locked in the lattice — option B.",
+    concept: "Aqueous sodium chloride as an electrolyte"
+  },
+  {
+    stem: "A current was passed through concentrated aqueous potassium chloride, KCl. Which entry in the table is correct?",
+    optionsType: "table",
+    tableHead: ["Ions moving towards the cathode (−ve)", "Ions moving towards the anode (+ve)"],
+    options: [
+      ["K⁺ only", "Cl⁻ and OH⁻"],
+      ["K⁺ only", "Cl⁻ only"],
+      ["K⁺ and H⁺", "Cl⁻ only"],
+      ["K⁺ and H⁺", "Cl⁻ and OH⁻"]
+    ],
+    correct: 3,
+    explanation: "The solution contains K⁺ and H⁺ ions (from the water), which both move towards the negative cathode, and Cl⁻ and OH⁻ ions, which both move towards the positive anode. All the ions present migrate, even though only some are discharged — option D.",
+    concept: "Migration of ions during electrolysis"
+  },
+  {
+    stem: "What are the products when concentrated aqueous lithium chloride is electrolysed?",
+    optionsType: "table",
+    tableHead: ["At the anode (positive)", "At the cathode (negative)"],
+    options: [
+      ["chlorine", "hydrogen"],
+      ["chlorine", "lithium"],
+      ["oxygen", "hydrogen"],
+      ["oxygen", "lithium"]
+    ],
+    correct: 0,
+    explanation: "In concentrated chloride solution, Cl⁻ ions are discharged at the anode, giving chlorine. Lithium is above hydrogen in the reactivity series, so H⁺ ions are discharged at the cathode, giving hydrogen — option A.",
+    concept: "Electrolysis of concentrated aqueous lithium chloride"
+  },
+  {
+    stem: "A solid deposit of element R is formed at the cathode (−ve) when an aqueous solution containing ions of R is electrolysed. Which statement about element R must be correct?",
+    options: [
+      "R forms negative ions.",
+      "R ions gain electrons at the cathode.",
+      "R ions lose electrons at the cathode.",
+      "R is above hydrogen in the reactivity series."
+    ],
+    correct: 1,
+    explanation: "At the cathode, positive ions gain electrons (reduction) to form atoms of the element, which are deposited as a solid. R must form positive ions, and since it is deposited from aqueous solution it is likely below hydrogen in reactivity — option B.",
+    concept: "Reduction of ions at the cathode"
+  },
+  {
+    stem: "A piece of metal is to be electroplated. Which set of conditions gives the thickest plate? Each option gives: type of current — size of current — time.",
+    options: [
+      "a.c. — low — short",
+      "d.c. — high — long",
+      "a.c. — high — short",
+      "d.c. — low — long"
+    ],
+    correct: 1,
+    explanation: "Electroplating needs direct current (d.c.) so metal is deposited continuously in one direction; a.c. would alternately deposit and remove it. The mass deposited increases with current size and time, so a high current for a long time gives the thickest plate — option B.",
+    concept: "Factors affecting thickness of electroplated layer"
+  },
+  {
+    stem: "Rubidium is above sodium in the reactivity series. What is formed when concentrated aqueous rubidium chloride is electrolysed?",
+    optionsType: "table",
+    tableHead: ["Cathode (−)", "Anode (+)"],
+    options: [
+      ["chlorine", "hydrogen"],
+      ["hydrogen", "rubidium"],
+      ["hydrogen", "chlorine"],
+      ["rubidium", "chlorine"]
+    ],
+    correct: 2,
+    explanation: "Rubidium is a very reactive metal above hydrogen, so H⁺ ions are discharged at the cathode, giving hydrogen. In the concentrated chloride solution, Cl⁻ ions are discharged at the anode, giving chlorine — option C.",
+    concept: "Electrolysis of concentrated aqueous rubidium chloride"
+  },
+  {
+    stem: "Apparatus is set up with carbon electrode X connected to the positive terminal and carbon electrode Y to the negative terminal, both in concentrated aqueous nickel(II) chloride. What occurs at electrode X?",
+    options: [
+      "Chloride ions are oxidised.",
+      "Chloride ions are reduced.",
+      "Nickel ions are oxidised.",
+      "Nickel is deposited."
+    ],
+    correct: 0,
+    explanation: "Electrode X is the positive electrode (anode), which attracts negative ions. In concentrated chloride solution, Cl⁻ ions lose electrons there to form chlorine gas; losing electrons is oxidation — option A.",
+    concept: "Oxidation of chloride ions at the anode"
+  },
+  {
+    stem: "Which of the following, when added to water, makes a solution that is a good conductor of electricity?",
+    options: ["calcium carbonate", "copper", "ethanol", "sodium hydroxide"],
+    correct: 3,
+    explanation: "Sodium hydroxide dissolves in water to give mobile Na⁺ and OH⁻ ions, so the solution conducts well. Calcium carbonate is insoluble, copper does not dissolve, and ethanol dissolves as covalent molecules without ions — option D.",
+    concept: "Alkalis as electrolytes"
+  },
+  {
+    stem: "Aqueous copper(II) sulfate is electrolysed using carbon electrodes. What happens to the electrolyte?",
+    options: [
+      "It becomes more acidic.",
+      "It becomes more alkaline.",
+      "It turns deeper blue.",
+      "It remains unchanged."
+    ],
+    correct: 0,
+    explanation: "Cu²⁺ ions are removed at the negative electrode and OH⁻ ions are discharged at the positive electrode, leaving H⁺ and SO₄²⁻ ions in solution — effectively dilute sulfuric acid. So the electrolyte becomes more acidic and its blue colour fades — option A.",
+    concept: "Electrolyte becoming acidic during electrolysis"
+  }
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount');
+  const progressLabel = document.getElementById('quiz-progress-label');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items');
+    const reviseBox = document.getElementById('revise-list');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items"></ul>';
+      document.getElementById('revise-items').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start').addEventListener('click', () => {
+    document.getElementById('quiz-intro').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-intro').classList.add('active');
+  });
+
 </script>
 </body>
 </html>

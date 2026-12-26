@@ -640,7 +640,33 @@
     </div>
   </section>
 
-  <section class="panel" id="practice" role="tabpanel"></section>
+  <section class="panel" id="practice" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro">
+      <div class="kicker">Practice quiz</div>
+      <h2>Kinetic Particle Theory — 29 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start">Start quiz</button>
+    </div>
+
+    <div id="quiz-play">
+      <div class="quiz-progress" id="quiz-progress-label">Question 1 of 29</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+      <div id="quiz-card-mount"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big">0 / 29</div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <div class="revise-list" id="revise-list">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart">Restart quiz</button>
+    </div>
+
+  </section>
 
 </main>
 
@@ -677,6 +703,441 @@
 
   // Load the video for whichever panel starts active (L1) as soon as the page loads.
   loadPanelVideo(document.querySelector('.panel.active'));
+
+  /* ---------- Quiz data ---------- */
+  const imgIconSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+
+// Chapter 2 Kinetic Particle Theory — practice quiz data.
+// Converted 2026-12-26 from quiz-source/02.pdf (Save My Exams O Level
+// "Kinetic Particle Theory" question paper, 29 questions, in PDF order
+// with options A-D in PDF order). Answer keys from quiz-source/keys.txt
+// line 02. No questions omitted (none on the excluded topics).
+// Diagram images cropped from the PDF into site/images/:
+// Q8 diffusion tube 2-1.jpg, Q12 fractional distillation 2-2.jpg,
+// Q13 porous pot 2-3.jpg, Q16 flask 2-4.jpg, Q17 gas jars 2-5.jpg,
+// Q18 particle diagrams 2-6A.jpg-2-6D.jpg, Q23 porous pot 2-7.jpg,
+// Q24 gas jars 2-8.jpg, Q27 diffusion tube 2-9.jpg, Q28 porous pot
+// 2-10.jpg. Table questions Q11, Q17, Q21 use two-column table
+// options; Q25 (three columns) is transcribed as text options.
+// All keys verified against the chemistry; no discrepancies.
+const quizData = [
+  {
+    stem: "Which statement is not correct?",
+    options: ["Energy is released when a liquid changes into a solid.", "Particles move faster in the gaseous state than in the liquid state.", "The carbon atoms in gaseous methane are further apart than those in solid diamond.", "There is a large decrease in the volume of a solid metal when pressure is applied to it."],
+    correct: 3,
+    explanation: "In a solid the particles are already close together in a regular arrangement, so applying pressure hardly changes the volume — solids are almost incompressible. Freezing does release energy, gas particles do move faster than liquid particles, and gas particles are much further apart than those in a solid — option D.",
+    concept: "Solids are incompressible"
+  },
+  {
+    stem: "A gas cylinder is placed in each of the four corners of a square room. Each cylinder contains a different gas stored under the same pressure. The gases are released at exactly the same time. Which gas will reach the centre of the room first?",
+    options: ["ammonia, NH₃", "argon, Ar", "carbon monoxide, CO", "chlorine, Cl₂"],
+    correct: 0,
+    explanation: "The lighter the gas particles, the faster they diffuse. Ammonia has Mr = 17, compared with argon 40, carbon monoxide 28 and chlorine 71, so ammonia molecules move fastest and reach the centre first — option A.",
+    concept: "Rate of diffusion and molecular mass"
+  },
+  {
+    stem: "Two containers, one of methane and one of butane, are placed at the same distance from a naked flame. Both gases are released at the same time. The methane gas reaches the flame and catches fire before the butane gas reaches the flame. Which statement explains this?",
+    options: ["Each methane molecule has a higher proportion of hydrogen than each butane molecule.", "Methane does not have isomers, butane does have isomers.", "Methane has a higher boiling point than butane.", "Methane molecules have a smaller mass than butane molecules."],
+    correct: 3,
+    explanation: "Methane, CH₄, has Mr = 16 while butane, C₄H₁₀, has Mr = 58. Lighter molecules move and diffuse faster at the same temperature, so the methane reaches the flame first — option D. Boiling points and isomers do not affect the rate of diffusion.",
+    concept: "Lighter molecules diffuse faster"
+  },
+  {
+    stem: "Which change in conditions increases the energy of particles in a reaction?",
+    options: ["increase in concentration", "increase in pressure", "increase in temperature", "presence of a catalyst"],
+    correct: 2,
+    explanation: "Temperature is a measure of the average kinetic energy of the particles, so heating makes the particles move faster and have more energy. Concentration and pressure put more particles in the same volume without changing their energy, and a catalyst provides an alternative pathway with lower activation energy — option C.",
+    concept: "Temperature and particle energy"
+  },
+  {
+    stem: "Why does ammonia gas diffuse faster than hydrogen chloride gas?",
+    options: ["Ammonia has a higher boiling point than hydrogen chloride.", "Ammonia is a base, hydrogen chloride is an acid.", "The ammonia molecule contains more atoms than a hydrogen chloride molecule.", "The relative molecular mass of ammonia is smaller than that of hydrogen chloride."],
+    correct: 3,
+    explanation: "Ammonia, NH₃, has Mr = 17, while hydrogen chloride, HCl, has Mr = 36.5. At the same temperature the lighter ammonia molecules move faster, so ammonia diffuses faster — option D. Boiling point and acid–base character are irrelevant.",
+    concept: "Diffusion rate and relative molecular mass"
+  },
+  {
+    stem: "Which process provides the best evidence for the particle theory of matter?",
+    options: ["dehydration", "diffusion", "filtration", "neutralisation"],
+    correct: 1,
+    explanation: "Diffusion — gases or liquids spreading out and mixing by themselves — can only be explained if matter consists of tiny particles that are constantly moving at random. Dehydration, filtration and neutralisation do not demonstrate particles in motion — option B.",
+    concept: "Diffusion as evidence for particles"
+  },
+  {
+    stem: "Which statement about the four gases carbon dioxide, CO₂, hydrogen, H₂, oxygen, O₂ and ozone, O₃ is correct?",
+    options: ["One mole of each gas occupies the same volume at a given temperature and pressure.", "Ozone has the fastest rate of diffusion at a given temperature and pressure.", "They are all denser than air.", "They are all elements."],
+    correct: 0,
+    explanation: "Equal numbers of gas molecules occupy equal volumes at the same temperature and pressure, so one mole of any gas has the same volume (24 dm³ at room temperature and pressure). Ozone, O₃, is the heaviest of the four and diffuses slowest, hydrogen is much less dense than air, and carbon dioxide is a compound — option A.",
+    concept: "Molar volume of gases"
+  },
+  {
+    stem: "The diagram shows an apparatus used to compare rates of diffusion. At which labelled position did a white deposit of ammonium chloride form?",
+    image: "Horizontal tube with a source of ammonia gas at the left end, a source of hydrogen chloride gas at the right end, and labelled positions A, B, C and D along the tube, D being nearest the hydrogen chloride end",
+    imageFile: "2-1.jpg",
+    options: ["position A", "position B", "position C", "position D"],
+    correct: 3,
+    explanation: "Ammonia (Mr = 17) diffuses faster than hydrogen chloride (Mr = 36.5), so the ammonia travels further along the tube before the two gases meet and react to form white ammonium chloride. The deposit forms nearer the hydrogen chloride end, at position D — option D.",
+    concept: "Ammonia and hydrogen chloride diffusion tube"
+  },
+  {
+    stem: "Which statement explains why the gases propane, C₃H₈, and carbon dioxide, CO₂, diffuse at the same rate at room temperature and pressure?",
+    options: ["Both are denser than air.", "Both compounds contain carbon.", "Both molecules contain covalent bonds.", "They have the same relative molecular mass, Mr."],
+    correct: 3,
+    explanation: "Propane has Mr = 3 × 12 + 8 × 1 = 44, and carbon dioxide has Mr = 12 + 2 × 16 = 44. Molecules of the same mass move at the same average speed at a given temperature, so the two gases diffuse at the same rate — option D.",
+    concept: "Equal Mr means equal diffusion rate"
+  },
+  {
+    stem: "A drop of liquid bromine is placed in the bottom of a gas jar. Brown fumes of bromine vapour slowly spread through the covered gas jar. Why does this happen?",
+    options: ["Bromine vapour is less dense than air.", "Bromine molecules and the molecules in air are always moving around.", "Bromine molecules are smaller than the molecules in air.", "Bromine molecules move faster than the molecules in air."],
+    correct: 1,
+    explanation: "All gas molecules are in constant random motion, so the bromine molecules gradually spread out and mix with the air molecules by diffusion, even though bromine vapour is denser than air and its heavy molecules move more slowly than air molecules — option B.",
+    concept: "Random motion of gas molecules"
+  },
+  {
+    stem: "What correctly describes the molecules in very dilute sugar solution at room temperature?",
+    optionsType: "table",
+    tableHead: ["sugar molecules", "water molecules"],
+    options: [
+      ["close together, moving at random", "close together, moving at random"],
+      ["widely separated, moving at random", "close together, moving at random"],
+      ["widely separated, moving at random", "close together, not moving"],
+      ["widely separated, not moving", "widely separated, moving at random"]
+    ],
+    correct: 1,
+    explanation: "In a very dilute solution there are few sugar molecules, spread far apart among the water molecules, and they move around at random. The water is still a liquid, so its molecules stay close together but move at random — option B.",
+    concept: "Particles in a dilute solution"
+  },
+  {
+    stem: "A mixture containing equal volumes of two liquids that mix completely but do not react together is placed in the apparatus shown and heated until the thermometer first shows a steady reading. At which position will there be the highest proportion of the liquid with the higher boiling point?",
+    image: "Fractional distillation apparatus: heated flask labelled D, fractionating column labelled B and C, condenser leading to a collecting flask labelled A",
+    imageFile: "2-2.jpg",
+    options: ["position A", "position B", "position C", "position D"],
+    correct: 3,
+    explanation: "The liquid with the lower boiling point vaporises and distils over first, so the distillate collecting at A is rich in that liquid. The higher-boiling liquid stays behind in the heated flask, so its proportion is highest at D — option D.",
+    concept: "Fractional distillation"
+  },
+  {
+    stem: "The diagram shows a diffusion experiment. Which gas, when present in the beaker over the porous pot, will cause the water level at Y to rise?",
+    image: "Porous pot containing oxygen, covered by a beaker, connected to a U-tube manometer with water level marked Y",
+    imageFile: "2-3.jpg",
+    options: ["carbon dioxide, CO₂", "chlorine, Cl₂", "methane, CH₄", "nitrogen dioxide, NO₂"],
+    correct: 2,
+    explanation: "The water level at Y rises if the pressure inside the porous pot increases, which happens when the gas in the beaker diffuses in faster than oxygen (Mr = 32) diffuses out. Only methane (Mr = 16) is lighter than oxygen; carbon dioxide (44), chlorine (71) and nitrogen dioxide (46) are all heavier and diffuse more slowly — option C.",
+    concept: "Porous pot diffusion and pressure"
+  },
+  {
+    stem: "An inflated balloon goes down because gas molecules can diffuse through the rubber. Four balloons are filled with different gases at the same temperature and pressure. Which balloon would go down quickest?",
+    options: ["carbon dioxide, CO₂", "methane, CH₄", "nitrogen, N₂", "oxygen, O₂"],
+    correct: 1,
+    explanation: "The balloon loses gas fastest when its molecules are lightest, because they move fastest and diffuse through the rubber most quickly. Methane has Mr = 16, less than nitrogen (28), oxygen (32) and carbon dioxide (44) — option B.",
+    concept: "Diffusion through a balloon"
+  },
+  {
+    stem: "Why does neon gas, Ne, diffuse faster than carbon dioxide gas, CO₂?",
+    options: ["Neon atoms have the lower mass.", "Neon does not form molecules.", "Neon is a noble gas.", "Neon is less dense than air."],
+    correct: 0,
+    explanation: "A neon atom has relative mass 20, while a carbon dioxide molecule has Mr = 44. Lighter particles move faster at the same temperature, so neon diffuses faster — option A. Being a noble gas or monatomic is not itself the reason.",
+    concept: "Particle mass and diffusion rate"
+  },
+  {
+    stem: "The conical flask contains compound X which is present in solid, liquid and gaseous states. Which statement is correct?",
+    image: "Stoppered conical flask containing gaseous X above a mixture of solid X and liquid X",
+    imageFile: "2-4.jpg",
+    options: ["A gaseous X molecule has a lower mass than a liquid X molecule.", "Energy is released when X changes from liquid to solid.", "Liquid X is at a higher temperature than solid X.", "Liquid X molecules vibrate about fixed positions."],
+    correct: 1,
+    explanation: "Freezing is an exothermic change: as liquid X solidifies, its molecules lose energy and settle into a regular arrangement, releasing energy to the surroundings. The molecules have the same mass in every state, all three states are at the same temperature (the melting point), and liquid molecules move around rather than vibrating about fixed positions — option B.",
+    concept: "Energy change on freezing"
+  },
+  {
+    stem: "Nitrogen dioxide is a dark brown gas and is more dense than air. A gas jar containing nitrogen dioxide is sealed with a glass plate and is then inverted on top of a gas jar containing air. The glass plate is removed. Which one of the following correctly describes the colours inside the gas jars after a long period of time?",
+    image: "Inverted gas jar of nitrogen dioxide standing on a glass plate above a gas jar of air",
+    imageFile: "2-5.jpg",
+    optionsType: "table",
+    tableHead: ["upper gas jar", "lower gas jar"],
+    options: [
+      ["brown", "brown"],
+      ["dark brown", "light brown"],
+      ["colourless", "dark brown"],
+      ["light brown", "dark brown"]
+    ],
+    correct: 0,
+    explanation: "Although nitrogen dioxide is denser than air, its molecules are in constant random motion and diffuse throughout both jars, mixing evenly with the air. After a long time both jars contain the same mixture and so have the same brown colour — option A.",
+    concept: "Diffusion against density"
+  },
+  {
+    stem: "Which diagram represents the arrangement of particles in a gas?",
+    optionsType: "image",
+    optionImages: ["2-6A.jpg", "2-6B.jpg", "2-6C.jpg", "2-6D.jpg"],
+    options: ["Diagram A", "Diagram B", "Diagram C", "Diagram D"],
+    correct: 0,
+    explanation: "In a gas the particles are far apart, arranged at random, with large spaces between them. Only diagram A shows a few molecules widely separated; the others show particles close together, as in a liquid or solid — option A.",
+    concept: "Particle arrangement in a gas"
+  },
+  {
+    stem: "Which gas diffuses at the same rate as nitrogen gas?",
+    options: ["carbon dioxide", "carbon monoxide", "neon", "sulfur dioxide"],
+    correct: 1,
+    explanation: "Nitrogen, N₂, has Mr = 28. Carbon monoxide, CO, also has Mr = 12 + 16 = 28, so its molecules move at the same average speed and it diffuses at the same rate. Carbon dioxide (44), neon (20) and sulfur dioxide (64) all have different masses — option B.",
+    concept: "Same Mr, same diffusion rate"
+  },
+  {
+    stem: "Which property of a gas affects the rate at which it spreads throughout a laboratory?",
+    options: ["boiling point", "molecular mass", "reactivity", "solubility in water"],
+    correct: 1,
+    explanation: "A gas spreads by diffusion, and the speed of its molecules at a given temperature depends on their mass: lighter molecules move faster and spread more quickly. Boiling point, reactivity and solubility do not control the rate of spreading — option B.",
+    concept: "Molecular mass controls diffusion"
+  },
+  {
+    stem: "The table gives data about four substances. Which substance has particles in a disorderly arrangement at room temperature?",
+    optionsType: "table",
+    tableHead: ["melting point / °C", "boiling point / °C"],
+    options: [
+      ["−114", "−80"],
+      ["120", "445"],
+      ["750", "1407"],
+      ["1610", "2230"]
+    ],
+    correct: 0,
+    explanation: "A disorderly particle arrangement means the substance is a liquid or a gas at room temperature. Substance A boils at −80 °C, so it is a gas at room temperature with particles far apart and random. The other three melt above room temperature, so they are solids with orderly arrangements — option A.",
+    concept: "State at room temperature from melting and boiling points"
+  },
+  {
+    stem: "Which gas has the slowest rate of diffusion?",
+    options: ["ammonia, NH₃", "methane, CH₄", "oxygen, O₂", "nitrogen, N₂"],
+    correct: 2,
+    explanation: "The heaviest molecules diffuse slowest. Oxygen has Mr = 32, compared with ammonia 17, methane 16 and nitrogen 28, so oxygen has the slowest rate of diffusion — option C.",
+    concept: "Heaviest gas diffuses slowest"
+  },
+  {
+    stem: "A beaker of nitrogen is inverted over a porous pot containing carbon monoxide as shown. The water level does not change. What is the reason for this?",
+    image: "Beaker of nitrogen inverted over a porous pot containing carbon monoxide, connected to a U-tube manometer containing water",
+    imageFile: "2-7.jpg",
+    options: ["Both gases are diatomic.", "Nitrogen is an unreactive gas.", "The gas particles are too large to pass through the porous pot.", "The two gases have the same relative molecular mass."],
+    correct: 3,
+    explanation: "Nitrogen, N₂, and carbon monoxide, CO, both have Mr = 28, so they diffuse through the porous pot at equal rates in opposite directions. The pressure inside the pot stays the same, so the water level does not change — option D.",
+    concept: "Equal diffusion rates through a porous pot"
+  },
+  {
+    stem: "The coverplate is removed from the gas jars shown in the diagram. After several days, the colour of the gas is the same in both jars. Which statement explains this change?",
+    image: "Gas jar of oxygen standing on a cover plate above a gas jar of bromine vapour",
+    imageFile: "2-8.jpg",
+    options: ["Oxygen and bromine gases have equal densities.", "Oxygen and bromine molecules are in random motion.", "Oxygen and bromine molecules diffuse at the same rate.", "Equal volumes of oxygen and bromine contain equal numbers of molecules."],
+    correct: 1,
+    explanation: "Both gases consist of molecules in constant random motion, so bromine molecules diffuse up into the oxygen jar and oxygen molecules diffuse down, until the mixture — and hence the colour — is the same in both jars. The gases have very different densities and diffusion rates, but given enough time they still mix evenly — option B.",
+    concept: "Random motion causes mixing of gases"
+  },
+  {
+    stem: "In a sample of air at 25 °C, the molecules of oxygen, nitrogen and carbon dioxide all move with different average speeds. Which of the following lists the molecules in order of decreasing average speed, fastest first?",
+    options: ["carbon dioxide, oxygen, nitrogen", "nitrogen, oxygen, carbon dioxide", "oxygen, carbon dioxide, nitrogen", "oxygen, nitrogen, carbon dioxide"],
+    correct: 1,
+    explanation: "At the same temperature, lighter molecules move faster on average. Nitrogen (Mr = 28) is lightest, then oxygen (32), then carbon dioxide (44), so the order fastest to slowest is nitrogen, oxygen, carbon dioxide — option B.",
+    concept: "Molecular speed and mass in air"
+  },
+  {
+    stem: "In which conversion do H₂O molecules lose speed?",
+    options: ["ice → water", "ice → steam", "steam → ice", "water → steam"],
+    correct: 2,
+    explanation: "Molecules move fastest in a gas and slowest in a solid, where they only vibrate about fixed positions. Changing steam directly into ice takes the molecules from their fastest state to their slowest, so they lose speed. The other conversions all involve heating, which makes molecules move faster — option C.",
+    concept: "Particle speed in changes of state"
+  },
+  {
+    stem: "Methylamine, CH₃NH₂ (Mr = 31), and hydrogen chloride, HCl (Mr = 36.5) are both gases which are soluble in water. The gases react together to form a white solid, methylammonium chloride. In an experiment to demonstrate rates of diffusion the following apparatus is set up. Where will the white solid form?",
+    image: "Horizontal tube with cotton wool soaked in concentrated methylamine solution at the left end, cotton wool soaked in concentrated hydrochloric acid at the right end, and labelled positions A, B, C and D along the tube",
+    imageFile: "2-9.jpg",
+    options: ["position A", "position B", "position C", "position D"],
+    correct: 2,
+    explanation: "Methylamine (Mr = 31) is lighter than hydrogen chloride (Mr = 36.5), so methylamine molecules diffuse faster and travel further along the tube before meeting the hydrogen chloride and forming white methylammonium chloride. The solid therefore forms on the hydrogen chloride side of the tube, just past the midpoint towards the hydrogen chloride end, at position C — option C.",
+    concept: "Diffusion tube with methylamine and hydrogen chloride"
+  },
+  {
+    stem: "The apparatus shown in the diagram was set up. Over a period of time how will the water level at X change?",
+    image: "Gas jar of hydrogen inverted over a porous pot containing air, connected to a U-tube manometer with water level marked X",
+    imageFile: "2-10.jpg",
+    options: ["It will fall, then rise and return to X.", "It will fall and remain at a lower level.", "It will rise, then fall then return to X.", "It will rise and remain at a higher level."],
+    correct: 0,
+    explanation: "Hydrogen molecules (Mr = 2) diffuse into the porous pot much faster than air molecules diffuse out, so the pressure inside the pot rises and pushes the water level at X down. Eventually the gases mix evenly, the pressure returns to atmospheric, and the level rises back to X — option A.",
+    concept: "Hydrogen diffusing into a porous pot"
+  },
+  {
+    stem: "A researcher notices that atoms of an element X are releasing energy. Why does this happen?",
+    options: ["The atoms are affected by light.", "The atoms are radioactive.", "The atoms react with argon in the air.", "The atoms are evaporating."],
+    correct: 1,
+    explanation: "Atoms that spontaneously release energy are radioactive: their unstable nuclei decay, emitting radiation and energy. Argon is unreactive, evaporation involves molecules escaping from a liquid rather than atoms releasing energy, and light does not make atoms emit energy in this way — option B.",
+    concept: "Radioactive atoms release energy"
+  }
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount');
+  const progressLabel = document.getElementById('quiz-progress-label');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items');
+    const reviseBox = document.getElementById('revise-list');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items"></ul>';
+      document.getElementById('revise-items').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start').addEventListener('click', () => {
+    document.getElementById('quiz-intro').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-intro').classList.add('active');
+  });
+
 </script>
 </body>
 </html>

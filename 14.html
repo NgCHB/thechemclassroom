@@ -565,6 +565,7 @@
   .revise-list li{ margin-bottom: 0.3rem; }
 
   #quiz-play{ display:none; }
+  #quiz-play-2{ display:none; }
 
   footer{
     text-align:center;
@@ -591,6 +592,7 @@
   <button class="tab-btn" data-panel="l5" role="tab" aria-selected="false">L5</button>
   <button class="tab-btn" data-panel="t" role="tab" aria-selected="false">T</button>
   <button class="tab-btn" data-panel="practice" role="tab" aria-selected="false">P</button>
+  <button class="tab-btn" data-panel="p2" role="tab" aria-selected="false">P2</button>
 </nav>
 
 <main>
@@ -673,7 +675,61 @@
     </div>
   </section>
 
-  <section class="panel" id="practice" role="tabpanel"></section>
+  <section class="panel" id="practice" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro">
+      <div class="kicker">Practice quiz</div>
+      <h2>Periodic Table I — 35 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start">Start quiz</button>
+    </div>
+
+    <div id="quiz-play">
+      <div class="quiz-progress" id="quiz-progress-label">Question 1 of 35</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+      <div id="quiz-card-mount"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big">0 / 35</div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <div class="revise-list" id="revise-list">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart">Restart quiz</button>
+    </div>
+
+  </section>
+
+  <section class="panel" id="p2" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro-2">
+      <div class="kicker">Practice quiz</div>
+      <h2>Periodic Table II — 27 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start-2">Start quiz</button>
+    </div>
+
+    <div id="quiz-play-2">
+      <div class="quiz-progress" id="quiz-progress-label-2">Question 1 of 27</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill-2"></div></div>
+      <div id="quiz-card-mount-2"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results-2">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big-2">0 / 27</div>
+      <div class="score-pct" id="score-pct-2">0%</div>
+      <div class="revise-list" id="revise-list-2">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items-2"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart-2">Restart quiz</button>
+    </div>
+
+  </section>
 
 </main>
 
@@ -710,6 +766,848 @@
 
   // Load the video for whichever panel starts active (L1) as soon as the page loads.
   loadPanelVideo(document.querySelector('.panel.active'));
+
+  /* ---------- Quiz data ---------- */
+  const imgIconSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+
+  {
+// Chapter 14 The Periodic Table, quiz 1 (Periodic Table I) — practice quiz data.
+// Converted 2026-12-26 from quiz-source/13.pdf (Save My Exams O Level
+// "Periodic Trends" question paper, 35 questions, PDF order, options A-D
+// in PDF order). Answer key: quiz-source/keys.txt line 13. No questions
+// omitted (none on the excluded topics). "Sulfur" spelling used.
+// Diagram images cropped from the PDF into site/images/ (numbering
+// sequential across both chapter 14 quizzes): Q6 outline 14-1.jpg,
+// Q7 giant structure 14-2.jpg, Q8 outline 14-3.jpg, Q13 circuit
+// 14-4.jpg, Q14 outline 14-5.jpg, Q18 gas preparation 14-6.jpg,
+// Q19 outline 14-7.jpg, Q23 outline 14-8.jpg. Tables transcribed as
+// text (Q3, Q5, Q12, Q20, Q22, Q30, Q33).
+// Q30 option D is printed in the PDF as "1, 2" (truncated); restored
+// to "1, 2 and 3" for consistency with the other options.
+const quizData = [
+  {
+    stem: "Which statement about the elements in the Periodic Table is correct?",
+    options: ["All the elements in the same group of the Periodic Table have the same reactivity.", "All the elements with four electrons in their outer shells are metals.", "An element in Group II of the Periodic Table would form an ion with a 2– charge.", "Elements in the same period of the Periodic Table have the same number of shells of electrons."],
+    correct: 3,
+    explanation: "The period number tells you how many electron shells an atom has, so all elements in the same period have the same number of shells. Elements in a group have similar, not identical, reactivity; Group IV contains non-metals such as carbon; and Group II metals lose two electrons to form 2+ ions, not 2– — option D.",
+    concept: "Periods and electron shells"
+  },
+  {
+    stem: "What happens when a strip of silver is immersed in an aqueous solution of copper(II) sulfate?",
+    options: ["Bubbles of gas will appear.", "No reaction occurs.", "Pink copper will be deposited on the silver strip.", "The silver strip will start to dissolve."],
+    correct: 1,
+    explanation: "Silver is less reactive than copper, so it cannot displace copper from copper(II) sulfate solution. No reaction occurs and the silver strip is unchanged — option B.",
+    concept: "Displacement and the reactivity series"
+  },
+  {
+    stem: "Which electronic configurations represent three metallic elements in the same period of the Periodic Table? Each option gives element 1 — element 2 — element 3.",
+    options: ["2, 8, 7 — 2, 8, 8 — 2, 8, 1", "2, 1 — 2, 8, 1 — 2, 8, 8, 1", "2, 2 — 2, 3 — 2, 4", "2, 8, 1 — 2, 8, 2 — 2, 8, 3"],
+    correct: 3,
+    explanation: "Elements in the same period have the same number of shells, and metals have 1, 2 or 3 electrons in the outer shell. In option D all three atoms have three shells with 1, 2 and 3 outer electrons (sodium, magnesium and aluminium), so all are metals in Period 3 — option D.",
+    concept: "Electronic configurations of metals in a period"
+  },
+  {
+    stem: "An element is in Period 3 and Group VII of the Periodic Table. Which statement about this element is correct?",
+    options: ["The element will form 1+ ions.", "The element will have 3 electrons in its outer shell.", "The element will have 7 electrons in its outer shell.", "The element will have 7 shells of electrons in its atom."],
+    correct: 2,
+    explanation: "The group number gives the number of electrons in the outer shell, so a Group VII element has 7 outer electrons (this element is chlorine). Period 3 means three shells, and it gains one electron to form a 1– ion — option C.",
+    concept: "Group number and outer electrons"
+  },
+  {
+    stem: "The table contains information about the physical properties of the elements chlorine, copper and iron. Chlorine: melting point –101 °C, boiling point W °C. Copper: melting point X °C, boiling point 2582 °C. Iron: melting point 1539 °C, boiling point Y °C. What are the correct values of W, X and Y? Each option gives W — X — Y.",
+    options: ["–34 — 1083 — 445", "–34 — 1083 — 2887", "–34 — 2887 — 445", "445 — 2887 — 1083"],
+    correct: 1,
+    explanation: "Chlorine is a gas at room temperature with a low boiling point of –34 °C. Copper and iron are metals with high melting and boiling points: copper melts at 1083 °C and iron boils at about 2887 °C, well above its melting point — option B.",
+    concept: "Melting and boiling points of metals and non-metals"
+  },
+  {
+    stem: "The diagram shows an outline of part of the Periodic Table. Which statements are correct?",
+    image: "Outline of the Periodic Table: W is in Group II, X and Y are in the transition metal block, and Z is in Group VII, all in the same period",
+    imageFile: "14-1.jpg",
+    list: ["Elements W, X and Y form coloured compounds.", "Elements X, Y and Z have high melting points.", "Elements X and Y act as catalysts."],
+    options: ["1 only", "2 only", "3 only", "1 and 3 only"],
+    correct: 2,
+    explanation: "X and Y are transition metals, which form coloured compounds, have high melting points and act as catalysts, so statement 3 is correct. W is a Group II metal whose compounds are white, so statement 1 is wrong, and Z is a halogen with a low melting point, so statement 2 is wrong — option C.",
+    concept: "Properties of transition metals"
+  },
+  {
+    stem: "The diagram shows the structure of which element in Period 3?",
+    image: "Giant covalent structure in which each atom is bonded to four others in a tetrahedral arrangement",
+    imageFile: "14-2.jpg",
+    options: ["aluminium", "magnesium", "silicon", "sodium"],
+    correct: 2,
+    explanation: "The diagram shows a giant covalent structure with each atom bonded to four others, like diamond. In Period 3 this is silicon, which has the same giant structure as diamond. Sodium, magnesium and aluminium are metals with giant metallic structures — option C.",
+    concept: "Giant covalent structure of silicon"
+  },
+  {
+    stem: "The diagram shows an outline of part of the Periodic Table. Which statement is not correct?",
+    image: "Outline of the Periodic Table: W is in Group I in a lower period, X is in Group III, Y is in Group IV and Z is in Group VII",
+    imageFile: "14-3.jpg",
+    options: ["The melting point of W is lower than that of Z.", "W and Z could react together and form a compound, WZ.", "X could form an oxide, X₂O₃.", "Y could form an oxide, YO₂."],
+    correct: 0,
+    explanation: "W is a Group I metal in Period 5 (rubidium) with a melting point of about 39 °C, while Z is a Group VII element in Period 3 (chlorine), a gas melting at –101 °C. So W actually has the higher melting point, making statement A incorrect. The other statements fit the groups: W⁺ with Z⁻ gives WZ, Group III gives X₂O₃ and Group IV gives YO₂ — option A.",
+    concept: "Predicting properties from position in the Periodic Table"
+  },
+  {
+    stem: "In the Periodic Table, how many periods are needed to accommodate the elements of atomic numbers 1–18?",
+    options: ["2", "3", "4", "8"],
+    correct: 1,
+    explanation: "Period 1 holds elements 1–2, Period 2 holds 3–10 and Period 3 holds 11–18. So three periods are needed for the first 18 elements — option B.",
+    concept: "Number of elements in the first periods"
+  },
+  {
+    stem: "An atom of which element has the same electronic configuration as the strontium ion?",
+    options: ["calcium", "krypton", "rubidium", "selenium"],
+    correct: 1,
+    explanation: "Strontium is in Group II below calcium, with atomic number 38. The Sr²⁺ ion has lost two electrons, leaving 36 electrons, the same number as an atom of krypton, the noble gas at the end of Period 4 — option B.",
+    concept: "Electronic configuration of ions"
+  },
+  {
+    stem: "The boiling points of gaseous elements increase as the size of their atoms increases. Which of these noble gases has the highest boiling point?",
+    options: ["argon", "helium", "krypton", "neon"],
+    correct: 2,
+    explanation: "Boiling points of the noble gases increase down Group VIII as the atoms get larger and the weak forces between them get stronger. Of helium, neon, argon and krypton, krypton is lowest in the group and has the largest atoms, so it has the highest boiling point — option C.",
+    concept: "Boiling points down Group VIII"
+  },
+  {
+    stem: "W, X and Y are elements in the same period of the Periodic Table. In which order are the elements in the Periodic Table, from left to right along the period?",
+    list: ["X forms compounds of formulae XCl₂ and XCl₃.", "Y forms a solution of pH 12 when it reacts with water.", "The reaction of W with water is similar to the reaction of Y with water but is less vigorous."],
+    options: ["W → Y → X", "X → W → Y", "X → Y → W", "Y → W → X"],
+    correct: 3,
+    explanation: "Y reacts with water to give a strongly alkaline solution, so Y is a Group I metal. W reacts similarly but less vigorously, so W is a Group II metal, to the right of Y. X forms two chlorides, XCl₂ and XCl₃, showing variable oxidation states typical of a transition metal, which comes after Group II. The order is Y, W, X — option D.",
+    concept: "Identifying groups from chemical properties"
+  },
+  {
+    stem: "Pieces of material are placed in turn between P and Q in the incomplete electrical circuit shown. Which material would not cause the bulb to light?",
+    image: "Electrical circuit with a battery, a bulb and two terminals labelled P and Q with a gap between them",
+    imageFile: "14-4.jpg",
+    options: ["aluminium", "diamond", "magnesium", "zinc"],
+    correct: 1,
+    explanation: "The bulb lights only if the material conducts electricity. Aluminium, magnesium and zinc are metals and conduct well. Diamond is a giant covalent structure with no free electrons or ions, so it does not conduct and the bulb stays off — option B.",
+    concept: "Electrical conductivity of metals and diamond"
+  },
+  {
+    stem: "Part of the Periodic Table is shown. The letters are not the symbols of the elements. Which statement about the elements is correct?",
+    image: "Outline of the Periodic Table: V is in Group I above X, Y is next to X in Group II, W is in Group VII above Z",
+    imageFile: "14-5.jpg",
+    options: ["V is more reactive than X.", "W is more reactive than Z.", "Y is in the same Group as X.", "Z has a lower melting point than W."],
+    correct: 1,
+    explanation: "W and Z are halogens in Group VII, and halogen reactivity decreases down the group, so W (chlorine) is more reactive than Z (bromine). V and X are Group I metals, where reactivity increases down the group, so X is more reactive than V. Y is in Group II, not the same group as X, and melting points increase down Group VII, so Z melts higher than W — option B.",
+    concept: "Reactivity trends in Groups I and VII"
+  },
+  {
+    stem: "An element X forms an ion X³⁻. In which group of the Periodic Table will this element be found?",
+    options: ["Group I", "Group III", "Group V", "Group VII"],
+    correct: 2,
+    explanation: "The ion has gained three electrons to complete its outer shell, so the atom must have had five electrons in its outer shell. Five outer electrons means the element is in Group V, like nitrogen and phosphorus — option C.",
+    concept: "Ion charge and group number"
+  },
+  {
+    stem: "Which deduction about the element astatine, At, can be made from its position in Group VII?",
+    options: ["It forms covalent compounds with sodium.", "It is a gas.", "It is displaced from aqueous potassium astatide, KAt, by chlorine.", "It is more reactive than iodine."],
+    correct: 2,
+    explanation: "Astatine is below iodine in Group VII, so it is the least reactive halogen. Chlorine, being more reactive, displaces astatine from potassium astatide solution. Astatine forms ionic compounds with sodium, is a solid (melting points increase down the group), and is less reactive than iodine — option C.",
+    concept: "Properties of astatine as a halogen"
+  },
+  {
+    stem: "Radium (Ra) is in the same group of the Periodic Table as magnesium. What is the charge on a radium ion?",
+    options: ["2–", "1–", "1+", "2+"],
+    correct: 3,
+    explanation: "Magnesium is in Group II, so radium is also a Group II metal with two electrons in its outer shell. It loses both electrons when forming an ion, giving Ra²⁺ — option D.",
+    concept: "Charge on Group II ions"
+  },
+  {
+    stem: "The diagram shows a simple laboratory apparatus for the preparation and collection of a dry gas. What is the gas?",
+    image: "Flask with a thistle funnel connected to a U-tube of anhydrous calcium chloride, leading to an inverted gas jar",
+    imageFile: "14-6.jpg",
+    options: ["carbon dioxide", "chlorine", "hydrogen", "hydrogen chloride"],
+    correct: 2,
+    explanation: "The gas is dried with anhydrous calcium chloride and collected in an inverted gas jar by downward displacement of air, which suits a gas much less dense than air. Hydrogen, made by reacting a metal with dilute acid in the flask, fits this apparatus. Carbon dioxide and chlorine are denser than air and would be collected the other way up — option C.",
+    concept: "Preparation and collection of dry hydrogen"
+  },
+  {
+    stem: "The diagram shows part of the Periodic Table. Which pair of letters represents elements that are in the same period?",
+    image: "Outline of the Periodic Table: Q is in Group II above T, P is in Group VI above R, and S is next to R in Group VII",
+    imageFile: "14-7.jpg",
+    options: ["P and R", "P and S", "Q and T", "R and S"],
+    correct: 3,
+    explanation: "Elements in the same period are in the same horizontal row. R and S sit side by side in the same row, so they are in the same period. P is above R, and Q is above T, so those pairs are in the same group instead — option D.",
+    concept: "Periods as horizontal rows"
+  },
+  {
+    stem: "Which row shows the correct number of protons and electrons in the ion of an element in Group II of the Periodic Table? Each option gives number of protons — number of electrons.",
+    options: ["9 — 10", "12 — 10", "14 — 14", "16 — 18"],
+    correct: 1,
+    explanation: "A Group II atom loses its two outer electrons to form a 2+ ion, so the ion has two fewer electrons than protons. Only 12 protons and 10 electrons (the Mg²⁺ ion) fits this pattern — option B.",
+    concept: "Protons and electrons in a Group II ion"
+  },
+  {
+    stem: "Which property is common to calcium, potassium and sodium?",
+    options: ["Their atoms all lose two electrons when they form ions.", "They all form carbonates which are insoluble in water.", "They are all less dense than water.", "They are all metallic."],
+    correct: 3,
+    explanation: "Calcium, potassium and sodium are all metals. Calcium loses two electrons but potassium and sodium lose only one; calcium carbonate is insoluble but sodium and potassium carbonates dissolve; and calcium is denser than water while sodium and potassium float — option D.",
+    concept: "Common properties of metals"
+  },
+  {
+    stem: "Which set of the electronic structures are only found in metals?",
+    options: ["2, 1 and 2, 8, 1 and 2, 8, 8, 1", "2, 5 and 2, 6 and 2, 7", "2, 7 and 2, 8, 7 and 2, 8, 18, 7", "2, 8, 3 and 2, 8, 4 and 2, 8, 5"],
+    correct: 0,
+    explanation: "Metals have 1, 2 or 3 electrons in the outer shell. The structures 2, 1 (lithium), 2, 8, 1 (sodium) and 2, 8, 8, 1 (potassium) are all Group I metals. The other sets include atoms with 4 to 7 outer electrons, which are non-metals — option A.",
+    concept: "Electronic structures of metals"
+  },
+  {
+    stem: "Elements with the code letters Q and R occupy the positions shown in the outline of the Periodic Table. What is the formula of the compound formed between them?",
+    image: "Outline of the Periodic Table: Q is in Group II and R is in Group V",
+    imageFile: "14-8.jpg",
+    options: ["QR₂", "Q₂R", "Q₂R₃", "Q₃R₂"],
+    correct: 3,
+    explanation: "Q is in Group II, so it forms Q²⁺ ions, and R is in Group V, so it forms R³⁻ ions. To balance the charges, three Q²⁺ ions (total 6+) combine with two R³⁻ ions (total 6–), giving Q₃R₂ — option D.",
+    concept: "Working out formulae from group numbers"
+  },
+  {
+    stem: "Lithium and rubidium are both in Group I of the Periodic Table. Which statement is correct?",
+    options: ["Lithium atoms and rubidium atoms have the same number of electrons in their outer shell.", "Lithium atoms are larger than rubidium ions.", "Lithium ions and rubidium ions have the same number of electrons in their outer shell.", "Rubidium ions are larger than rubidium atoms."],
+    correct: 0,
+    explanation: "Elements in the same group have the same number of outer-shell electrons, so both lithium and rubidium atoms have one outer electron. Rubidium is much larger than lithium, the ions have different numbers of shells, and ions formed by losing electrons are smaller than their atoms — option A.",
+    concept: "Outer electrons in the same group"
+  },
+  {
+    stem: "In the Periodic Table, how many periods include the elements of atomic numbers 1–18?",
+    options: ["2", "3", "6", "8"],
+    correct: 1,
+    explanation: "Elements 1–2 are in Period 1, 3–10 in Period 2 and 11–18 in Period 3. So the first 18 elements span three periods — option B.",
+    concept: "Number of elements in the first periods"
+  },
+  {
+    stem: "Which observation is typical of a solid non-metal element?",
+    options: ["It reacts vigorously with chlorine.", "It conducts electricity.", "It has more than one oxidation state.", "It forms an acidic oxide."],
+    correct: 3,
+    explanation: "Non-metals typically form acidic oxides, such as sulfur dioxide and carbon dioxide. Vigorous reaction with chlorine, electrical conduction and variable oxidation states are properties of metals, especially transition metals — option D.",
+    concept: "Acidic oxides of non-metals"
+  },
+  {
+    stem: "Sulfur and selenium (Se) are in the same group of the Periodic Table. From this, we would expect selenium to form compounds having the formulae",
+    options: ["SeO, Na₂Se and NaSeO₄", "SeO₂, Na₂Se and NaSeO₄", "SeO₂, Na₂Se and Na₂SeO₄", "SeO₃, NaSe and NaSeO₄"],
+    correct: 2,
+    explanation: "Selenium is in Group VI like sulfur, so it should mimic sulfur compounds: SO₂ becomes SeO₂, Na₂S becomes Na₂Se and Na₂SO₄ becomes Na₂SeO₄. Only option C matches all three patterns — option C.",
+    concept: "Predicting formulae from group position"
+  },
+  {
+    stem: "Which statement is correct about sulfur, atomic number 16?",
+    options: ["Sulfur can form the ion S²⁻.", "Sulfur dissolves in water to form sulfuric acid.", "Sulfur forms ionic oxides.", "Sulfur will react with metals to produce S⁶⁺ ions."],
+    correct: 0,
+    explanation: "Sulfur has six outer electrons and gains two more when it reacts with metals, forming sulfide ions, S²⁻. Sulfur is insoluble in water, forms covalent acidic oxides such as SO₂, and does not form S⁶⁺ ions — option A.",
+    concept: "Sulfide ion formation"
+  },
+  {
+    stem: "Element X is a solid at room temperature. It needs one electron per atom to gain the electronic structure of a noble gas. It is the least reactive element in its group. What is the element X?",
+    options: ["At", "Cs", "F", "Li"],
+    correct: 0,
+    explanation: "Needing one electron means X is a Group VII halogen. The least reactive halogen is the one at the bottom of the group, astatine, which is also a solid because melting points increase down Group VII. Fluorine is the most reactive halogen and a gas — option A.",
+    concept: "Identifying astatine from halogen trends"
+  },
+  {
+    stem: "Elements X and Y are in Group VII of the Periodic Table. X is a liquid at room temperature. Y is a solid at room temperature. Which statements are correct?",
+    list: ["Atoms of Y have more protons than atoms of X.", "Molecules of Y have more atoms than molecules of X.", "Y displaces X from aqueous solutions of X⁻ ions."],
+    options: ["1 only", "2 only", "3 only", "1, 2 and 3"],
+    correct: 0,
+    explanation: "Melting points increase down Group VII, so the solid Y (iodine) is below the liquid X (bromine) and its atoms have more protons; statement 1 is correct. Both halogens exist as diatomic molecules, so statement 2 is wrong, and reactivity decreases down the group, so Y cannot displace X — option A.",
+    concept: "Trends down Group VII"
+  },
+  {
+    stem: "Many properties of an element and its compounds can be predicted from the position of the element in the Periodic Table. What property could not be predicted in this way?",
+    options: ["the acidic or basic nature of its oxide", "the formula of its oxide", "the number of isotopes it has", "its metallic or non-metallic properties"],
+    correct: 2,
+    explanation: "Position in the Periodic Table predicts whether an element is metallic, the formula of its oxide and whether that oxide is acidic or basic. The number of isotopes depends on the neutrons in the nucleus, which the Periodic Table position does not tell you — option C.",
+    concept: "What Periodic Table position predicts"
+  },
+  {
+    stem: "The element with a proton number 12 has similar chemical properties to the element with the proton number",
+    options: ["2", "11", "13", "20"],
+    correct: 3,
+    explanation: "Proton number 12 is magnesium, electronic structure 2, 8, 2, in Group II. Elements in the same group have similar properties, and proton number 20 is calcium, 2, 8, 8, 2, also in Group II — option D.",
+    concept: "Similar properties within a group"
+  },
+  {
+    stem: "Sodium, aluminium and sulfur are in the same period of the Periodic Table. What trend in types of oxide occurs across this period, from left to right?",
+    options: ["acidic — amphoteric — basic", "amphoteric — basic — acidic", "basic — acidic — amphoteric", "basic — amphoteric — acidic"],
+    correct: 3,
+    explanation: "Across Period 3 the oxides change from basic (sodium oxide) through amphoteric (aluminium oxide) to acidic (sulfur dioxide). This mirrors the change from metals on the left to non-metals on the right — option D.",
+    concept: "Oxide character across a period"
+  },
+  {
+    stem: "Two elements are in the same group of the Periodic Table. Which property will be the same for both elements?",
+    options: ["the charge on their ions", "their electronic structure", "their melting point", "their reactivity with water or acids"],
+    correct: 0,
+    explanation: "Elements in the same group have the same number of outer electrons, so they form ions with the same charge. Their full electronic structures differ because they have different numbers of shells, and melting points and reactivity change down a group — option A.",
+    concept: "Ion charges within a group"
+  },
+  {
+    stem: "Which statement about the Periodic Table is correct?",
+    options: ["the melting point of the elements increases down Group I", "the reactivity of the elements increases down Group VII", "the reactivity of the elements decreases down Group I", "the colour of the elements becomes darker down Group VII"],
+    correct: 3,
+    explanation: "The halogens become darker down Group VII: fluorine is pale yellow, chlorine green, bromine red-brown and iodine almost black. Melting points decrease down Group I, reactivity increases down Group I, and reactivity decreases down Group VII — option D.",
+    concept: "Colour trend down Group VII"
+  }
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount');
+  const progressLabel = document.getElementById('quiz-progress-label');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items');
+    const reviseBox = document.getElementById('revise-list');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items"></ul>';
+      document.getElementById('revise-items').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start').addEventListener('click', () => {
+    document.getElementById('quiz-intro').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-intro').classList.add('active');
+  });  }
+
+  {
+// Chapter 14 The Periodic Table, quiz 2 (Periodic Table II) — practice quiz data.
+// Converted 2026-12-26 from quiz-source/14.pdf (Save My Exams O Level
+// "Group Properties" question paper, 27 questions, PDF order, options
+// A-D in PDF order). Answer key: quiz-source/keys.txt line 14. No
+// questions omitted (none on the excluded topics). "Sulfur" spelling
+// used (PDF Q21 says "sulphate").
+// Diagram images cropped from the PDF into site/images/ (numbering
+// sequential across both chapter 14 quizzes, continuing from 14-1.js):
+// Q1 porous pot 14-9.jpg, Q22 outline 14-10.jpg, Q27 light bulb
+// 14-11.jpg. Tables transcribed as text (Q2, Q8, Q11, Q13, Q19, Q24,
+// Q25).
+const quizData = [
+  {
+    stem: "Gases can diffuse through porous pots. The diagram shows a beaker full of nitrogen inverted over a porous pot containing carbon monoxide. The water level does not move. Which statement explains this?",
+    image: "Beaker of nitrogen inverted over a porous pot containing carbon monoxide, connected to a water manometer",
+    imageFile: "14-9.jpg",
+    options: ["Nitrogen is almost inert.", "The two gases have equal molecular masses.", "Both gases have two atoms in a molecule.", "Neither gas is soluble in water."],
+    correct: 1,
+    explanation: "The rate of diffusion of a gas depends on its molecular mass: lighter molecules diffuse faster. Nitrogen, N₂, and carbon monoxide, CO, both have a relative molecular mass of 28, so they diffuse through the porous pot at equal rates in opposite directions and the pressure, and water level, stay unchanged — option B.",
+    concept: "Diffusion rates and molecular mass"
+  },
+  {
+    stem: "Which element is sodium? Each option gives melting point in °C — electrical conduction — density in g/cm³.",
+    options: ["1535 — good — 7.86", "1083 — good — 8.92", "113 — poor — 2.07", "98 — good — 0.97"],
+    correct: 3,
+    explanation: "Sodium is an alkali metal: it conducts electricity, has a low melting point of 98 °C and a density below that of water, 0.97 g/cm³, so it floats. The other rows describe iron, copper and sulfur — option D.",
+    concept: "Physical properties of sodium"
+  },
+  {
+    stem: "A non-metal element forms oxides of the type XO₂ and XO₃. What is X?",
+    options: ["aluminium", "carbon", "hydrogen", "sulfur"],
+    correct: 3,
+    explanation: "Sulfur forms two oxides, sulfur dioxide, SO₂, and sulfur trioxide, SO₃. Aluminium is a metal, carbon forms CO and CO₂, and hydrogen forms only H₂O — option D.",
+    concept: "Oxides of sulfur"
+  },
+  {
+    stem: "Which property would all the hydrogen compounds of the Group VII elements possess?",
+    options: ["be covalent", "be solids at room temperature", "form alkaline aqueous solutions", "conduct electricity when molten"],
+    correct: 0,
+    explanation: "Hydrogen and the halogens are both non-metals, so compounds such as HCl and HBr are covalent. They are gases at room temperature, form acidic (not alkaline) solutions in water, and as covalent substances do not conduct electricity when molten — option A.",
+    concept: "Hydrogen halides are covalent"
+  },
+  {
+    stem: "What suggests that metal M is not in Group I of the Periodic Table?",
+    options: ["M has a bright, silvery appearance and is a good conductor of electricity.", "M is hard and difficult to cut.", "M produces an alkaline solution when it reacts with water.", "M produces hydrogen gas when it reacts with water."],
+    correct: 1,
+    explanation: "Group I metals are soft and can be cut easily with a knife, so a hard metal that is difficult to cut is unlikely to be in Group I. A silvery appearance, good conduction, and reacting with water to give hydrogen and an alkaline solution are all typical of Group I metals — option B.",
+    concept: "Group I metals are soft"
+  },
+  {
+    stem: "Which statement explains why the chemical properties of sodium and potassium are similar?",
+    options: ["They are in the same group of the Periodic Table.", "They are in the same period of the Periodic Table.", "They are soft and can be cut with a knife.", "They have similar melting points."],
+    correct: 0,
+    explanation: "Chemical properties are governed by the number of outer-shell electrons. Sodium and potassium are both in Group I with one outer electron each, so they react in similar ways. Being soft and having similar melting points are consequences, not the explanation — option A.",
+    concept: "Same group, similar properties"
+  },
+  {
+    stem: "A gas G has the properties listed. What is gas G?",
+    list: ["has no smell", "is not poisonous", "reacts with hydrogen at high temperature and pressure"],
+    options: ["carbon monoxide", "helium", "nitrogen", "chlorine"],
+    correct: 2,
+    explanation: "Nitrogen is colourless, odourless and non-poisonous, and it reacts with hydrogen at high temperature and pressure in the Haber process to make ammonia. Carbon monoxide is poisonous, chlorine has a pungent smell, and helium is unreactive — option C.",
+    concept: "Properties and uses of nitrogen"
+  },
+  {
+    stem: "Which change in the properties of the halogens, going from chlorine to bromine to iodine, is not correct?",
+    options: ["darker in colour", "decrease in melting point", "decrease in rate of diffusion", "increase in density"],
+    correct: 1,
+    explanation: "Down Group VII the halogens become darker, denser and slower to diffuse as their molecules get heavier. But melting points increase, not decrease: chlorine is a gas, bromine a liquid and iodine a solid at room temperature — option B.",
+    concept: "Physical trends down Group VII"
+  },
+  {
+    stem: "A metal X forms oxides with the formulae XO and X₂O₃. Where is X in the Periodic Table?",
+    options: ["in Group II", "in Group III", "the second Period", "in the transition elements"],
+    correct: 3,
+    explanation: "XO shows X forming 2+ ions and X₂O₃ shows X forming 3+ ions, so X has variable oxidation states. This is characteristic of transition metals such as iron, which forms FeO and Fe₂O₃ — option D.",
+    concept: "Variable oxidation states of transition metals"
+  },
+  {
+    stem: "Which pair of metals are not oxidised when added to water?",
+    list: ["calcium", "copper", "potassium", "silver"],
+    options: ["1 and 2", "1 and 3", "2 and 4", "3 and 4"],
+    correct: 2,
+    explanation: "Calcium and potassium are reactive metals that are oxidised by water, forming hydroxides and hydrogen. Copper and silver are unreactive metals low in the reactivity series and do not react with water at all — option C.",
+    concept: "Reactivity of metals with water"
+  },
+  {
+    stem: "Which element in the table is an alkali metal? Each option gives melting point in °C — density in g/cm³.",
+    options: ["–39 — 13.60", "–7 — 3.10", "98 — 0.97", "1083 — 8.92"],
+    correct: 2,
+    explanation: "Alkali metals have low melting points and low densities. The element melting at 98 °C with density 0.97 g/cm³ is sodium. The others are mercury, bromine and copper — option C.",
+    concept: "Identifying an alkali metal from data"
+  },
+  {
+    stem: "Carbon and silicon are both in Group IV of the Periodic Table. Which statement is correct for both carbon dioxide and silicon dioxide?",
+    options: ["They are acidic oxides.", "They are readily soluble in water.", "They contain ionic bonds.", "They have giant molecular structures."],
+    correct: 0,
+    explanation: "Both carbon dioxide and silicon dioxide are acidic oxides of Group IV non-metals. Carbon dioxide is a simple molecular gas that dissolves slightly in water, while silicon dioxide is a giant covalent solid that is insoluble; both contain covalent, not ionic, bonds — option A.",
+    concept: "Group IV oxides are acidic"
+  },
+  {
+    stem: "In the apparatus shown, gas P is passed over heated solid Q. No reaction occurs if P and Q are — each option gives P — Q.",
+    options: ["hydrogen — lead(II) oxide", "hydrogen — magnesium oxide", "oxygen — carbon", "oxygen — sulfur"],
+    correct: 1,
+    explanation: "Hydrogen reduces oxides of metals below it in the reactivity series, such as lead(II) oxide, but magnesium is more reactive than hydrogen, so hydrogen cannot reduce magnesium oxide and no reaction occurs. Carbon and sulfur both burn in oxygen — option B.",
+    concept: "Reduction of metal oxides by hydrogen"
+  },
+  {
+    stem: "A lump of element X can be cut by a knife. During its reaction with water, X floats and melts. What is X?",
+    options: ["calcium", "copper", "magnesium", "potassium"],
+    correct: 3,
+    explanation: "Softness, floating on water and melting during the reaction are characteristic of Group I metals. Potassium reacts vigorously enough with water to melt into a ball and move around on the surface. Calcium and magnesium are harder and denser, and copper does not react with water — option D.",
+    concept: "Reaction of potassium with water"
+  },
+  {
+    stem: "Which statement about the elements chlorine, bromine and iodine is correct?",
+    options: ["They are all gases at room temperature and pressure.", "They are in the same period of the Periodic Table.", "They become darker in colour from chlorine to bromine to iodine.", "They possess one electron in the outermost shell."],
+    correct: 2,
+    explanation: "The halogens become darker down Group VII: chlorine is green, bromine is red-brown and iodine is almost black. Chlorine is a gas, bromine a liquid and iodine a solid; they are in the same group, not period; and they have seven outer electrons, not one — option C.",
+    concept: "Colour trend down Group VII"
+  },
+  {
+    stem: "A hydride is a compound containing only two elements, one of which is hydrogen. Which element forms the most hydrides?",
+    options: ["carbon", "chlorine", "nitrogen", "oxygen"],
+    correct: 0,
+    explanation: "Carbon forms an enormous number of hydrides — the hydrocarbons, such as methane, ethane and the many alkanes and alkenes — because carbon atoms bond to each other in chains and rings. Chlorine, nitrogen and oxygen each form only a few hydrides — option A.",
+    concept: "Carbon forms many hydrides"
+  },
+  {
+    stem: "Caesium, Cs, is an element in Group I of the Periodic Table. Which statements about caesium are true?",
+    list: ["Caesium conducts electricity both when solid and when molten.", "Caesium reacts explosively with water.", "Caesium reacts with water and forms a solution of pH < 7."],
+    options: ["1 and 2 only", "1 and 3 only", "2 and 3 only", "1, 2 and 3"],
+    correct: 0,
+    explanation: "Caesium is a metal, so it conducts electricity as a solid and as a liquid, and as the most reactive alkali metal it reacts explosively with water. The solution formed is caesium hydroxide, which is alkaline with pH greater than 7, so statement 3 is false — option A.",
+    concept: "Properties of caesium"
+  },
+  {
+    stem: "The list shows some properties of metals. Mercury is a metallic element. Which of these statements do not apply to mercury?",
+    list: ["Metals are good conductors of electricity.", "Metals form ions by the loss of electrons.", "Metals have high melting points."],
+    options: ["1 only", "1 and 2", "2 and 3", "3 only"],
+    correct: 3,
+    explanation: "Mercury conducts electricity and forms ions by losing electrons, like other metals. But it is unusual in having a very low melting point, –39 °C, so it is a liquid at room temperature. Only statement 3 does not apply — option D.",
+    concept: "Mercury as an unusual metal"
+  },
+  {
+    stem: "X and Y are diatomic elements. X is less reactive than Y. What are elements X and Y? Each option gives X — Y.",
+    options: ["chlorine — iodine", "fluorine — nitrogen", "iodine — bromine", "oxygen — nitrogen"],
+    correct: 2,
+    explanation: "Iodine and bromine are both diatomic halogens, and halogen reactivity decreases down Group VII, so iodine is less reactive than bromine. Chlorine is more reactive than iodine, fluorine is very reactive, and oxygen is more reactive than nitrogen — option C.",
+    concept: "Halogen reactivity order"
+  },
+  {
+    stem: "A metal X, in Group I of the Periodic Table, would be expected to",
+    options: ["form a nitrate of formula X(NO₃)₂", "form an acidic oxide", "form an insoluble chloride", "produce hydrogen from cold water"],
+    correct: 3,
+    explanation: "Group I metals react with cold water to produce hydrogen and an alkaline hydroxide solution. They form X⁺ ions, so the nitrate is XNO₃, their oxides are basic, and their chlorides are soluble — option D.",
+    concept: "Reactions of Group I metals"
+  },
+  {
+    stem: "Rubidium, Rb, is an element in Group I of the Periodic Table. Which statement about rubidium is correct?",
+    options: ["It reacts slowly with water.", "It forms an insoluble hydroxide.", "It is liberated at the cathode during the electrolysis of an aqueous solution of its chloride.", "It forms a sulfate, Rb₂SO₄."],
+    correct: 3,
+    explanation: "Rubidium forms Rb⁺ ions, so with sulfate ions, SO₄²⁻, the formula is Rb₂SO₄. It reacts violently, not slowly, with water; its hydroxide is soluble; and in electrolysis of its aqueous chloride, hydrogen is produced at the cathode instead of rubidium because rubidium is too reactive — option D.",
+    concept: "Compounds of rubidium"
+  },
+  {
+    stem: "The positions of four elements are shown on the outline of part of the Periodic Table. Element X has a high melting point and is a good conductor of electricity. It forms chlorides XCl₂ and XCl₃. Which element is X?",
+    image: "Outline of the Periodic Table with A in Group I, B in Group II, C in the transition metal block and D in Group III",
+    imageFile: "14-10.jpg",
+    options: ["A", "B", "C", "D"],
+    correct: 2,
+    explanation: "Forming two chlorides, XCl₂ and XCl₃, shows variable oxidation states, and a high melting point with good conduction fits a transition metal such as iron. Element C is in the transition metal block, while A and B are Groups I and II and D is in Group III — option C.",
+    concept: "Identifying a transition metal from its position"
+  },
+  {
+    stem: "Which statement about all the noble gases is correct?",
+    options: ["The number of protons in the atoms equals the number of neutrons.", "Their atoms each have a stable arrangement of electrons.", "Their atoms each have eight electrons in their outer shell.", "They exist as molecules containing two atoms."],
+    correct: 1,
+    explanation: "All noble gases have a full, stable outer shell of electrons, which makes them unreactive. Helium has two outer electrons, not eight; they exist as single atoms, not diatomic molecules; and proton and neutron numbers are not generally equal — option B.",
+    concept: "Stable electron arrangement of noble gases"
+  },
+  {
+    stem: "X and Y are diatomic elements. X is less reactive than Y. What are elements X and Y? Each option gives X — Y.",
+    options: ["bromine — iodine", "iodine — bromine", "potassium — sodium", "sodium — potassium"],
+    correct: 1,
+    explanation: "Iodine and bromine are diatomic halogens, and reactivity decreases down Group VII, so iodine is less reactive than bromine. Potassium and sodium are metals that exist as atoms in a giant structure, not as diatomic molecules — option B.",
+    concept: "Halogen reactivity order"
+  },
+  {
+    stem: "The results of three halogen displacement experiments are shown. Experiment 1: X₂ added — Y₂ displaced from Y⁻ solution, Z₂ displaced from Z⁻ solution. Experiment 2: Y₂ added — no reaction with X⁻ or Z⁻ solutions. Experiment 3: Z₂ added — no reaction with X⁻ solution, Y₂ displaced from Y⁻ solution. What are halogens X, Y and Z? Each option gives X — Y — Z.",
+    options: ["Br — Cl — I", "Br — I — Cl", "Cl — Br — I", "Cl — I — Br"],
+    correct: 3,
+    explanation: "X displaces both Y and Z, so X is the most reactive halogen, chlorine. Z displaces Y but not X, so Z is bromine, and Y, which displaces neither, is iodine. The order X = Cl, Y = I, Z = Br matches reactivity decreasing down Group VII — option D.",
+    concept: "Halogen displacement reactions"
+  },
+  {
+    stem: "Which statement about the alkali metals is true?",
+    options: ["they form covalent bonds with Group VII elements", "they form oxides on reacting with water", "their melting points decrease on descending Group I", "their reactivities decrease on descending Group I"],
+    correct: 2,
+    explanation: "Melting points decrease down Group I, from lithium at 180 °C to caesium at 28 °C. Alkali metals form ionic compounds with halogens, react with water to form hydroxides (not oxides), and become more reactive down the group — option C.",
+    concept: "Melting point trend down Group I"
+  },
+  {
+    stem: "Which gas is present in the light bulb?",
+    image: "Light bulb with a tungsten filament and gas filling the bulb",
+    imageFile: "14-11.jpg",
+    options: ["argon", "krypton", "nitrogen", "oxygen"],
+    correct: 0,
+    explanation: "Light bulbs are filled with argon, an unreactive noble gas, to stop the hot tungsten filament reacting with oxygen and burning away. Oxygen would destroy the filament, and nitrogen and krypton are not the gas normally used — option A.",
+    concept: "Argon in light bulbs"
+  }
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount-2');
+  const progressLabel = document.getElementById('quiz-progress-label-2');
+  const progressFill = document.getElementById('quiz-progress-fill-2');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback-2"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev-2">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action-2" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev-2');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback-2');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action-2');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play-2').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results-2');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big-2').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct-2').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items-2');
+    const reviseBox = document.getElementById('revise-list-2');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items-2"></ul>';
+      document.getElementById('revise-items-2').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start-2').addEventListener('click', () => {
+    document.getElementById('quiz-intro-2').classList.remove('active');
+    document.getElementById('quiz-play-2').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart-2').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results-2').classList.remove('active');
+    document.getElementById('quiz-play-2').style.display = 'none';
+    document.getElementById('quiz-intro-2').classList.add('active');
+  });
+
+  }
 </script>
 </body>
 </html>

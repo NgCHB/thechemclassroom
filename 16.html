@@ -640,7 +640,33 @@
     </div>
   </section>
 
-  <section class="panel" id="practice" role="tabpanel"></section>
+  <section class="panel" id="practice" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro">
+      <div class="kicker">Practice quiz</div>
+      <h2>Energy Changes — 42 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start">Start quiz</button>
+    </div>
+
+    <div id="quiz-play">
+      <div class="quiz-progress" id="quiz-progress-label">Question 1 of 42</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+      <div id="quiz-card-mount"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big">0 / 42</div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <div class="revise-list" id="revise-list">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart">Restart quiz</button>
+    </div>
+
+  </section>
 
 </main>
 
@@ -677,6 +703,530 @@
 
   // Load the video for whichever panel starts active (L1) as soon as the page loads.
   loadPanelVideo(document.querySelector('.panel.active'));
+
+  /* ---------- Quiz data ---------- */
+  const imgIconSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+
+// Chapter 16 Chemical Energetics — practice quiz data.
+// Converted 2026-12-26 from quiz-source/24.pdf (Save My Exams O Level
+// "Energy from Chemicals" question paper, 42 questions, in PDF order
+// with options A-D in PDF order). Answer keys from quiz-source/keys.txt
+// line 24; every key verified against the chemistry — no discrepancies.
+// No questions omitted (none of Bernard's omitted topics appear; Q18
+// mentions electrolysis of aluminium oxide only as a distractor, and
+// Q22 is about a reversible reaction's energy profile, not shifting
+// equilibrium). Diagram images cropped from the PDF into site/images/:
+// Q1 16-1.jpg, Q2 16-2.jpg, Q5 16-3.jpg, Q17 16-4.jpg, Q19 16-5.jpg,
+// Q22 16-6.jpg, Q29 16-7.jpg, Q35 16-8.jpg, Q39 16-9.jpg. Tables
+// transcribed as text/list or two-column table options.
+// Note: several questions (Q6, Q7, Q9, Q11, Q20) are about petroleum
+// fractions, included as in the source paper.
+const quizData = [
+  {
+    stem: "The diagram shows an energy profile diagram for a chemical reaction, both with and without a catalyst. Which energy change is the activation energy for the catalysed reaction?",
+    image: "Energy profile with two curves from reactants to lower-energy products; arrows A and B rise from the reactants level to the two peaks, C drops from reactants to products level, D rises from products level to the higher peak",
+    imageFile: "16-1.jpg",
+    options: ["A", "B", "C", "D"],
+    correct: 1,
+    explanation: "A catalyst provides an alternative pathway with a lower activation energy, shown by the lower of the two curves. The activation energy is the rise from the reactants' energy level to the top of that lower curve, which is arrow B. Arrow A is the uncatalysed activation energy and C is the enthalpy change — option B.",
+    concept: "Catalyst lowering activation energy"
+  },
+  {
+    stem: "The diagram shows the energy profile of a chemical reaction. Two energy changes are labelled X and Y. Which statement about the reaction is correct?",
+    image: "Energy profile: reactants rise over a peak then fall to products at a lower energy; X is the rise from reactants to the peak, Y is the drop from reactants level to products level",
+    imageFile: "16-2.jpg",
+    options: ["The activation energy of the reaction is X + Y.", "The enthalpy change of the reaction is X.", "The enthalpy change of the reaction is X + Y.", "The reaction is exothermic."],
+    correct: 3,
+    explanation: "The products are at a lower energy than the reactants, so energy is given out overall and the reaction is exothermic. X alone is the activation energy, and the enthalpy change is −Y (products minus reactants), not X or X + Y — option D.",
+    concept: "Reading an energy profile diagram"
+  },
+  {
+    stem: "Which change is endothermic?",
+    options: ["CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(l)", "H(g) + Cl(g) → HCl(g)", "H₂O(g) → 2H(g) + O(g)", "H₂O(l) → H₂O(s)"],
+    correct: 2,
+    explanation: "Breaking bonds requires energy. Splitting water molecules into separate hydrogen and oxygen atoms breaks O–H bonds with no new bonds formed, so energy must be taken in — an endothermic change. Combustion, bond formation and freezing all release energy — option C.",
+    concept: "Bond breaking is endothermic"
+  },
+  {
+    stem: "The enthalpy changes when methane, butane and octane are burned completely in oxygen are shown below. Which are the enthalpy changes when propane and pentane are burned completely in oxygen?",
+    list: ["methane, CH₄: −890 kJ/mol", "butane, C₄H₁₀: −2877 kJ/mol", "octane, C₈H₁₈: −5512 kJ/mol"],
+    optionsType: "table",
+    tableHead: ["propane, C₃H₈ (kJ/mol)", "pentane, C₅H₁₂ (kJ/mol)"],
+    options: [["−2220", "−4210"], ["−2220", "−3530"], ["−1560", "−4210"], ["−1560", "−3530"]],
+    correct: 1,
+    explanation: "Each extra CH₂ group in the alkane adds roughly the same amount to the enthalpy of combustion: from methane to butane the change is about −1990 kJ/mol for three CH₂ groups, roughly −660 kJ/mol each. Propane is therefore about −890 − 2 × 660 ≈ −2220 kJ/mol and pentane about −2877 − 660 ≈ −3530 kJ/mol — option B.",
+    concept: "Trend in enthalpy of combustion of alkanes"
+  },
+  {
+    stem: "The energy profile diagram for a reaction is shown. Which statement is correct?",
+    image: "Energy profile: reactants at energy H₁ rise to a peak at H₃ then fall to products at H₂, with H₂ above H₁",
+    imageFile: "16-3.jpg",
+    options: ["The activation energy of the reaction is (H₃ − H₁).", "The activation energy of the reaction is (H₃ − H₂).", "ΔH is (H₁ − H₂).", "ΔH is (H₁ − H₃)."],
+    correct: 0,
+    explanation: "Activation energy is measured from the reactants' energy level (H₁) up to the peak of the curve (H₃), so it is H₃ − H₁. The enthalpy change ΔH is products minus reactants, H₂ − H₁, which is positive here — option A.",
+    concept: "Activation energy from an energy profile"
+  },
+  {
+    stem: "Bitumen, diesel, naphtha and paraffin (kerosene) are all fractions obtained by the fractional distillation of petroleum. Which row gives a correct use for the named fraction?",
+    optionsType: "table",
+    tableHead: ["fraction", "use"],
+    options: [["bitumen", "a source of polish"], ["diesel", "a fuel for aircraft engines"], ["naphtha", "a fuel for heating"], ["paraffin", "a fuel for cooking"]],
+    correct: 3,
+    explanation: "Paraffin (kerosene) is used as a fuel for cooking stoves (and aircraft). Bitumen is used for roads and roofing, diesel fuels diesel engines, and naphtha is a feedstock for making chemicals — option D.",
+    concept: "Uses of petroleum fractions"
+  },
+  {
+    stem: "Petroleum is separated into fractions by fractional distillation. Which fraction distils off at the highest temperature?",
+    options: ["diesel", "paraffin (kerosene)", "lubricating oils", "petrol (gasoline)"],
+    correct: 2,
+    explanation: "Fractions with larger molecules have higher boiling points and condense lower down the column at higher temperatures. Lubricating oils contain larger molecules than diesel, paraffin and petrol, so they distil off at the highest temperature of the four — option C.",
+    concept: "Boiling points of petroleum fractions"
+  },
+  {
+    stem: "What is not essential for photosynthesis?",
+    options: ["carbon dioxide", "sugar", "light", "water"],
+    correct: 1,
+    explanation: "Photosynthesis needs carbon dioxide, water and light energy (plus chlorophyll): 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂. Sugar (glucose) is the product of the reaction, not a requirement for it — option B.",
+    concept: "Requirements for photosynthesis"
+  },
+  {
+    stem: "Petroleum is a mixture of hydrocarbons which can be separated into fractions by fractional distillation. Which row shows the fractions in order of decreasing boiling point?",
+    options: ["diesel → paraffin → naphtha → petrol", "paraffin → naphtha → petrol → diesel", "naphtha → petrol → diesel → paraffin", "petrol → naphtha → paraffin → diesel"],
+    correct: 0,
+    explanation: "Boiling point increases with molecule size. Of these fractions diesel has the largest molecules and highest boiling point, followed by paraffin, then naphtha, with petrol having the smallest molecules and lowest boiling point — option A.",
+    concept: "Order of boiling points of fractions"
+  },
+  {
+    stem: "Which is not true about the process of photosynthesis?",
+    options: ["Carbon dioxide and water react in a 1 : 1 molar ratio.", "Glucose is produced and can be used as a source of energy.", "Oxygen is produced.", "The reaction is exothermic."],
+    correct: 3,
+    explanation: "Photosynthesis takes in light energy and stores it as chemical energy in glucose, so it is endothermic, not exothermic. The equation 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ shows the 1 : 1 ratio, glucose production and oxygen release are all correct — option D.",
+    concept: "Photosynthesis is endothermic"
+  },
+  {
+    stem: "When crude oil is distilled several products are obtained. What is the correct order of their boiling points, from highest to lowest?",
+    options: ["diesel → paraffin (kerosene) → petrol (gasoline) → lubricating oil", "lubricating oil → diesel → paraffin (kerosene) → petrol (gasoline)", "paraffin (kerosene) → petrol (gasoline) → lubricating oil → diesel", "petrol (gasoline) → paraffin (kerosene) → diesel → lubricating oil"],
+    correct: 1,
+    explanation: "The larger the molecules in a fraction, the higher its boiling point. Lubricating oil has the largest molecules, then diesel, then paraffin, and petrol has the smallest molecules and lowest boiling point — option B.",
+    concept: "Boiling point order of crude oil fractions"
+  },
+  {
+    stem: "Nitrogen and oxygen react according to the equation N₂(g) + 2O₂(g) → 2NO₂(g). The enthalpy change for the reaction shown is +66 kJ. If two moles of nitrogen and two moles of oxygen are used, what will be the enthalpy change?",
+    options: ["+16.5 kJ", "+33 kJ", "+66 kJ", "+132 kJ"],
+    correct: 2,
+    explanation: "The equation needs 1 mol of nitrogen for every 2 mol of oxygen, so with 2 mol of each the oxygen is the limiting reactant and only 1 mol of nitrogen reacts. That is exactly the amount in the equation, so the enthalpy change is +66 kJ — option C.",
+    concept: "Enthalpy change and limiting reactant"
+  },
+  {
+    stem: "The formation of liquid water from hydrogen and oxygen is thought to occur in three stages. Which stages would be exothermic?",
+    list: ["1: 2H₂(g) + O₂(g) → 4H(g) + 2O(g)", "2: 4H(g) + 2O(g) → 2H₂O(g)", "3: 2H₂O(g) → 2H₂O(l)"],
+    options: ["1, 2 and 3", "1 and 2 only", "1 only", "2 and 3 only"],
+    correct: 3,
+    explanation: "Stage 1 breaks H–H and O=O bonds, which takes in energy, so it is endothermic. Stage 2 forms O–H bonds, releasing energy, and stage 3 is condensation, which also releases energy. So stages 2 and 3 are exothermic — option D.",
+    concept: "Bond breaking and making energy changes"
+  },
+  {
+    stem: "Which equation represents a combustion reaction?",
+    options: ["C₂H₄ + H₂O → C₂H₅OH", "C₂H₅OH + O₂ → CH₃CO₂H + H₂O", "CH₃CO₂H + 2O₂ → 2CO₂ + 2H₂O", "CH₃CO₂H + CH₃OH → CH₃CO₂CH₃ + H₂O"],
+    correct: 2,
+    explanation: "Complete combustion burns a substance in oxygen to give carbon dioxide and water. Only the third equation does this. The others are hydration of ethene, oxidation of ethanol to ethanoic acid, and esterification — option C.",
+    concept: "Complete combustion equation"
+  },
+  {
+    stem: "The combustion of methane is exothermic. The equation is CH₄ + 2O₂ → CO₂ + 2H₂O. What can be deduced from the fact that the reaction is exothermic?",
+    options: ["Fewer bonds are broken than are made.", "Less energy is involved in breaking bonds than is involved in making bonds.", "More bonds are broken than are made.", "More energy is involved in breaking bonds than is involved in making bonds."],
+    correct: 1,
+    explanation: "Breaking bonds takes in energy and making bonds releases energy. A reaction is exothermic when the energy released in making the new bonds is greater than the energy needed to break the old ones — it is the energies that matter, not simply the numbers of bonds — option B.",
+    concept: "Why combustion is exothermic"
+  },
+  {
+    stem: "In which parts of a motor car do the reactions shown in the equations take place?",
+    optionsType: "table",
+    tableHead: ["N₂ + O₂ → 2NO", "2CO + 2NO → 2CO₂ + N₂"],
+    options: [["engine", "engine"], ["engine", "exhaust"], ["exhaust", "engine"], ["exhaust", "exhaust"]],
+    correct: 1,
+    explanation: "Nitrogen and oxygen combine at the high temperatures inside the engine to form nitrogen monoxide. The second reaction happens in the catalytic converter in the exhaust system, where carbon monoxide and nitrogen monoxide are converted to carbon dioxide and nitrogen — option B.",
+    concept: "Reactions in engine and catalytic converter"
+  },
+  {
+    stem: "The diagram shows the steps by which carbon dioxide can be converted into organic products and finally returned to the atmosphere. Which step is endothermic?",
+    image: "Cycle: step A from CO₂ to C₆H₁₂O₆, step B from C₆H₁₂O₆ to C₂H₅OH, step C from C₂H₅OH to CH₃CO₂H, step D from CH₃CO₂H back to CO₂",
+    imageFile: "16-4.jpg",
+    options: ["A", "B", "C", "D"],
+    correct: 0,
+    explanation: "Step A converts carbon dioxide into glucose, which is photosynthesis — it takes in light energy and is endothermic. Steps B (fermentation), C (oxidation of ethanol) and D (combustion or respiration) all release energy — option A.",
+    concept: "Photosynthesis in the carbon cycle"
+  },
+  {
+    stem: "Which process is a renewable energy source?",
+    options: ["combustion of coal", "electrolysis of aluminium oxide", "fractional distillation of petroleum", "photosynthesis"],
+    correct: 3,
+    explanation: "Photosynthesis continually captures energy from sunlight, which is inexhaustible, making it a renewable energy source. Coal and petroleum are finite fossil fuels, and electrolysis consumes energy rather than providing it — option D.",
+    concept: "Renewable energy sources"
+  },
+  {
+    stem: "The energy profile diagram for the reaction between hydrogen and chlorine is shown. What information about this reaction does the diagram show?",
+    image: "Energy profile: H₂ + Cl₂ reactants rise over a small peak then fall to 2HCl products at a much lower energy",
+    imageFile: "16-5.jpg",
+    optionsType: "table",
+    tableHead: ["type of reaction", "sign of enthalpy change, ΔH"],
+    options: [["endothermic", "negative"], ["endothermic", "positive"], ["exothermic", "negative"], ["exothermic", "positive"]],
+    correct: 2,
+    explanation: "The products (2HCl) are at a lower energy than the reactants (H₂ + Cl₂), so energy is given out: the reaction is exothermic and ΔH is negative — option C.",
+    concept: "Exothermic reaction and sign of ΔH"
+  },
+  {
+    stem: "Useful fractions are obtained by the fractional distillation of petroleum. Which fraction is matched by its use?",
+    optionsType: "table",
+    tableHead: ["fraction", "use"],
+    options: [["bitumen", "fuel in cars"], ["lubricating oils", "for making waxes and polishes"], ["paraffin (kerosene)", "for making roads"], ["petrol (gasolene)", "aircraft fuel"]],
+    correct: 1,
+    explanation: "Lubricating oils are used for lubrication and for making waxes and polishes. Bitumen is used for roads, paraffin (kerosene) is aircraft fuel, and petrol is the fuel in cars — option B.",
+    concept: "Uses of petroleum fractions"
+  },
+  {
+    stem: "Which pair of statements about the combustion of a carbohydrate and its formation by photosynthesis is not correct?",
+    optionsType: "table",
+    tableHead: ["combustion", "photosynthesis"],
+    options: [["chemical energy converted to heat energy", "chemical energy converted to light energy"], ["no catalyst needed", "catalyst needed"], ["oxygen used up", "oxygen released"], ["reaction exothermic", "reaction endothermic"]],
+    correct: 0,
+    explanation: "In photosynthesis light energy is converted into chemical energy stored in the carbohydrate — not the other way round, so that pair is incorrect. The other pairs are right: photosynthesis needs chlorophyll as a catalyst, releases oxygen and is endothermic, while combustion uses oxygen and is exothermic — option A.",
+    concept: "Combustion compared with photosynthesis"
+  },
+  {
+    stem: "The energy profile for the forward direction of a reversible reaction is shown. Which row correctly shows the sign of the activation energy and the type of the enthalpy change for the reverse reaction?",
+    image: "Energy profile: reactants rise over a peak labelled with the activation energy, then fall to products that are higher in energy than the reactants by ΔH",
+    imageFile: "16-6.jpg",
+    optionsType: "table",
+    tableHead: ["sign of activation energy", "type of enthalpy change"],
+    options: [["negative", "endothermic"], ["negative", "exothermic"], ["positive", "endothermic"], ["positive", "exothermic"]],
+    correct: 3,
+    explanation: "Activation energy is always positive, in either direction, because energy must be supplied to reach the top of the curve. In the forward direction the products are higher in energy than the reactants (endothermic), so the reverse reaction gives out energy and is exothermic — option D.",
+    concept: "Reverse reaction energy profile"
+  },
+  {
+    stem: "Which hydrocarbon will burn completely in oxygen to give equal numbers of moles of carbon dioxide and water?",
+    options: ["C₂H₆", "C₃H₆", "C₄H₁₀", "C₅H₁₂"],
+    correct: 1,
+    explanation: "Each carbon atom gives one CO₂ molecule and every two hydrogen atoms give one H₂O molecule, so equal moles need twice as many hydrogens as carbons. C₃H₆ fits: it burns to 3CO₂ + 3H₂O. The alkanes listed all have more than twice as many hydrogens as carbons — option B.",
+    concept: "Combustion products of hydrocarbons"
+  },
+  {
+    stem: "The burning of hydrogen is an exothermic reaction. Which statement explains this?",
+    options: ["More bonds are broken than are formed.", "More bonds are formed than are broken.", "Overall, the bonds broken are stronger than those formed.", "Overall, the bonds formed are stronger than those broken."],
+    correct: 3,
+    explanation: "Energy is released overall when the bonds formed in the product (O–H bonds in water) are stronger than the bonds broken (H–H and O=O), so more energy is released in bond making than is taken in by bond breaking — option D.",
+    concept: "Bond strengths and exothermic reactions"
+  },
+  {
+    stem: "Which process takes place during photosynthesis?",
+    options: ["Carbohydrate is decomposed and oxygen is formed.", "Carbon dioxide is taken in and oxygen is formed.", "Oxygen is taken in and carbohydrate is formed.", "Oxygen is taken in and carbon dioxide is formed."],
+    correct: 1,
+    explanation: "In photosynthesis the plant takes in carbon dioxide (and water) and produces carbohydrate and oxygen: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂. Taking in oxygen and releasing carbon dioxide describes respiration — option B.",
+    concept: "Photosynthesis inputs and outputs"
+  },
+  {
+    stem: "When a covalent liquid boils its molecules become more widely spaced. Which property of the molecules has the most influence on the energy required to boil a covalent liquid?",
+    options: ["the forces of attraction between the molecules", "the reactivity of the molecules", "the shape of the molecules", "the strength of the covalent bonds in the molecules"],
+    correct: 0,
+    explanation: "Boiling separates the molecules from each other but does not break the covalent bonds within them. The energy needed therefore depends on overcoming the weak forces of attraction between molecules — option A.",
+    concept: "Intermolecular forces and boiling"
+  },
+  {
+    stem: "Which of the following is an endothermic reaction?",
+    options: ["the combustion of ethanol in air", "the formation of a carbohydrate and oxygen from carbon dioxide and water", "the oxidation of carbon to carbon dioxide", "the reaction between hydrogen and oxygen"],
+    correct: 1,
+    explanation: "Forming carbohydrate and oxygen from carbon dioxide and water is photosynthesis, which takes in light energy and is endothermic. The other three are all combustion-type reactions that release energy — option B.",
+    concept: "Identifying endothermic reactions"
+  },
+  {
+    stem: "When 20 cm³ of a 2 mol/dm³ solution of potassium hydroxide is mixed with 20 cm³ of a 1 mol/dm³ solution of sulfuric acid, the temperature of the mixture rises. What best explains this?",
+    options: ["Sulfuric acid is a strong acid.", "The potassium hydroxide solution is more concentrated than the sulfuric acid solution.", "The reactants have a higher energy content than the products.", "Potassium hydroxide is a very strong alkali."],
+    correct: 2,
+    explanation: "Neutralisation is exothermic: the products (salt and water) contain less energy than the reactants, and the difference is released as heat, raising the temperature. The strengths and concentrations affect how much heat is released, not why — option C.",
+    concept: "Neutralisation is exothermic"
+  },
+  {
+    stem: "The energy diagram for the reaction between sodium hydroxide and hydrochloric acid is shown. What can be deduced from the diagram?",
+    image: "Energy diagram: H⁺(aq) + OH⁻(aq) at a higher energy drop to H₂O(l) at a lower energy, with ΔH = −54 kJ/mol",
+    imageFile: "16-7.jpg",
+    options: ["Heat is needed to start the reaction.", "The products contain less energy than the reactants.", "The reaction is rapid.", "The OH⁻ ions have more energy than the H⁺ ions."],
+    correct: 1,
+    explanation: "The diagram shows the product, water, at a lower energy than the H⁺ and OH⁻ reactants, with ΔH = −54 kJ/mol. The energy difference is given out as heat. The diagram says nothing about rate or the separate energies of the ions — option B.",
+    concept: "Enthalpy of neutralisation diagram"
+  },
+  {
+    stem: "Which gas burns in air to form a single product?",
+    options: ["ammonia", "carbon monoxide", "hydrogen chloride", "methane"],
+    correct: 1,
+    explanation: "Carbon monoxide burns to give only carbon dioxide: 2CO + O₂ → 2CO₂. Ammonia gives nitrogen and water, methane gives carbon dioxide and water, and hydrogen chloride does not burn — option B.",
+    concept: "Combustion of carbon monoxide"
+  },
+  {
+    stem: "A researcher notices that atoms of an element X are releasing energy. Why does this happen?",
+    options: ["The atoms are absorbing light.", "The atoms are radioactive.", "The atoms react with argon in the air.", "The atoms are evaporating."],
+    correct: 1,
+    explanation: "Radioactive atoms have unstable nuclei that decay, releasing energy as radiation. Absorbing light and evaporating take in energy, and argon is unreactive — option B.",
+    concept: "Radioactivity releases energy"
+  },
+  {
+    stem: "Which statement about the substance formed when a given mass of an element burns in excess oxygen is always correct? The substance formed is",
+    options: ["denser than the element.", "greater in mass than the element.", "soluble in water.", "white in colour."],
+    correct: 1,
+    explanation: "Burning in oxygen adds oxygen atoms to the element to form an oxide, so the product always has a greater mass than the element that burned. Its density, solubility and colour vary from oxide to oxide — option B.",
+    concept: "Mass increase on forming an oxide"
+  },
+  {
+    stem: "In which process is energy released?",
+    options: ["electrolysis of water to form hydrogen and oxygen", "forming a hydrogen molecule from two hydrogen atoms", "fractional distillation of crude oil", "photosynthesis"],
+    correct: 1,
+    explanation: "Forming a bond releases energy, so joining two hydrogen atoms to make H₂ gives out energy. Electrolysis, fractional distillation (heating) and photosynthesis all require an input of energy — option B.",
+    concept: "Bond formation releases energy"
+  },
+  {
+    stem: "The equation Mg(s) + 2HCl(aq) → MgCl₂(aq) + H₂(g) shows an exothermic reaction. Which statement about this exothermic reaction is not correct?",
+    options: ["Magnesium chloride is soluble in water.", "Magnesium is above hydrogen in the reactivity series.", "One mole of magnesium produces one mole of hydrogen gas.", "The total energy of the products is greater than that of the reactants."],
+    correct: 3,
+    explanation: "In an exothermic reaction the products contain less energy than the reactants, with the difference released as heat — so the last statement is wrong. The other statements are all true — option D.",
+    concept: "Energy of products in exothermic reactions"
+  },
+  {
+    stem: "The diagram shows the energy profile for a chemical reaction. What is the correct description of the reaction?",
+    image: "Energy profile: reactants at low energy rise over a peak (activation energy E_A) to products at a higher energy, ΔH above the reactants",
+    imageFile: "16-8.jpg",
+    options: ["sign of ΔH: −, overall energy change: exothermic, sign of E_A: −", "sign of ΔH: +, overall energy change: endothermic, sign of E_A: +", "sign of ΔH: +, overall energy change: endothermic, sign of E_A: −", "sign of ΔH: +, overall energy change: exothermic, sign of E_A: +"],
+    correct: 1,
+    explanation: "The products are higher in energy than the reactants, so energy is taken in overall: the reaction is endothermic and ΔH is positive. Activation energy E_A is the climb from reactants to the peak, which is always positive — option B.",
+    concept: "Endothermic profile, signs of ΔH and E_A"
+  },
+  {
+    stem: "The molar heat of combustion, i.e. the heat given out when one mole of the alcohol is completely burned in oxygen, of a number of alcohols is given below. How many carbon and hydrogen atoms would there be in an alcohol that has a molar heat of combustion of 3900 kJ/mol?",
+    list: ["methanol, CH₃OH: 750 kJ/mol", "ethanol, C₂H₅OH: 1380 kJ/mol", "propanol, C₃H₇OH: 2010 kJ/mol", "butanol, C₄H₉OH: 2640 kJ/mol"],
+    optionsType: "table",
+    tableHead: ["number of carbon atoms", "number of hydrogen atoms"],
+    options: [["5", "11"], ["5", "12"], ["6", "13"], ["6", "14"]],
+    correct: 3,
+    explanation: "Each extra CH₂ group adds about 630 kJ/mol (1380 − 750 = 630, 2010 − 1380 = 630, 2640 − 2010 = 630). From butanol, 3900 − 2640 = 1260 = 2 × 630, so the alcohol has two more carbons: hexanol, C₆H₁₃OH, with 6 carbon atoms and 14 hydrogen atoms in total — option D.",
+    concept: "Trend in heats of combustion of alcohols"
+  },
+  {
+    stem: "On combustion, which fuel never produces pollutants?",
+    options: ["diesel", "hydrogen", "methane", "petrol"],
+    correct: 1,
+    explanation: "Hydrogen burns to give only water, which is not a pollutant. Diesel, methane and petrol are hydrocarbons whose combustion produces carbon dioxide and can also produce carbon monoxide, soot and oxides of nitrogen — option B.",
+    concept: "Hydrogen as a clean fuel"
+  },
+  {
+    stem: "The reaction C₂H₄ + 3O₂ → 2CO₂ + 2H₂O is exothermic because",
+    options: ["more bonds are broken than are formed.", "more bonds are formed than are broken.", "the energy needed to break the bonds is greater than that released on forming new bonds.", "the energy needed to break the bonds is less than that released on forming new bonds."],
+    correct: 3,
+    explanation: "A reaction is exothermic when the energy released in forming the new bonds exceeds the energy taken in to break the old bonds. It is the balance of energies, not the numbers of bonds, that decides — option D.",
+    concept: "Bond energies in exothermic reactions"
+  },
+  {
+    stem: "The energy profile diagram below is for a reaction P + Q → R + S. Which statement is correct?",
+    image: "Energy profile: P + Q at energy H₁ rise to a peak at H₃ then fall to R + S at H₂, above H₁",
+    imageFile: "16-9.jpg",
+    options: ["The activation energy of the reaction is (H₃ − H₁).", "The activation energy of the reaction is (H₃ − H₂).", "ΔH is (H₁ − H₂).", "ΔH is (H₁ − H₃)."],
+    correct: 0,
+    explanation: "Activation energy is the climb from the reactants' level H₁ to the peak H₃, so it is H₃ − H₁. ΔH is products minus reactants, H₂ − H₁ — option A.",
+    concept: "Activation energy from an energy profile"
+  },
+  {
+    stem: "Which of the following changes is endothermic?",
+    options: ["H(g) + Cl(g) → HCl(g)", "H₂O(g) → 2H(g) + O(g)", "H₂O(l) → H₂O(s)", "2H₂(g) + O₂(g) → 2H₂O(l)"],
+    correct: 1,
+    explanation: "Splitting water molecules into atoms breaks O–H bonds without forming any new bonds, so energy must be supplied — endothermic. Forming HCl, freezing water and burning hydrogen all release energy — option B.",
+    concept: "Bond breaking is endothermic"
+  },
+  {
+    stem: "The table shows the energy released by the complete combustion of some compounds used as fuels. Which fuel produces the most energy when 1 g of the compound is completely burned?",
+    list: ["methane, CH₄, M_r 16, ΔH −880 kJ/mol", "ethanol, C₂H₅OH, M_r 46, ΔH −1380 kJ/mol", "propane, C₃H₈, M_r 44, ΔH −2200 kJ/mol", "heptane, C₇H₁₆, M_r 100, ΔH −4800 kJ/mol"],
+    options: ["ethanol", "heptane", "methane", "propane"],
+    correct: 2,
+    explanation: "Divide the molar enthalpy change by M_r to get the energy per gram: methane 880 ÷ 16 = 55 kJ/g, ethanol 1380 ÷ 46 = 30 kJ/g, propane 2200 ÷ 44 = 50 kJ/g, heptane 4800 ÷ 100 = 48 kJ/g. Methane gives the most energy per gram — option C.",
+    concept: "Energy per gram of fuels"
+  },
+  {
+    stem: "The formation of hydrogen iodide from hydrogen and iodine is an endothermic reaction: H–H + I–I → H–I + H–I. What may be deduced from this information?",
+    options: ["The number of bonds broken is greater than the number of bonds formed.", "The formation of H–I bonds absorbs energy.", "The products possess less energy than the reactants.", "The total energy change in bond formation is less than that in bond breaking."],
+    correct: 3,
+    explanation: "Two bonds are broken and two are formed, so the numbers are equal. The reaction is endothermic because the energy released in forming the two H–I bonds is less than the energy needed to break the H–H and I–I bonds, leaving the products with more energy than the reactants — option D.",
+    concept: "Bond energies in endothermic reactions"
+  }
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount');
+  const progressLabel = document.getElementById('quiz-progress-label');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items');
+    const reviseBox = document.getElementById('revise-list');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items"></ul>';
+      document.getElementById('revise-items').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start').addEventListener('click', () => {
+    document.getElementById('quiz-intro').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-intro').classList.add('active');
+  });
+
 </script>
 </body>
 </html>

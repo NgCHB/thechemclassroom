@@ -651,7 +651,33 @@
     </div>
   </section>
 
-  <section class="panel" id="practice" role="tabpanel"></section>
+  <section class="panel" id="practice" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro">
+      <div class="kicker">Practice quiz</div>
+      <h2>Chemical Calculations I — 50 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start">Start quiz</button>
+    </div>
+
+    <div id="quiz-play">
+      <div class="quiz-progress" id="quiz-progress-label">Question 1 of 50</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+      <div id="quiz-card-mount"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big">0 / 50</div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <div class="revise-list" id="revise-list">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart">Restart quiz</button>
+    </div>
+
+  </section>
 
 </main>
 
@@ -688,6 +714,247 @@
 
   // Load the video for whichever panel starts active (L1) as soon as the page loads.
   loadPanelVideo(document.querySelector('.panel.active'));
+
+  /* ---------- Quiz data ---------- */
+  const imgIconSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+
+// Chapter 7A Mole Concept — practice quiz data.
+// Chem Calculations Paper I whole (quiz-source/11.pdf, Save My Exams
+// "Formulae, Stoichiometry and the Mole Concept" Question Paper 1),
+// placed on Chapter 7A per Bernard's decision 2026-12-26 (Paper I
+// whole on 7A, Paper II whole on 7B, Chapter 6 practice blank;
+// supersedes the sorted 6/7A/7B version). 50 questions, Q1-Q50 in
+// PDF order, options A-D in PDF order; keys from
+// quiz-source/keys.txt line 11: ACDCDDBCBDABDDBCADCCBDCDADCCCCADBBDACDBDACCBDCCDAD.
+// No questions omitted (none on the excluded topics: equilibrium
+// shift, Contact process, molten cryolite electrolysis,
+// eutrophication, blast-furnace iron extraction).
+// Images: 7A-1.jpg (Q15 four structures). "Sulfur/sulfate" spelling
+// used (PDF mixes sulphur/sulphate). No key discrepancies found.
+const quizData = [
+  {"stem": "Compound P is the only substance formed when two volumes of ammonia gas react with one volume of carbon dioxide gas (both volumes being measured at r.t.p.). What is the formula of P?", "options": ["NH₂CO₂NH₄", "(NH₂)₂CO", "NH₄CO₂NH₄", "(NH₄)₂CO₃"], "correct": 0, "explanation": "Equal gas volumes contain equal numbers of moles, so 2 mol of NH₃ react with 1 mol of CO₂ and all the atoms end up in P: N₂H₆CO₂. Only NH₂CO₂NH₄ has this composition; (NH₄)₂CO₃ contains three oxygens and (NH₂)₂CO is missing H₂O — option A.", "concept": "Gas volumes and formula deduction"},
+  {"stem": "Two isotopes of chlorine are ³⁵Cl and ³⁷Cl. Using these isotopes, how many different relative molecular masses are possible for the compound with molecular formula C₂H₃Cl₃?", "options": ["2", "3", "4", "5"], "correct": 2, "explanation": "The three chlorine atoms can be: three ³⁵Cl; two ³⁵Cl and one ³⁷Cl; one ³⁵Cl and two ³⁷Cl; or three ³⁷Cl. Each combination gives a different total mass, so four different relative molecular masses are possible — option C.", "concept": "Isotopes and relative molecular mass"},
+  {"stem": "How many moles of hydrogen chloride are formed when one mole of methane reacts with a large excess of chlorine in sunlight?", "options": ["1", "2", "3", "4"], "correct": 3, "explanation": "With excess chlorine, substitution replaces all four hydrogen atoms: CH₄ + 4Cl₂ → CCl₄ + 4HCl. One mole of methane therefore forms 4 moles of hydrogen chloride — option D.", "concept": "Stoichiometry of substitution"},
+  {"stem": "A particle contains 34 protons, 45 neutrons and 36 electrons. Which symbol is correct for this particle?", "options": ["⁷⁹₃₄Se", "⁷⁹₃₄Se⁻", "⁷⁹₃₄Se²⁻", "⁷⁹₃₄Se²⁺"], "correct": 2, "explanation": "The proton number is 34 and the nucleon number is 34 + 45 = 79. With 36 electrons for 34 protons the particle has two extra electrons, so its charge is 2− — option C.", "concept": "Nuclide symbol and ion charge"},
+  {"stem": "Powdered calcium carbonate reacts with dilute hydrochloric acid to produce calcium chloride, water and carbon dioxide. Which is the correct ionic equation, including state symbols, for this reaction?", "options": ["CaCO₃(s) + 2HCl(aq) → CaCl₂(aq) + H₂O(l) + CO₂(g)", "Ca²⁺(aq) + CO₃²⁻(aq) + 2H⁺(aq) → Ca²⁺(aq) + H₂O(l) + CO₂(g)", "CO₃²⁻(aq) + 2H⁺(aq) → H₂O(l) + CO₂(g)", "CaCO₃(s) + 2H⁺(aq) → Ca²⁺(aq) + H₂O(l) + CO₂(g)"], "correct": 3, "explanation": "Calcium carbonate is insoluble, so it stays as CaCO₃(s) in the ionic equation, while the acid provides H⁺(aq) and the soluble calcium chloride is written as Ca²⁺(aq) with Cl⁻ as a spectator ion. Cancelling the spectator chloride ions gives CaCO₃(s) + 2H⁺(aq) → Ca²⁺(aq) + H₂O(l) + CO₂(g) — option D.", "concept": "Ionic equations with state symbols"},
+  {"stem": "What is the relative molecular mass, Mr, of CuSO₄.5H₂O?", "options": ["127", "160", "178", "250"], "correct": 3, "explanation": "Mr(CuSO₄) = 64 + 32 + (4 × 16) = 160, and the five waters of crystallisation add 5 × 18 = 90. The total is 160 + 90 = 250 — option D.", "concept": "Relative formula mass of a hydrate"},
+  {"stem": "1.00 dm³ of ammonia gas is passed over heated copper(II) oxide: 3CuO(s) + 2NH₃(g) → 3Cu(s) + N₂(g) + 3H₂O(l). What is the volume of nitrogen formed when measured at the same temperature and pressure as the ammonia?", "options": ["0.25 dm³", "0.50 dm³", "1.00 dm³", "2.00 dm³"], "correct": 1, "explanation": "The equation shows 2 volumes of ammonia producing 1 volume of nitrogen, since gas volumes are in the same ratio as moles. So 1.00 dm³ of ammonia gives 0.50 dm³ of nitrogen — option B.", "concept": "Gas volumes from equations"},
+  {"stem": "Using the Periodic Table for the relative atomic masses, which has the least mass?", "options": ["0.1 moles of silicon dioxide, SiO₂", "0.5 moles of oxygen, O₂", "0.5 moles of lithium, Li", "1.0 moles of ammonia, NH₃"], "correct": 2, "explanation": "Mass = moles × Mr: SiO₂ gives 0.1 × 60 = 6 g, O₂ gives 0.5 × 32 = 16 g, Li gives 0.5 × 7 = 3.5 g and NH₃ gives 1.0 × 17 = 17 g. The lithium sample has the least mass — option C.", "concept": "Mass from moles and Mr"},
+  {"stem": "Which positive ions are present in aqueous copper(II) sulfate?", "options": ["copper ions only", "copper ions and hydrogen ions", "sulfate ions only", "sulfate ions and hydroxide ions"], "correct": 1, "explanation": "Copper(II) sulfate dissociates into Cu²⁺ and SO₄²⁻ ions, and water itself ionises slightly to give H⁺ and OH⁻ ions. The positive ions present are therefore copper(II) ions and hydrogen ions — option B.", "concept": "Ions present in aqueous solutions"},
+  {"stem": "The equation shown represents the neutralisation of aqueous sodium hydroxide with dilute sulfuric acid: 2NaOH(aq) + H₂SO₄(aq) → Na₂SO₄(aq) + 2H₂O(l). How much sulfuric acid is required to neutralise 100 cm³ of 1.0 mol/dm³ NaOH?", "options": ["50 cm³ of 2.0 mol/dm³ sulfuric acid", "100 cm³ of 1.0 mol/dm³ sulfuric acid", "25 cm³ of 0.5 mol/dm³ sulfuric acid", "50 cm³ of 1.0 mol/dm³ sulfuric acid"], "correct": 3, "explanation": "100 cm³ of 1.0 mol/dm³ NaOH contains 0.10 mol of NaOH. The equation needs half as many moles of H₂SO₄, i.e. 0.050 mol, which is 50 cm³ of 1.0 mol/dm³ acid — option D.", "concept": "Titration calculations"},
+  {"stem": "In the ionic solid zinc phosphide, Zn₃P₂, what is the formula of the phosphide ion?", "options": ["P³⁻", "P³⁺", "P⁴⁻", "P²⁺"], "correct": 0, "explanation": "Zinc forms Zn²⁺ ions, so three zinc ions carry a total charge of 6+. For the compound to be neutral, the two phosphide ions must total 6−, so each phosphide ion is P³⁻ — option A.", "concept": "Deducing ion charges from a formula"},
+  {"stem": "An element, E, forms a hydride, EH₄, which contains 90.0% by mass of E. If the relative atomic mass of hydrogen is 1, what is the relative atomic mass of E?", "options": ["9", "36", "86", "90"], "correct": 1, "explanation": "Hydrogen makes up 10.0% of the mass and contributes 4 mass units, so the total Mr is 4 ÷ 0.10 = 40. The element E therefore contributes 40 − 4 = 36, so its relative atomic mass is 36 — option B.", "concept": "Percentage composition and relative atomic mass"},
+  {"stem": "A piece of chalk has a mass of 23.0 g. Chalk is impure calcium carbonate. When analysed, the chalk is found to contain 0.226 moles of pure calcium carbonate. [Mr: CaCO₃, 100] What is the percentage purity of the piece of chalk?", "options": ["0.983%", "1.02%", "77.0%", "98.3%"], "correct": 3, "explanation": "The mass of pure calcium carbonate is 0.226 × 100 = 22.6 g. Percentage purity = (22.6 ÷ 23.0) × 100 = 98.3% — option D.", "concept": "Percentage purity"},
+  {"stem": "Which particle is found in iodine vapour?", "options": ["I", "I⁻", "I⁺", "I₂"], "correct": 3, "explanation": "Iodine is a diatomic element: its atoms are joined in pairs by a covalent bond. Iodine vapour therefore consists of I₂ molecules, not single atoms or ions — option D.", "concept": "Diatomic elements"},
+  {"stem": "Four compounds are shown. Which pair of compounds have the same empirical formula?", "image": "Four displayed structures labelled 1 to 4: 1 is an ester CH3CO2C2H5, 2 is propanone, 3 is ethanal, 4 is ethanoic acid", "imageFile": "7A-1.jpg", "options": ["1 and 2", "1 and 3", "2 and 3", "2 and 4"], "correct": 1, "explanation": "Counting atoms: compound 1 is C₄H₈O₂, compound 2 is C₃H₆O, compound 3 is C₂H₄O and compound 4 is C₂H₄O₂. Simplifying, compound 1 gives the empirical formula C₂H₄O (dividing by 2), which is exactly the empirical formula of compound 3 — option B.", "concept": "Empirical formula from structures"},
+  {"stem": "A volume of ethane, C₂H₆, at r.t.p. has a mass of 20 g. What is the mass of an equal volume of propene, C₃H₆, at r.t.p.?", "options": ["20 g", "21 g", "28 g", "42 g"], "correct": 2, "explanation": "Equal volumes of gases at the same temperature and pressure contain equal numbers of moles, so the masses are in the ratio of the Mr values. Mr(C₂H₆) = 30 and Mr(C₃H₆) = 42, so the propene mass is 20 × 42/30 = 28 g — option C.", "concept": "Equal gas volumes and Mr ratio"},
+  {"stem": "Analysis of a sample of an oxide of nitrogen gave the following data. What is the empirical formula of this oxide? [Ar: N, 14; O, 16]", "list": ["percentage by mass of nitrogen: 47%", "percentage by mass of oxygen: 53%"], "options": ["NO", "NO₂", "N₂O", "N₂O₃"], "correct": 0, "explanation": "Moles of N = 47/14 ≈ 3.36 and moles of O = 53/16 ≈ 3.31, a ratio of about 1 : 1. The empirical formula is therefore NO — option A.", "concept": "Empirical formula from percentage composition"},
+  {"stem": "A compound X has the molecular formula C₄H₈O₂. It reacts with calcium carbonate to give carbon dioxide. What is X?", "options": ["HCO₂C₃H₇", "CH₃CO₂C₂H₅", "C₂H₅CO₂CH₃", "C₃H₇CO₂H"], "correct": 3, "explanation": "Only an acid reacts with a carbonate to release carbon dioxide. Of the four C₄H₈O₂ isomers, the first three are esters (containing –CO₂– linking two carbon groups), while C₃H₇CO₂H is butanoic acid, which contains the acidic –CO₂H group — option D.", "concept": "Carboxylic acids reacting with carbonates"},
+  {"stem": "What can be deduced about two gases that have the same relative molecular mass?", "options": ["They have the same boiling point.", "They have the same number of atoms in one molecule.", "They have the same rate of diffusion at room temperature and pressure.", "They have the same solubility in water at room temperature."], "correct": 2, "explanation": "The rate of diffusion of a gas depends on the mass of its molecules: lighter molecules diffuse faster. Gases with the same Mr have molecules of the same mass, so they diffuse at the same rate; boiling point and solubility depend on intermolecular forces and structure instead — option C.", "concept": "Diffusion and relative molecular mass"},
+  {"stem": "In an experiment, 1 cm³ of a gaseous hydrocarbon X required 4 cm³ of oxygen for complete combustion to give 3 cm³ of carbon dioxide. All gas volumes are measured at r.t.p. Which formula represents X?", "options": ["C₂H₂", "C₂H₄", "C₃H₄", "C₃H₈"], "correct": 2, "explanation": "1 volume of X gives 3 volumes of CO₂, so each molecule contains 3 carbon atoms. Combustion uses 4 volumes of O₂: 3 volumes are needed to make the 3CO₂, leaving 1 volume of O₂ to make 2 volumes of H₂O, i.e. 4 hydrogen atoms. X is C₃H₄ — option C.", "concept": "Gas volumes in combustion"},
+  {"stem": "What is the concentration of a solution containing 1.0 g of sodium hydroxide in 250 cm³ of solution? [Mr: NaOH, 40]", "options": ["0.025 mol/dm³", "0.10 mol/dm³", "0.25 mol/dm³", "1.0 mol/dm³"], "correct": 1, "explanation": "1.0 g of NaOH is 1.0/40 = 0.025 mol. In 250 cm³ (0.250 dm³) the concentration is 0.025 ÷ 0.250 = 0.10 mol/dm³ — option B.", "concept": "Concentration calculations"},
+  {"stem": "Sodium hydrogencarbonate decomposes on heating: 2NaHCO₃ → Na₂CO₃ + H₂O + CO₂. In an experiment, a 5.0 mol sample of sodium hydrogencarbonate is heated. Which volume of carbon dioxide, measured at room temperature and pressure, is evolved?", "options": ["24 dm³", "36 dm³", "48 dm³", "60 dm³"], "correct": 3, "explanation": "2 mol of NaHCO₃ produce 1 mol of CO₂, so 5.0 mol produce 2.5 mol of CO₂. At r.t.p. one mole of gas occupies 24 dm³, giving 2.5 × 24 = 60 dm³ — option D.", "concept": "Gas volumes from moles"},
+  {"stem": "Sulfur and selenium, Se, are in the same group of the Periodic Table. From this, we would expect selenium to form compounds having the formulae", "options": ["Se₂O, Na₂Se and NaSeO₄.", "SeO₂, Na₂Se and NaSeO₄.", "SeO₂, Na₂Se and Na₂SeO₄.", "SeO₃, NaSe and NaSeO₄."], "correct": 2, "explanation": "Elements in the same group form compounds with analogous formulae. Selenium should mirror sulfur: SeO₂ like SO₂, Na₂Se like Na₂S, and Na₂SeO₄ like Na₂SO₄ — option C.", "concept": "Analogous formulae within a group"},
+  {"stem": "The proton number of element X is 6. The proton number of element Y is 9. What is the formula of a compound of these elements?", "options": ["X₂Y₃", "X₃Y₂", "XY₃", "XY₄"], "correct": 3, "explanation": "X (proton number 6, carbon) has four outer electrons and forms four covalent bonds, while Y (proton number 9, fluorine) needs one more electron and forms one bond. One X atom therefore bonds to four Y atoms, giving XY₄ — option D.", "concept": "Formula from proton numbers"},
+  {"stem": "15.0 cm³ of 1.0 mol/dm³ potassium hydroxide just neutralise 20.0 cm³ of a solution of nitric acid. What is the concentration of the acid?", "options": ["0.75 mol/dm³", "1.0 mol/dm³", "1.5 mol/dm³", "7.5 mol/dm³"], "correct": 0, "explanation": "KOH and HNO₃ react 1 : 1. Moles of KOH = 15.0/1000 × 1.0 = 0.015 mol, so the 20.0 cm³ of acid also contains 0.015 mol. Concentration = 0.015 ÷ 0.020 = 0.75 mol/dm³ — option A.", "concept": "Titration calculations"},
+  {"stem": "The equation for the burning of hydrogen in oxygen is shown: 2H₂(g) + O₂(g) → 2H₂O(g). What does this equation indicate?", "options": ["2 atoms of hydrogen combine with 2 atoms of oxygen.", "2 g of hydrogen combine with 1 g of oxygen.", "2 moles of steam can be obtained from 0.5 mole of oxygen.", "2 moles of steam can be obtained from 1 mole of oxygen."], "correct": 3, "explanation": "The coefficients give the mole ratio: 2 mol of H₂ react with 1 mol of O₂ to form 2 mol of steam. They do not give masses directly — 2 mol of H₂ is 4 g and 1 mol of O₂ is 32 g — option D.", "concept": "Interpreting equations in moles"},
+  {"stem": "A 10 cm³ sample of a gaseous hydrocarbon is completely burnt in oxygen. The total volume of the products is 70 cm³. All gas volumes are measured at room temperature and pressure. Which equation represents the combustion of the hydrocarbon?", "options": ["CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(g)", "C₂H₄(g) + 3O₂(g) → 2CO₂(g) + 2H₂O(g)", "C₃H₈(g) + 5O₂(g) → 3CO₂(g) + 4H₂O(g)", "2C₂H₆(g) + 7O₂(g) → 4CO₂(g) + 6H₂O(g)"], "correct": 2, "explanation": "10 cm³ of hydrocarbon gives 70 cm³ of products, a ratio of 1 : 7, so each molecule must produce 7 molecules of products. Propane gives 3CO₂ + 4H₂O = 7 volumes per volume burnt; methane gives 3, ethene gives 4 and ethane gives 5 — option C.", "concept": "Gas volumes in combustion"},
+  {"stem": "The Mr of oxygen, O₂, is 32 and the Mr of sulfur is 256. What is the formula of a molecule of sulfur?", "options": ["S₂", "S₄", "S₈", "S₁₆"], "correct": 2, "explanation": "The relative atomic mass of sulfur is 32, so the number of atoms in one molecule is 256 ÷ 32 = 8. The formula is S₈ — option C.", "concept": "Molecular formula from Mr"},
+  {"stem": "Which contains the greatest mass of nitrogen?", "options": ["0.5 moles (NH₄)₂SO₄", "1 mole NH₄NO₃", "1.5 moles (NH₄)₃PO₄", "2 moles CO(NH₂)₂"], "correct": 2, "explanation": "Count moles of nitrogen atoms: (NH₄)₂SO₄ gives 0.5 × 2 = 1, NH₄NO₃ gives 1 × 2 = 2, (NH₄)₃PO₄ gives 1.5 × 3 = 4.5 and CO(NH₂)₂ gives 2 × 2 = 4. The ammonium phosphate sample contains the most nitrogen — option C.", "concept": "Moles of atoms in compounds"},
+  {"stem": "What is the mass of oxygen contained in 72 g of pure water? [Relative atomic masses: H = 1; O = 16]", "options": ["16 g", "32 g", "64 g", "70 g"], "correct": 2, "explanation": "Mr(H₂O) = 18, of which oxygen contributes 16, so oxygen is 16/18 of the mass. In 72 g of water the oxygen mass is 72 × 16/18 = 64 g — option C.", "concept": "Mass of an element in a compound"},
+  {"stem": "Element X has the electronic structure 2,8,5. Element Y has the electronic structure 2,8,7. What is the likely formula of a compound containing only X and Y?", "options": ["XY₃", "X₂Y₃", "X₃Y", "X₃Y₂"], "correct": 0, "explanation": "X has five outer electrons, so it forms three covalent bonds (or gains three electrons); Y has seven outer electrons and forms one bond. One X atom therefore combines with three Y atoms, giving XY₃ — option A.", "concept": "Formula from electronic structures"},
+  {"stem": "The equation for the reaction between calcium carbonate and hydrochloric acid is shown: CaCO₃(s) + 2HCl(aq) → CaCl₂(aq) + H₂O(l) + CO₂(g). How many moles of calcium carbonate will give 24 cm³ of carbon dioxide when reacted with an excess of the acid? (Assume one mole of carbon dioxide occupies 24 dm³.)", "options": ["1 mol", "0.1 mol", "0.01 mol", "0.001 mol"], "correct": 3, "explanation": "24 cm³ is 0.024 dm³, so the moles of CO₂ formed = 0.024 ÷ 24 = 0.001 mol. The equation is 1 : 1, so 0.001 mol of calcium carbonate is needed — option D.", "concept": "Gas volumes and moles"},
+  {"stem": "The empirical formula of a liquid compound is C₂H₄O. To find the empirical formula, it is necessary to know the", "options": ["density of the compound.", "percentage composition of the compound.", "relative molecular mass of the compound.", "volume occupied by 1 mole of the compound."], "correct": 1, "explanation": "An empirical formula is worked out from the ratio of atoms, which comes from the percentage (or mass) composition of each element. The Mr is needed only to go from the empirical formula to the molecular formula — option B.", "concept": "Finding an empirical formula"},
+  {"stem": "When a compound X is reacted with sodium carbonate, carbon dioxide gas is evolved. What could be the formula of compound X?", "options": ["C₂H₅CO₂CH₃", "C₃H₇CO₂H", "CH₃CO₂C₂H₅", "C₄H₉OH"], "correct": 1, "explanation": "Carbon dioxide is evolved from a carbonate only when an acid is added. C₃H₇CO₂H is a carboxylic acid; the other compounds are esters or an alcohol, which do not react with carbonates in this way — option B.", "concept": "Acids reacting with carbonates"},
+  {"stem": "Which compound contains three elements?", "options": ["aluminium chloride", "iron(III) oxide", "potassium oxide", "sodium carbonate"], "correct": 3, "explanation": "Aluminium chloride (Al and Cl), iron(III) oxide (Fe and O) and potassium oxide (K and O) each contain two elements. Sodium carbonate, Na₂CO₃, contains sodium, carbon and oxygen — three elements — option D.", "concept": "Counting elements in a compound"},
+  {"stem": "What is the ratio of the number of molecules in 71 g of gaseous chlorine to the number of molecules in 2 g of gaseous hydrogen? [Relative atomic masses: H, 1; Cl, 35.5]", "options": ["1 : 1", "1 : 2", "2 : 1", "71 : 2"], "correct": 0, "explanation": "Mr(Cl₂) = 71, so 71 g of chlorine is 1 mole of molecules. Mr(H₂) = 2, so 2 g of hydrogen is also 1 mole of molecules. The ratio is 1 : 1 — option A.", "concept": "Moles and number of molecules"},
+  {"stem": "Which equation shows a reaction that would actually take place?", "options": ["2MgO + C → CO₂ + Mg", "MgO + Cu → CuO + Mg", "PbO + Zn → ZnO + Pb", "ZnO + H₂ → H₂O + Zn"], "correct": 2, "explanation": "A more reactive metal displaces a less reactive metal from its oxide. Zinc is more reactive than lead, so zinc reduces lead(II) oxide. Carbon, copper and hydrogen are all less reactive than magnesium or zinc in the other equations, so those reactions do not occur (the first is also unbalanced) — option C.", "concept": "Displacement reactions of metal oxides"},
+  {"stem": "A hydrocarbon, C₃H_y, burns in air to form carbon dioxide and water: C₃H_y(g) + 5O₂(g) → 3CO₂(g) + (y/2)H₂O(g). What is the value of y?", "options": ["4", "6", "7", "8"], "correct": 3, "explanation": "Count oxygen atoms: the left side has 10 oxygen atoms. The right side has 3 × 2 = 6 in the carbon dioxide plus y/2 in the water, so y/2 = 4 and y = 8 — option D.", "concept": "Balancing combustion equations"},
+  {"stem": "Under certain conditions 1 mole of ethane reacts with 2 moles of chlorine in a substitution reaction. What is the formula of the organic product in this reaction?", "options": ["C₂H₅Cl", "C₂H₄Cl₂", "C₂H₂Cl₄", "CH₂Cl₂"], "correct": 1, "explanation": "In substitution, each chlorine molecule replaces one hydrogen atom on ethane, forming HCl as the other product. Two moles of Cl₂ replace two hydrogen atoms, so C₂H₆ becomes C₂H₄Cl₂ — option B.", "concept": "Substitution reactions of alkanes"},
+  {"stem": "What is the mass of one mole of carbon-12?", "options": ["0.012 g", "0.024 g", "1 g", "12 g"], "correct": 3, "explanation": "The relative atomic mass of carbon-12 is exactly 12 by definition, so one mole of carbon-12 atoms has a mass of 12 g — option D.", "concept": "The mole and carbon-12"},
+  {"stem": "Two different hydrocarbons each contain the same percentage by mass of hydrogen. It follows that they have the same", "options": ["empirical formula.", "number of isomers.", "relative molecular mass.", "structural formula."], "correct": 0, "explanation": "For hydrocarbons, the percentage of hydrogen fixes the ratio of carbon to hydrogen atoms, which is exactly what the empirical formula shows. The molecular formula, Mr and structure can still differ, as with C₂H₄ and C₃H₆ (both empirical formula CH₂) — option A.", "concept": "Percentage composition and empirical formula"},
+  {"stem": "When butanol, represented by C₄H_wOH, burns in air, carbon dioxide and water are formed: C₄H_wOH + xO₂ → 4CO₂ + yH₂O. Which values of w, x and y balance the equation?", "options": ["w = 8, x = 6, y = 4", "w = 9, x = 6, y = 4", "w = 9, x = 6, y = 5", "w = 10, x = 7, y = 5"], "correct": 2, "explanation": "Butanol is C₄H₉OH, so w = 9 and the molecule contains 10 hydrogen atoms, giving 5H₂O, so y = 5. The products contain 8 + 5 = 13 oxygen atoms; one comes from the butanol, leaving 12 to come from 6O₂, so x = 6 — option C.", "concept": "Balancing combustion equations"},
+  {"stem": "What is the concentration of iodine molecules, I₂, in a solution containing 2.54 g of iodine in 250 cm³ of solution? [Mr: I₂, 254]", "options": ["0.01 mol/dm³", "0.02 mol/dm³", "0.04 mol/dm³", "0.08 mol/dm³"], "correct": 2, "explanation": "2.54 g of I₂ is 2.54/254 = 0.010 mol. In 250 cm³ (0.250 dm³) the concentration is 0.010 ÷ 0.250 = 0.04 mol/dm³ — option C.", "concept": "Concentration calculations"},
+  {"stem": "Which gas contains the same number of molecules as 9 g of water?", "options": ["2 g of hydrogen", "14 g of nitrogen", "32 g of oxygen", "44 g of carbon dioxide"], "correct": 1, "explanation": "9 g of water is 9/18 = 0.5 mol of molecules. Of the gases, 14 g of nitrogen is 14/28 = 0.5 mol; 2 g of H₂, 32 g of O₂ and 44 g of CO₂ are each 1 mol — option B.", "concept": "Equal numbers of molecules"},
+  {"stem": "The equation for the reaction between copper and nitric acid is shown: vCu + wHNO₃ → xCu(NO₃)₂ + yNO + zH₂O. v, w, x, y and z are whole numbers. Which values of v, w, x, y and z balance the equation?", "options": ["v = 1, w = 2, x = 1, y = 1, z = 1", "v = 1, w = 4, x = 1, y = 2, z = 2", "v = 3, w = 4, x = 3, y = 2, z = 2", "v = 3, w = 8, x = 3, y = 2, z = 4"], "correct": 3, "explanation": "Balancing copper gives v = x; balancing hydrogen gives w = 2z; balancing nitrogen gives w = 2x + y. The smallest whole-number solution is 3Cu + 8HNO₃ → 3Cu(NO₃)₂ + 2NO + 4H₂O, which also balances oxygen (24 atoms each side) — option D.", "concept": "Balancing equations"},
+  {"stem": "The mass of one mole of a chloride formed by a metal Y is 74.5 g. What is the formula of the chloride?", "options": ["Y₃Cl", "Y₂Cl", "YCl", "YCl₂"], "correct": 2, "explanation": "One mole of chlorine atoms has a mass of 35.5 g. If the formula were YCl₂, the metal would contribute 74.5 − 71 = 3.5 g, which is impossible for a metal. With YCl, Y contributes 74.5 − 35.5 = 39 g, matching potassium, so the formula is YCl — option C.", "concept": "Formula from molar mass"},
+  {"stem": "The energy diagram for the reaction between sodium hydroxide and hydrochloric acid shows H⁺(aq) + OH⁻(aq) → H₂O(l) with ΔH = −54 kJ/mol. Which quantity of heat is liberated when 100 cm³ of 1 mol/dm³ hydrochloric acid reacts with 100 cm³ of 1 mol/dm³ sodium hydroxide?", "options": ["0.54 kJ", "2.70 kJ", "5.40 kJ", "10.8 kJ"], "correct": 2, "explanation": "100 cm³ of 1 mol/dm³ acid contains 0.10 mol of H⁺, which neutralises 0.10 mol of OH⁻. The heat liberated is 0.10 × 54 = 5.40 kJ — option C.", "concept": "Enthalpy change and moles reacting"},
+  {"stem": "What is the ionic equation for the reaction between zinc and aqueous copper(II) sulfate?", "options": ["Zn²⁺(aq) + Cu(s) → Zn(s) + Cu²⁺(aq)", "Zn²⁺(aq) + SO₄²⁻(aq) → ZnSO₄(s)", "Zn(s) + CuSO₄(aq) → ZnSO₄(aq) + Cu(s)", "Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s)"], "correct": 3, "explanation": "Zinc displaces copper: zinc atoms lose electrons to form Zn²⁺ ions while Cu²⁺ ions gain electrons to form copper metal. The sulfate ions are spectators and are omitted from the ionic equation — option D.", "concept": "Ionic equations for displacement"},
+  {"stem": "Calcium reacts with phosphorus to form the ionic compound calcium phosphide. Which ions will this compound contain?", "options": ["Ca²⁺ and P³⁻", "Ca²⁺ and P⁵⁻", "Ca²⁻ and P³⁺", "Ca²⁻ and P⁵⁺"], "correct": 0, "explanation": "Calcium is in Group 2 and loses two electrons to form Ca²⁺. Phosphorus is in Group 15 (Group V) and gains three electrons to complete its outer shell, forming P³⁻ — option A.", "concept": "Ion formation from group numbers"},
+  {"stem": "A sample of hydrogen is a mixture of the two isotopes ¹₁H and ²₁H. The relative atomic mass of oxygen is 16. What are possible values of the relative molecular mass of different molecules of water formed by the combination of oxygen and hydrogen?", "list": ["1: 18", "2: 19", "3: 20"], "options": ["1 only", "1 and 2 only", "1 and 3 only", "1, 2 and 3"], "correct": 3, "explanation": "Each water molecule contains two hydrogen atoms, which can be ¹H + ¹H (Mr = 18), ¹H + ²H (Mr = 19) or ²H + ²H (Mr = 20). All three values are possible — option D.", "concept": "Isotopes and relative molecular mass"},
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount');
+  const progressLabel = document.getElementById('quiz-progress-label');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items');
+    const reviseBox = document.getElementById('revise-list');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items"></ul>';
+      document.getElementById('revise-items').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start').addEventListener('click', () => {
+    document.getElementById('quiz-intro').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-intro').classList.add('active');
+  });
+
 </script>
 </body>
 </html>

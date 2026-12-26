@@ -719,7 +719,33 @@
     </div>
   </section>
 
-  <section class="panel" id="practice" role="tabpanel"></section>
+  <section class="panel" id="practice" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro">
+      <div class="kicker">Practice quiz</div>
+      <h2>Structure &amp; Properties — 27 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start">Start quiz</button>
+    </div>
+
+    <div id="quiz-play">
+      <div class="quiz-progress" id="quiz-progress-label">Question 1 of 27</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+      <div id="quiz-card-mount"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big">0 / 27</div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <div class="revise-list" id="revise-list">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart">Restart quiz</button>
+    </div>
+
+  </section>
 
 </main>
 
@@ -756,6 +782,411 @@
 
   // Load the video for whichever panel starts active (L1) as soon as the page loads.
   loadPanelVideo(document.querySelector('.panel.active'));
+
+  /* ---------- Quiz data ---------- */
+  const imgIconSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+
+// Chapter 5 Structure & Properties — practice quiz data.
+// Converted 2026-12-26 from quiz-source/08.pdf (Save My Exams O Level
+// "Structure and Properties of Materials", 27 questions, PDF order,
+// options A-D in PDF order; keys from keys.txt line 08).
+// Omitted questions: none (no equilibrium/Contact process/cryolite/
+// eutrophication/blast furnace questions in this paper).
+// Images cropped to site/images/: Q14 diamond/graphite structures
+// 5-1.jpg; Q21 AsBr3 structure 5-2.jpg; Q23 option diagrams
+// 5-3A.jpg-5-3D.jpg; Q25 option diagrams 5-4A.jpg-5-4D.jpg
+// (5-4B.jpg also contains the silicon/oxygen key).
+// KEY FIXES (Bernard-approved 2026-12-26): Q1 form key D and Q7
+// form key C corrected to B in both — equal masses burning
+// completely to equal masses of CO₂ as the only product is the
+// statement showing diamond/graphite are forms of carbon;
+// conductivity is only a property difference. Q14: key A kept,
+// though D ("only covalent bonds") is also true.
+const quizData = [
+  {
+    stem: "Which statement shows that graphite and diamond are different forms of the element carbon?",
+    options: ["Both graphite and diamond have giant molecular structures.", "Complete combustion of equal masses of graphite and diamond produces equal masses of carbon dioxide and no other products.", "Graphite and diamond have different melting points.", "Graphite conducts electricity, whereas diamond does not."],
+    correct: 1,
+    explanation: "Equal masses of graphite and diamond burning completely to equal masses of carbon dioxide, with no other products, shows both contain the same mass of carbon and nothing else — so both are forms of the element carbon. Giant structures, melting points and electrical conductivity are only property differences and do not prove what the substances are made of — option B.",
+    concept: "Diamond and graphite as allotropes of carbon"
+  },
+  {
+    stem: "Which is a compound?",
+    options: ["air", "carbon", "oxygen", "steam"],
+    correct: 3,
+    explanation: "A compound contains atoms of different elements chemically combined. Steam is water, H₂O, containing hydrogen and oxygen. Air is a mixture, while carbon and oxygen are elements — option D.",
+    concept: "Identifying a compound"
+  },
+  {
+    stem: "Which statement about graphite is not correct?",
+    options: ["It burns to form carbon dioxide.", "It is a carbon compound.", "It is a giant molecular substance.", "It is used as a lubricant."],
+    correct: 1,
+    explanation: "Graphite is a form of the element carbon, not a compound, because it contains only carbon atoms. It does burn in oxygen to form carbon dioxide, has a giant structure, and is used as a lubricant because its layers slide over each other — option B.",
+    concept: "Graphite as an element"
+  },
+  {
+    stem: "Which statement is not correct?",
+    options: ["Air is a mixture.", "Ammonia is a compound.", "Methane is a compound.", "Sea water is a compound."],
+    correct: 3,
+    explanation: "Sea water is a mixture of water with dissolved salts and gases, not a single compound. Air is also a mixture, while ammonia (NH₃) and methane (CH₄) are compounds — option D.",
+    concept: "Mixtures and compounds"
+  },
+  {
+    stem: "Graphite is often used as the electrodes in the electrolysis of solutions. Which particles are involved in the conduction of electricity by graphite?",
+    options: ["electrons only", "negative ions only", "positive ions and electrons", "positive ions and negative ions"],
+    correct: 0,
+    explanation: "In graphite each carbon atom forms three covalent bonds, leaving one delocalised electron per atom that is free to move through the layers. These moving electrons carry the current; graphite contains no ions — option A.",
+    concept: "Delocalised electrons in graphite"
+  },
+  {
+    stem: "Both magnesium oxide, MgO, and aluminium oxide, Al₂O₃, are solids at room temperature, 25 °C. MgO has a melting point of 2852 °C and a boiling point of 3600 °C. Al₂O₃ has a melting point of 2072 °C and a boiling point of 2880 °C. Over which temperature range will both pure compounds conduct electricity?",
+    options: ["25 to 2852 °C", "2072 to 2852 °C", "2852 to 2880 °C", "2880 to 3600 °C"],
+    correct: 2,
+    explanation: "Ionic compounds conduct electricity only when molten, when their ions are free to move. Both are liquid only above the higher melting point (2852 °C for MgO) and below the lower boiling point (2880 °C for Al₂O₃) — option C.",
+    concept: "Ionic compounds conducting when molten"
+  },
+  {
+    stem: "Which statement most clearly indicates that diamond and graphite are forms of carbon?",
+    options: ["Both are crystalline solids.", "Complete combustion of equal masses of both solids produces equal masses of carbon dioxide as the only product.", "Graphite conducts electricity whereas diamond is an insulator.", "Under suitable conditions graphite can be partially converted into diamond."],
+    correct: 1,
+    explanation: "Equal masses of both solids burning completely to equal masses of carbon dioxide as the only product shows both consist of carbon alone, in the same proportion — the clearest indication that diamond and graphite are forms of carbon. Being crystalline and differing in electrical conductivity are only property differences — option B.",
+    concept: "Evidence that diamond and graphite are forms of carbon"
+  },
+  {
+    stem: "Which substance will not conduct electricity at room temperature and pressure?",
+    options: ["dilute nitric acid", "graphite", "mercury", "sodium chloride"],
+    correct: 3,
+    explanation: "Solid sodium chloride does not conduct because its ions are held in fixed positions in the lattice and cannot move. Dilute nitric acid contains mobile ions, graphite has delocalised electrons, and mercury is a metal with mobile electrons — option D.",
+    concept: "Electrical conductivity of ionic solids"
+  },
+  {
+    stem: "Element X does not conduct electricity and has a low melting point. Which could be element X?",
+    options: ["carbon (graphite)", "iodine", "mercury", "sodium"],
+    correct: 1,
+    explanation: "Iodine is a simple molecular non-metal: weak forces between molecules give a low melting point, and it has no mobile electrons or ions to conduct electricity. Graphite, mercury and sodium all conduct electricity — option B.",
+    concept: "Properties of simple molecular elements"
+  },
+  {
+    stem: "Which of the following is not a mixture?",
+    options: ["ethanol", "petrol", "steel", "tap water"],
+    correct: 0,
+    explanation: "Ethanol is a single pure compound, C₂H₅OH. Petrol is a mixture of hydrocarbons, steel is an alloy of iron with carbon and other elements, and tap water contains dissolved substances — option A.",
+    concept: "Pure substances and mixtures"
+  },
+  {
+    stem: "Why do graphite and diamond have different physical properties?",
+    options: ["Diamond has a giant molecular structure but graphite has not.", "Diamond occurs naturally but graphite is made artificially.", "Graphite is ionic whereas diamond is covalent.", "They contain carbon atoms covalently bonded to different numbers of other carbon atoms."],
+    correct: 3,
+    explanation: "In diamond each carbon atom is bonded to four others in a rigid three-dimensional network, while in graphite each carbon atom is bonded to three others in layers. This different arrangement of the same atoms gives the different properties — option D.",
+    concept: "Structure and properties of diamond and graphite"
+  },
+  {
+    stem: "In which pair is each substance a mixture?",
+    options: ["air and water", "limewater and water", "quicklime and limewater", "sea water and air"],
+    correct: 3,
+    explanation: "Sea water is water with dissolved salts, and air is a mixture of gases, so both are mixtures. Water and quicklime (calcium oxide) are pure compounds, even though limewater is a solution — option D.",
+    concept: "Identifying mixtures"
+  },
+  {
+    stem: "Which two substances are elements with a giant molecular structure?",
+    options: ["diamond and graphite", "diamond and sand", "methane and iodine", "methane and sand"],
+    correct: 0,
+    explanation: "Diamond and graphite are both giant structures made only of carbon atoms, so they are elements. Sand (silicon dioxide) and methane are compounds, and iodine is simple molecular — option A.",
+    concept: "Giant structures of elements"
+  },
+  {
+    stem: "The diagram shows the structures of diamond and graphite. Which property do these substances have in common?",
+    image: "Structures of diamond (three-dimensional network) and graphite (layers of hexagonal rings)",
+    imageFile: "5-1.jpg",
+    options: ["They are giant structures.", "They can act as lubricants.", "They can conduct electricity.", "They contain only covalent bonds."],
+    correct: 0,
+    explanation: "Both diagrams show very large networks of carbon atoms joined by covalent bonds, so both diamond and graphite are giant structures. Only graphite acts as a lubricant and conducts electricity, because of its layers and delocalised electrons — option A.",
+    concept: "Giant structures of diamond and graphite"
+  },
+  {
+    stem: "Which substance has a giant molecular structure at room temperature?",
+    options: ["methane", "sand", "sodium chloride", "water"],
+    correct: 1,
+    explanation: "Sand is silicon dioxide, SiO₂, in which silicon and oxygen atoms are joined in a giant covalent network. Methane and water are simple molecules, and sodium chloride is a giant ionic lattice rather than a giant molecular structure — option B.",
+    concept: "Giant covalent structure of silicon dioxide"
+  },
+  {
+    stem: "Which statement about diamond and graphite is correct?",
+    options: ["Both diamond and graphite are used as abrasives.", "Diamond and graphite have different arrangements of carbon atoms.", "The carbon atoms in graphite have a different number of neutrons from those in diamond.", "The carbon atoms in both graphite and diamond have four covalent bonds."],
+    correct: 1,
+    explanation: "Diamond and graphite contain the same carbon atoms arranged differently: four bonds per atom in diamond, three bonds per atom in graphite layers. Only diamond is hard enough to be an abrasive; graphite is soft — option B.",
+    concept: "Allotropes of carbon"
+  },
+  {
+    stem: "Which statement explains why magnesium oxide has a very high melting point?",
+    options: ["Magnesium atoms and oxygen atoms are joined by strong covalent bonds.", "The crystal lattice of magnesium oxide resembles that of diamond.", "The magnesium ions are strongly attracted to the oxide ions.", "The reaction between magnesium and oxygen is strongly exothermic."],
+    correct: 2,
+    explanation: "Magnesium oxide is an ionic compound with a giant lattice. The strong electrostatic attractions between Mg²⁺ and O²⁻ ions throughout the lattice need a great deal of energy to overcome, giving a very high melting point — option C.",
+    concept: "High melting points of ionic compounds"
+  },
+  {
+    stem: "In which pair of substances does each have a giant molecular structure?",
+    options: ["diamond, iodine", "diamond, silica (sand)", "iodine, methane", "methane, silica (sand)"],
+    correct: 1,
+    explanation: "Diamond and silica (silicon dioxide) are both giant covalent structures. Iodine and methane consist of small, separate molecules held together by weak forces — option B.",
+    concept: "Giant covalent structures"
+  },
+  {
+    stem: "Which material has the highest melting point?",
+    options: ["ammonia", "methane", "sodium chloride", "water"],
+    correct: 2,
+    explanation: "Sodium chloride is a giant ionic lattice with strong attractions between Na⁺ and Cl⁻ ions, so it melts at a high temperature. Ammonia, methane and water are simple molecules with only weak forces between molecules — option C.",
+    concept: "Melting points of ionic and molecular substances"
+  },
+  {
+    stem: "The table shows some properties of diamond and graphite. For which property is the reason correct?",
+    optionsType: "table",
+    tableHead: ["Property", "Reason"],
+    options: [
+      ["diamond cuts glass", "the bonds in glass are stronger than those in diamond"],
+      ["diamond is a hard substance", "there are many ionic bonds in diamond"],
+      ["graphite is a lubricant", "there are weak bonds between graphite layers"],
+      ["graphite conducts electricity", "graphite contains freely moving ions"]
+    ],
+    correct: 2,
+    explanation: "Graphite's layers are held together only by weak forces, so they slide over each other easily, making graphite a lubricant. Diamond's bonds are covalent, not ionic, and graphite conducts because of delocalised electrons, not ions — option C.",
+    concept: "Explaining properties of diamond and graphite"
+  },
+  {
+    stem: "A molecule of arsenic bromide, AsBr₃, has the structure shown. Which properties could be correct for arsenic bromide?",
+    image: "Structure of arsenic bromide: one arsenic atom bonded to three bromine atoms",
+    imageFile: "5-2.jpg",
+    optionsType: "table",
+    tableHead: ["Melting point / °C", "Electrical conductivity at room temperature"],
+    options: [
+      ["28", "does not conduct"],
+      ["39", "conducts"],
+      ["650", "conducts"],
+      ["755", "does not conduct"]
+    ],
+    correct: 0,
+    explanation: "AsBr₃ is a simple covalent molecule, so only weak forces between molecules need to be overcome on melting, giving a low melting point. It has no mobile ions or delocalised electrons, so it does not conduct electricity — option A.",
+    concept: "Properties of simple molecular substances"
+  },
+  {
+    stem: "At which temperature does a concentrated aqueous solution of sodium chloride begin to boil?",
+    options: ["96 °C", "99 °C", "100 °C", "104 °C"],
+    correct: 3,
+    explanation: "Dissolving a solute raises the boiling point of water above 100 °C. A concentrated sodium chloride solution therefore begins to boil at about 104 °C, and the temperature rises further as water boils off — option D.",
+    concept: "Boiling point elevation by dissolved salts"
+  },
+  {
+    stem: "The symbols ○ (white circle) and ● (black circle) represent atoms of different elements. Which diagram shows a mixture of an element and a compound?",
+    optionsType: "image",
+    optionImages: ["5-3A.jpg", "5-3B.jpg", "5-3C.jpg", "5-3D.jpg"],
+    options: ["Diagram A", "Diagram B", "Diagram C", "Diagram D"],
+    correct: 2,
+    explanation: "Diagram C contains molecules of one element (pairs of white atoms) mixed with molecules of a compound (black and white atoms joined together). A shows only compound molecules, while B and D show mixtures of two elements — option C.",
+    concept: "Particle diagrams of elements, compounds and mixtures"
+  },
+  {
+    stem: "Which statement explains why sodium chloride, NaCl, has a lower melting point than magnesium oxide, MgO?",
+    options: ["Sodium chloride is covalent but magnesium oxide is ionic.", "Sodium is more reactive than magnesium.", "The attraction between Na⁺ and Cl⁻ is weaker than that between Mg²⁺ and O²⁻.", "The melting point of sodium is lower than that of magnesium."],
+    correct: 2,
+    explanation: "Both are ionic lattices, but Mg²⁺ and O²⁻ carry double charges, so the electrostatic attraction between them is much stronger than between singly charged Na⁺ and Cl⁻. More energy is needed to break up the MgO lattice, so its melting point is higher — option C.",
+    concept: "Ionic charge and melting point"
+  },
+  {
+    stem: "Which diagram represents the structure of sand, SiO₂? (Key, shown with diagram B: black circle = silicon atom, white circle = oxygen atom.)",
+    optionsType: "image",
+    optionImages: ["5-4A.jpg", "5-4B.jpg", "5-4C.jpg", "5-4D.jpg"],
+    options: ["Diagram A", "Diagram B", "Diagram C", "Diagram D"],
+    correct: 0,
+    explanation: "Sand (silicon dioxide) has a giant covalent structure in which each silicon atom is bonded to four oxygen atoms and each oxygen to two silicon atoms, as in diagram A. B shows separate O=Si=O molecules, and C and D show chains with the wrong bonding — option A.",
+    concept: "Giant covalent structure of silicon dioxide"
+  },
+  {
+    stem: "Which of the following is a compound?",
+    options: ["air", "carbon", "oxygen", "steam"],
+    correct: 3,
+    explanation: "Steam is water in the gas state, H₂O, a compound of hydrogen and oxygen chemically combined. Air is a mixture, and carbon and oxygen are elements — option D.",
+    concept: "Identifying a compound"
+  },
+  {
+    stem: "For which of the following can graphite be used?",
+    options: ["as an abrasive only", "as an abrasive and as an electrode", "as an electrode and as a lubricant", "as a lubricant only"],
+    correct: 2,
+    explanation: "Graphite conducts electricity through its delocalised electrons, so it is used for electrodes, and its layers slide over each other, so it is used as a lubricant. It is soft, so it cannot be used as an abrasive — option C.",
+    concept: "Uses of graphite"
+  }
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount');
+  const progressLabel = document.getElementById('quiz-progress-label');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items');
+    const reviseBox = document.getElementById('revise-list');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items"></ul>';
+      document.getElementById('revise-items').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start').addEventListener('click', () => {
+    document.getElementById('quiz-intro').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-intro').classList.add('active');
+  });
+
 </script>
 </body>
 </html>

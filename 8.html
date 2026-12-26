@@ -667,7 +667,33 @@
     </div>
   </section>
 
-  <section class="panel" id="practice" role="tabpanel"></section>
+  <section class="panel" id="practice" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro">
+      <div class="kicker">Practice quiz</div>
+      <h2>Acids &amp; Bases — 46 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start">Start quiz</button>
+    </div>
+
+    <div id="quiz-play">
+      <div class="quiz-progress" id="quiz-progress-label">Question 1 of 46</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+      <div id="quiz-card-mount"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big">0 / 46</div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <div class="revise-list" id="revise-list">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart">Restart quiz</button>
+    </div>
+
+  </section>
 
 </main>
 
@@ -704,6 +730,537 @@
 
   // Load the video for whichever panel starts active (L1) as soon as the page loads.
   loadPanelVideo(document.querySelector('.panel.active'));
+
+  /* ---------- Quiz data ---------- */
+  const imgIconSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+
+// Chapter 8 Acids and Bases — practice quiz data.
+// Converted 2026-12-26 from quiz-source/09.pdf (Save My Exams O Level
+// "The Characteristic Properties of Acids and Bases", 47 questions,
+// in PDF order with options A-D in PDF order). Answer keys from
+// quiz-source/keys.txt line 09, each verified against the chemistry;
+// no key discrepancies found.
+// Omitted: PDF Q12 (acid-base reaction in the blast furnace —
+// extraction of iron, per Bernard's omission list). 46 questions kept.
+// Note: PDF Q2 and Q46 are identical questions; both kept as printed.
+// Images cropped from the PDF into site/images/: Q14 copper
+// compounds diagram 8-1.jpg; Q36 pH graph options 8-2A.jpg-8-2D.jpg.
+// Other tables transcribed as text or two-column table options.
+const quizData = [
+  {
+    stem: "Which oxide is amphoteric?",
+    options: ["Al₂O₃", "CO₂", "Na₂O", "SO₂"],
+    correct: 0,
+    explanation: "Aluminium oxide reacts with both acids and alkalis to form salts, so it is amphoteric. Carbon dioxide and sulfur dioxide are acidic oxides, and sodium oxide is a basic oxide — option A.",
+    concept: "Amphoteric oxides"
+  },
+  {
+    stem: "The pH of an aqueous solution of hydrochloric acid is 2. What will be the pH of the acid after the addition of 10 g of sodium chloride?",
+    options: ["1", "2", "7", "9"],
+    correct: 1,
+    explanation: "Sodium chloride is a neutral salt and does not react with hydrochloric acid. The concentration of hydrogen ions is unchanged, so the pH stays at 2 — option B.",
+    concept: "pH unchanged by adding a neutral salt"
+  },
+  {
+    stem: "Which row correctly describes the oxides Al₂O₃, K₂O, MgO and SO₂?",
+    options: ["Al₂O₃ basic, K₂O acidic, MgO acidic, SO₂ amphoteric", "Al₂O₃ acidic, K₂O basic, MgO amphoteric, SO₂ acidic", "Al₂O₃ amphoteric, K₂O basic, MgO amphoteric, SO₂ acidic", "Al₂O₃ amphoteric, K₂O basic, MgO basic, SO₂ acidic"],
+    correct: 3,
+    explanation: "Aluminium oxide is amphoteric, reacting with both acids and alkalis. Potassium oxide and magnesium oxide are basic metal oxides, while sulfur dioxide is an acidic non-metal oxide — option D.",
+    concept: "Classifying oxides as acidic, basic or amphoteric"
+  },
+  {
+    stem: "Which pair of substances reacts to form a salt and water only?",
+    options: ["aqueous sodium chloride and aqueous silver nitrate", "aqueous sodium hydroxide and dilute ethanoic acid", "aqueous sodium carbonate and dilute sulfuric acid", "zinc and dilute hydrochloric acid"],
+    correct: 1,
+    explanation: "An alkali reacting with an acid gives a salt and water only: sodium hydroxide + ethanoic acid → sodium ethanoate + water. The carbonate also gives carbon dioxide, zinc also gives hydrogen, and the silver nitrate mixture gives a precipitate of silver chloride with no water formed — option B.",
+    concept: "Neutralisation: alkali + acid → salt + water"
+  },
+  {
+    stem: "Which reaction does not involve neutralisation?",
+    options: ["H₂SO₄(aq) + 2NH₃(aq) → (NH₄)₂SO₄(aq)", "H₂SO₄(aq) + BaCl₂(aq) → BaSO₄(s) + 2HCl(aq)", "H₂SO₄(aq) + CuO(s) → CuSO₄(aq) + H₂O(l)", "H₂SO₄(aq) + 2NaOH(aq) → Na₂SO₄(aq) + 2H₂O(l)"],
+    correct: 1,
+    explanation: "Neutralisation is an acid reacting with a base or alkali to form a salt and water (or with ammonia, a salt only). Barium chloride is a neutral salt, not a base; the reaction is precipitation of barium sulfate and the acid is regenerated as hydrochloric acid — option B.",
+    concept: "Recognising neutralisation reactions"
+  },
+  {
+    stem: "Which solution containing one mole per dm³ of the compound would have the lowest pH?",
+    options: ["ethanoic acid", "hydrochloric acid", "sodium chloride", "sodium hydrogencarbonate"],
+    correct: 1,
+    explanation: "Hydrochloric acid is a strong acid, fully ionised in water, giving a high concentration of hydrogen ions and a very low pH. Ethanoic acid is weak and only partly ionised, sodium chloride is neutral, and sodium hydrogencarbonate is alkaline — option B.",
+    concept: "Strong acids and pH"
+  },
+  {
+    stem: "Which statement about oxides is correct?",
+    options: ["A basic oxide is an oxide of a non-metal.", "Acidic oxides contain ionic bonds.", "An amphoteric oxide contains a metal.", "Basic oxides are always gases."],
+    correct: 2,
+    explanation: "Amphoteric oxides such as aluminium oxide and zinc oxide are metal oxides. Basic oxides are metal oxides (usually solids), and acidic oxides are non-metal oxides with covalent bonds — option C.",
+    concept: "Properties of acidic, basic and amphoteric oxides"
+  },
+  {
+    stem: "Which statement about amphoteric oxides is not correct?",
+    options: ["They dissolve in water.", "They are formed only by metals.", "They react with aqueous sodium hydroxide to give salts.", "They react with aqueous acids to give salts."],
+    correct: 0,
+    explanation: "Amphoteric oxides such as aluminium oxide are insoluble in water. They are metal oxides that react with both acids and alkalis to form salts — option A.",
+    concept: "Properties of amphoteric oxides"
+  },
+  {
+    stem: "The sentence describes two metals and their oxides. Metal X could be copper because its oxide is ……1…… and metal Y could be ……2…… because its oxide is amphoteric. Which words correctly complete gaps 1 and 2?",
+    optionsType: "table",
+    tableHead: ["1", "2"],
+    options: [["acidic", "aluminium"], ["basic", "aluminium"], ["acidic", "magnesium"], ["basic", "magnesium"]],
+    correct: 1,
+    explanation: "Copper(II) oxide is a basic oxide, reacting with acids to form salts. Aluminium oxide is amphoteric, whereas magnesium oxide is basic — option B.",
+    concept: "Basic and amphoteric metal oxides"
+  },
+  {
+    stem: "When the product of a reaction between two gases is added to water, a solution of pH 7 is formed. Which could be these gases?",
+    options: ["hydrogen and chlorine", "hydrogen and nitrogen", "hydrogen and oxygen", "oxygen and carbon monoxide"],
+    correct: 2,
+    explanation: "Hydrogen burns in oxygen to form water, which is neutral with pH 7. Hydrogen and chlorine form hydrogen chloride, which gives an acidic solution; the other pairs do not give a neutral product — option C.",
+    concept: "Formation of neutral water from hydrogen and oxygen"
+  },
+  {
+    stem: "A sample of air was bubbled into water. The pH of the water slowly changed from 7 to 6. Which gas in the sample caused this change?",
+    options: ["carbon dioxide", "carbon monoxide", "nitrogen", "oxygen"],
+    correct: 0,
+    explanation: "Carbon dioxide dissolves in water to form carbonic acid, a weak acid, lowering the pH slightly below 7. Carbon monoxide, nitrogen and oxygen are neutral gases that do not affect the pH — option A.",
+    concept: "Carbon dioxide forming a weak acid in water"
+  },
+  {
+    stem: "What is a property of the hydroxide, OH⁻, ion?",
+    options: ["It combines with hydrogen to form water.", "It is present in water.", "It readily breaks down into hydrogen ions and oxide ions.", "It travels to the cathode in electrolysis of an aqueous solution."],
+    correct: 1,
+    explanation: "Water is slightly ionised into hydrogen ions and hydroxide ions, so OH⁻ is present in pure water. It combines with hydrogen ions (not hydrogen) to form water, and as a negative ion it travels to the anode, not the cathode, during electrolysis — option B.",
+    concept: "Hydroxide ions in water"
+  },
+  {
+    stem: "The diagram shows some reactions of copper compounds. Which change is made by adding an acid?",
+    image: "Scheme: malachite CuCO₃ converts by change A to copper(II) oxide CuO, and by change D to copper(II) sulfate CuSO₄; copper(II) oxide converts by change B to copper Cu, and copper(II) sulfate by change C to copper Cu",
+    imageFile: "8-1.jpg",
+    options: ["A", "B", "C", "D"],
+    correct: 3,
+    explanation: "Adding dilute sulfuric acid to copper(II) carbonate (malachite) gives copper(II) sulfate, water and carbon dioxide — change D. Change A is thermal decomposition, and B and C are reductions to copper metal — option D.",
+    concept: "Carbonate + acid → salt + water + carbon dioxide"
+  },
+  {
+    stem: "Which calcium compound does not increase the pH of acidic soils?",
+    options: ["calcium carbonate", "calcium hydroxide", "calcium oxide", "calcium sulfate"],
+    correct: 3,
+    explanation: "Calcium carbonate, calcium hydroxide and calcium oxide are all bases that neutralise soil acidity. Calcium sulfate is a neutral salt and does not react with the acid in the soil — option D.",
+    concept: "Treating acidic soil with bases"
+  },
+  {
+    stem: "An excess of calcium hydroxide is added to an acidic soil. What happens to the pH of the soil?",
+    optionsType: "table",
+    tableHead: ["change in pH", "final pH"],
+    options: [["decrease", "5"], ["decrease", "7"], ["increase", "7"], ["increase", "10"]],
+    correct: 3,
+    explanation: "Calcium hydroxide is an alkali that neutralises the acidic soil, so the pH increases. Because it is in excess, the soil becomes alkaline with a pH above 7, such as 10 — option D.",
+    concept: "Excess alkali making soil alkaline"
+  },
+  {
+    stem: "Which substances react together to give hydrogen?",
+    options: ["calcium oxide and water", "copper and dilute sulfuric acid", "copper and steam", "magnesium and steam"],
+    correct: 3,
+    explanation: "Magnesium reacts with steam to form magnesium oxide and hydrogen. Copper is too unreactive to react with dilute acid or steam, and calcium oxide with water gives calcium hydroxide with no gas — option D.",
+    concept: "Reactive metals with steam giving hydrogen"
+  },
+  {
+    stem: "An alloy of copper and zinc is added to an excess of dilute hydrochloric acid. Which observations are correct?",
+    optionsType: "table",
+    tableHead: ["residue", "filtrate"],
+    options: [["grey", "blue solution"], ["none", "blue solution"], ["none", "colourless solution"], ["red-brown", "colourless solution"]],
+    correct: 3,
+    explanation: "Zinc reacts with dilute hydrochloric acid to form colourless zinc chloride solution and hydrogen. Copper does not react with dilute acid, so it remains as a red-brown residue — option D.",
+    concept: "Zinc reacting with acid, copper unreactive"
+  },
+  {
+    stem: "Apparatus is used to measure the volume of hydrogen given off when an excess of dilute hydrochloric acid is added to powdered metal, at room temperature and pressure. The experiment is carried out three times, using the same mass of powder each time but with different powders: pure magnesium, pure zinc, and a mixture of magnesium and zinc. Which powder gives the greatest volume of hydrogen and which the least volume?",
+    optionsType: "table",
+    tableHead: ["greatest volume of H₂", "least volume of H₂"],
+    options: [["magnesium", "zinc"], ["magnesium", "the mixture"], ["zinc", "magnesium"], ["zinc", "the mixture"]],
+    correct: 0,
+    explanation: "One mole of either metal produces one mole of hydrogen, but magnesium has a much smaller relative atomic mass (24) than zinc (65), so the same mass of magnesium contains more moles and gives more hydrogen. Pure zinc gives the least, and the mixture is in between — option A.",
+    concept: "Moles of metal and volume of hydrogen produced"
+  },
+  {
+    stem: "Sodium hydroxide solution was added to dilute hydrochloric acid. The pH of the solution in the flask was measured at intervals until no further change of pH took place. What would be the pH change in this reaction?",
+    options: ["decrease to 1", "decrease to 7", "increase to 7", "increase to 12"],
+    correct: 3,
+    explanation: "The flask starts with acid at low pH. Adding sodium hydroxide neutralises the acid and the pH rises; since alkali is added until the pH stops changing, it ends up in excess, giving an alkaline solution around pH 12 — option D.",
+    concept: "pH change when alkali is added to acid"
+  },
+  {
+    stem: "Which mixture would react with dilute sulfuric acid to form two different gases?",
+    options: ["copper and magnesium carbonate", "copper(II) carbonate and magnesium", "copper(II) carbonate and magnesium oxide", "copper(II) oxide and magnesium"],
+    correct: 1,
+    explanation: "Copper(II) carbonate reacts with acid to give carbon dioxide, and magnesium reacts with acid to give hydrogen, so two gases are formed. Copper does not react with dilute acid, and the oxides give only water — option B.",
+    concept: "Acid reactions producing hydrogen and carbon dioxide"
+  },
+  {
+    stem: "Which compound in a 1 mol/dm³ solution has the lowest pH value?",
+    options: ["ethanoic acid", "hydrogen chloride", "sodium chloride", "sodium hydroxide"],
+    correct: 1,
+    explanation: "Hydrogen chloride dissolves to form hydrochloric acid, a strong acid that is fully ionised, giving the lowest pH. Ethanoic acid is weak, sodium chloride is neutral and sodium hydroxide is alkaline — option B.",
+    concept: "Strong acids and lowest pH"
+  },
+  {
+    stem: "Which equation represents the reaction between hydrochloric acid and sodium hydroxide?",
+    options: ["Cl⁻ + Na⁺ → NaCl", "2H⁺ + O²⁻ → H₂O", "½O₂ + H₂ → H₂O", "H⁺ + OH⁻ → H₂O"],
+    correct: 3,
+    explanation: "Neutralisation is essentially hydrogen ions from the acid combining with hydroxide ions from the alkali to form water: H⁺ + OH⁻ → H₂O. The sodium and chloride ions are spectator ions — option D.",
+    concept: "Ionic equation for neutralisation"
+  },
+  {
+    stem: "The following statements about dilute sulfuric acid are all correct. Which two statements confirm the acidic nature of the solution?",
+    list: ["A white precipitate is formed when aqueous barium chloride is added.", "The solution turns anhydrous copper(II) sulfate from white to blue.", "Addition of Universal Indicator shows that the solution has a pH value of less than 7.0.", "The solution reacts with copper(II) oxide, forming a blue solution."],
+    options: ["1 and 2", "1 and 3", "2 and 4", "3 and 4"],
+    correct: 3,
+    explanation: "A pH below 7 and reacting with a basic oxide to form a salt are properties of acids. Statement 1 tests for sulfate ions and statement 2 tests for water; neither confirms acidity — option D.",
+    concept: "Tests confirming acidic nature"
+  },
+  {
+    stem: "Which element will burn in oxygen to form an acidic oxide?",
+    options: ["calcium", "carbon", "iron", "magnesium"],
+    correct: 1,
+    explanation: "Carbon is a non-metal and burns to form carbon dioxide, an acidic oxide. Calcium, iron and magnesium are metals forming basic oxides — option B.",
+    concept: "Non-metal oxides are acidic"
+  },
+  {
+    stem: "Different solids were added to separate portions of warm dilute sulfuric acid. For which solid is the observation correct?",
+    optionsType: "table",
+    tableHead: ["solid", "observation"],
+    options: [["ammonium sulfate", "alkaline gas produced"], ["copper", "gas evolved ignited with a pop"], ["magnesium oxide", "solid dissolved with no effervescence"], ["zinc carbonate", "gas evolved relights glowing splint"]],
+    correct: 2,
+    explanation: "Magnesium oxide is a base that neutralises the acid, dissolving to form magnesium sulfate and water with no gas. Copper does not react, zinc carbonate gives carbon dioxide (which does not relight a splint), and ammonium sulfate with acid gives no ammonia — option C.",
+    concept: "Observations of acid reactions"
+  },
+  {
+    stem: "One mole of compound X gives three moles of ions in aqueous solution. X reacts with ammonium carbonate to give an acidic gas. What is compound X?",
+    options: ["calcium hydroxide", "ethanoic acid", "sodium hydroxide", "sulfuric acid"],
+    correct: 3,
+    explanation: "Sulfuric acid ionises to give two hydrogen ions and one sulfate ion — three moles of ions per mole. As an acid it reacts with a carbonate to give carbon dioxide, an acidic gas. The hydroxides would give ammonia, an alkaline gas — option D.",
+    concept: "Ions from sulfuric acid and reaction with carbonates"
+  },
+  {
+    stem: "Why is ethanoic acid described as a weak acid?",
+    options: ["It is only slightly ionised in water.", "It is a poor conductor of electricity.", "It is an organic acid.", "It reacts only with very reactive metals."],
+    correct: 0,
+    explanation: "A weak acid is one that only partially ionises in aqueous solution, so most ethanoic acid molecules remain un-ionised and the hydrogen ion concentration is low. Poor conductivity is a consequence, not the definition — option A.",
+    concept: "Definition of a weak acid"
+  },
+  {
+    stem: "Which pair of substances produce a precipitate when their aqueous solutions are mixed?",
+    options: ["barium nitrate, silver nitrate", "sodium chloride, barium nitrate", "sodium nitrate, barium chloride", "sodium sulfate, barium chloride"],
+    correct: 3,
+    explanation: "Barium ions and sulfate ions combine to form insoluble barium sulfate, seen as a white precipitate. All the other combinations give soluble salts only — option D.",
+    concept: "Precipitation of barium sulfate"
+  },
+  {
+    stem: "Sodium, aluminium and sulfur are in the same period of the Periodic Table. Which trend in types of oxide occurs across this period, from left to right?",
+    options: ["acidic, amphoteric, basic", "amphoteric, basic, acidic", "basic, acidic, amphoteric", "basic, amphoteric, acidic"],
+    correct: 3,
+    explanation: "Sodium oxide is basic, aluminium oxide is amphoteric and sulfur dioxide is acidic. Across a period, oxides change from basic through amphoteric to acidic — option D.",
+    concept: "Trend in oxide character across a period"
+  },
+  {
+    stem: "Substance X conducts electricity when in the solid state. X reacts with hydrochloric acid. Which substance could X be?",
+    options: ["copper(II) oxide", "silicon(IV) oxide", "sodium chloride", "zinc"],
+    correct: 3,
+    explanation: "Only a metal conducts electricity as a solid, and zinc also reacts with hydrochloric acid to give hydrogen. The oxides and sodium chloride do not conduct when solid — option D.",
+    concept: "Metals conducting and reacting with acids"
+  },
+  {
+    stem: "Which of the following is a reaction of dilute sodium hydroxide?",
+    options: ["It reacts with ammonium chloride to produce ammonia.", "It reacts with calcium carbonate to produce carbon dioxide.", "It reacts with copper(II) oxide to produce water.", "It reacts with Universal Indicator solution turning it red."],
+    correct: 0,
+    explanation: "Alkalis react with ammonium salts on warming to release ammonia gas. Sodium hydroxide does not react with carbonates or basic oxides, and it turns Universal Indicator blue or purple, not red — option A.",
+    concept: "Alkali + ammonium salt → ammonia"
+  },
+  {
+    stem: "Which substance does not produce copper(II) sulfate when added to dilute sulfuric acid?",
+    options: ["copper", "copper(II) carbonate", "copper(II) hydroxide", "copper(II) oxide"],
+    correct: 0,
+    explanation: "Copper is below hydrogen in the reactivity series and does not react with dilute sulfuric acid. Copper(II) carbonate, hydroxide and oxide are all bases that neutralise the acid to form copper(II) sulfate — option A.",
+    concept: "Copper unreactive with dilute acids"
+  },
+  {
+    stem: "Which ionic equation represents the neutralisation of aqueous sodium hydroxide with dilute nitric acid?",
+    options: ["H⁺ + OH⁻ → H₂O", "Na⁺ + NO₃⁻ → NaNO₃", "Na⁺ + HNO₃ → NaNO₃ + H⁺", "NaOH + H⁺ → Na⁺ + H₂O"],
+    correct: 0,
+    explanation: "In any neutralisation between a strong acid and a strong alkali, the only reaction is hydrogen ions combining with hydroxide ions to form water. Sodium and nitrate ions are spectators — option A.",
+    concept: "Ionic equation for neutralisation"
+  },
+  {
+    stem: "Methyl orange is red below about pH 3.5 and yellow above it; methyl red is red below about pH 5.5 and yellow above it. Four solutions have pH values: W = 2, X = 3, Y = 5, Z = 6. In which solutions will both indicators be yellow?",
+    options: ["W and X", "X and Y", "Y and Z", "Z only"],
+    correct: 3,
+    explanation: "Methyl orange is yellow from pH 4 upwards, but methyl red only becomes yellow at pH 6. Only solution Z, at pH 6, is alkaline enough for both indicators to be yellow — option D.",
+    concept: "Indicator colours at different pH values"
+  },
+  {
+    stem: "Which graph shows the changes in pH as an excess of hydrochloric acid is added to aqueous sodium hydroxide?",
+    optionsType: "image",
+    optionImages: ["8-2A.jpg", "8-2B.jpg", "8-2C.jpg", "8-2D.jpg"],
+    options: ["Graph A", "Graph B", "Graph C", "Graph D"],
+    correct: 3,
+    explanation: "The solution starts alkaline at high pH. As acid is added the pH falls slowly, drops sharply through 7 at neutralisation, then levels off at a low pH because the acid is in excess — option D.",
+    concept: "pH curve for acid added to alkali"
+  },
+  {
+    stem: "Which statement does not describe a property of a weak acid in solution?",
+    options: ["It forms a salt with sodium hydroxide.", "It has a pH of between 8 and 9.", "It is only partly dissociated into ions.", "It reacts with sodium carbonate to give off carbon dioxide."],
+    correct: 1,
+    explanation: "All acids have pH below 7; pH 8 to 9 would be alkaline. A weak acid is partly dissociated but still shows typical acid reactions with alkalis and carbonates — option B.",
+    concept: "Properties of weak acids"
+  },
+  {
+    stem: "Which products are formed when dilute hydrochloric acid reacts with the substances shown in the table?",
+    optionsType: "table",
+    tableHead: ["substance", "products"],
+    options: [["iron", "iron(II) chloride + hydrogen only"], ["iron(II) carbonate", "iron(II) chloride + carbon dioxide gas only"], ["iron(II) oxide", "iron(II) chloride + oxygen gas only"], ["iron(II) sulfate", "iron(II) chloride + sulfur dioxide only"]],
+    correct: 0,
+    explanation: "Iron reacts with dilute hydrochloric acid to give iron(II) chloride and hydrogen only. The carbonate would also give water, the oxide gives water (not oxygen), and iron(II) sulfate does not react in this way — option A.",
+    concept: "Products of acid reactions with iron compounds"
+  },
+  {
+    stem: "Which process does not result in the formation of both carbon dioxide and water?",
+    options: ["addition of a dilute acid to a carbonate", "burning ethanol", "burning methane", "heating crystals of hydrated sodium carbonate"],
+    correct: 3,
+    explanation: "Heating hydrated sodium carbonate only drives off the water of crystallisation; no carbon dioxide is formed. Acid with a carbonate gives carbon dioxide and water, and burning ethanol or methane gives carbon dioxide and water — option D.",
+    concept: "Processes forming carbon dioxide and water"
+  },
+  {
+    stem: "Three indicators: methyl orange changes from red to yellow at pH 4.0; bromothymol blue changes from yellow to blue at pH 6.5; phenolphthalein changes from colourless to pink at pH 9.0. If equal volumes of these three indicators were mixed, which colour would be observed at pH 5?",
+    options: ["blue", "green", "orange", "yellow"],
+    correct: 3,
+    explanation: "At pH 5, methyl orange is above its change point so it is yellow, bromothymol blue is below its change point so it is also yellow, and phenolphthalein is colourless. Yellow plus yellow gives yellow — option D.",
+    concept: "Mixed indicator colours"
+  },
+  {
+    stem: "Three indicators: thymol blue is red at pH 1, changes at pH 3, and is yellow at pH 12; congo red is blue at pH 1, changes at pH 5, and is red at pH 12; phenolphthalein is colourless at pH 1, changes at pH 10, and is red at pH 12. Which colours would be obtained when each indicator was added separately to pure water?",
+    options: ["thymol blue red, congo red blue, phenolphthalein red", "thymol blue yellow, congo red blue, phenolphthalein colourless", "thymol blue yellow, congo red blue, phenolphthalein red", "thymol blue yellow, congo red red, phenolphthalein colourless"],
+    correct: 3,
+    explanation: "Pure water has pH 7. Thymol blue is past its change point of pH 3, so it is yellow; congo red is past pH 5, so it is red; phenolphthalein has not reached pH 10, so it stays colourless — option D.",
+    concept: "Indicator colours in pure water"
+  },
+  {
+    stem: "From which reaction is a gas produced?",
+    options: ["adding calcium to water", "adding dilute hydrochloric acid to silver", "adding dilute sulfuric acid to copper", "electrolysing aqueous copper(II) sulfate, using copper electrodes"],
+    correct: 0,
+    explanation: "Calcium reacts with water to form calcium hydroxide and hydrogen gas. Silver and copper do not react with dilute acids, and electrolysis of copper(II) sulfate with copper electrodes transfers copper without producing gas — option A.",
+    concept: "Calcium reacting with water to give hydrogen"
+  },
+  {
+    stem: "The following equations represent reactions of dilute sulfuric acid. Which reaction is not 'typical' of a dilute acid?",
+    options: ["2KOH(aq) + H₂SO₄(aq) → K₂SO₄(aq) + 2H₂O(l)", "CuO(s) + H₂SO₄(aq) → CuSO₄(aq) + H₂O(l)", "Pb(NO₃)₂(aq) + H₂SO₄(aq) → PbSO₄(s) + 2HNO₃(aq)", "ZnCO₃(s) + H₂SO₄(aq) → ZnSO₄(aq) + CO₂(g) + H₂O(l)"],
+    correct: 2,
+    explanation: "Typical acid reactions are with alkalis, bases and carbonates. The lead nitrate reaction is precipitation of insoluble lead(II) sulfate, in which the acid is effectively regenerated as nitric acid — option C.",
+    concept: "Typical reactions of dilute acids"
+  },
+  {
+    stem: "A black powder is burned in air. The gas produced dissolves in water to form solution R. The pH of R is close to 7. The gas is readily absorbed in aqueous sodium hydroxide. What type of substance is present in solution R?",
+    options: ["strong acid", "strong base", "weak acid", "weak base"],
+    correct: 2,
+    explanation: "The black powder is carbon, burning to form carbon dioxide. Carbon dioxide dissolves in water to form carbonic acid, a weak acid with pH just below 7, and it is absorbed by sodium hydroxide in a neutralisation reaction — option C.",
+    concept: "Carbon dioxide forming a weak acid"
+  },
+  {
+    stem: "Which reaction will not occur using cold, dilute sulfuric acid?",
+    options: ["formation of copper(II) sulfate from copper(II) oxide", "formation of copper(II) sulfate from copper", "formation of hydrogen from magnesium metal", "formation of carbon dioxide from sodium carbonate"],
+    correct: 1,
+    explanation: "Copper is below hydrogen in the reactivity series, so it does not react with cold dilute sulfuric acid. The oxide, magnesium and sodium carbonate all react as expected for a dilute acid — option B.",
+    concept: "Copper unreactive with dilute sulfuric acid"
+  },
+  {
+    stem: "The pH of an aqueous solution of hydrochloric acid is 2. What will be the pH of the acid after the addition of 10 g of sodium chloride?",
+    options: ["1", "2", "7", "9"],
+    correct: 1,
+    explanation: "Sodium chloride is a neutral salt and does not react with hydrochloric acid. The concentration of hydrogen ions is unchanged, so the pH stays at 2 — option B.",
+    concept: "pH unchanged by adding a neutral salt"
+  },
+  {
+    stem: "Aluminium sulfate is used in water treatment. Aqueous aluminium sulfate is acidic. The table shows the results of tests on four different samples of treated water. To which sample had an excess of aluminium sulfate been added?",
+    optionsType: "table",
+    tableHead: ["pH of sample", "reaction with an excess of aqueous ammonia"],
+    options: [["3", "white precipitate"], ["3", "no reaction"], ["7", "no reaction"], ["11", "white precipitate"]],
+    correct: 0,
+    explanation: "Excess aluminium sulfate makes the water acidic, giving a low pH such as 3, and the aluminium ions react with aqueous ammonia to form a white precipitate of aluminium hydroxide. A sample with no precipitate contains no aluminium ions — option A.",
+    concept: "Testing for excess aluminium sulfate in treated water"
+  }
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount');
+  const progressLabel = document.getElementById('quiz-progress-label');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items');
+    const reviseBox = document.getElementById('revise-list');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items"></ul>';
+      document.getElementById('revise-items').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start').addEventListener('click', () => {
+    document.getElementById('quiz-intro').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-intro').classList.add('active');
+  });
+
 </script>
 </body>
 </html>

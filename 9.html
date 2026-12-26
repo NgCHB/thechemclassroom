@@ -640,7 +640,33 @@
     </div>
   </section>
 
-  <section class="panel" id="practice" role="tabpanel"></section>
+  <section class="panel" id="practice" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro">
+      <div class="kicker">Practice quiz</div>
+      <h2>Salt Preparation — 35 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start">Start quiz</button>
+    </div>
+
+    <div id="quiz-play">
+      <div class="quiz-progress" id="quiz-progress-label">Question 1 of 35</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+      <div id="quiz-card-mount"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big">0 / 35</div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <div class="revise-list" id="revise-list">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart">Restart quiz</button>
+    </div>
+
+  </section>
 
 </main>
 
@@ -677,6 +703,451 @@
 
   // Load the video for whichever panel starts active (L1) as soon as the page loads.
   loadPanelVideo(document.querySelector('.panel.active'));
+
+  /* ---------- Quiz data ---------- */
+  const imgIconSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+
+// Chapter 9 Salts — practice quiz data.
+// Converted 2026-12-26 from quiz-source/10.pdf (Save My Exams O Level
+// "Preparation of Salts" question paper, 35 questions, in PDF order with
+// options A-D in PDF order). Answer keys from quiz-source/keys.txt line 10;
+// every key verified against the chemistry — no discrepancies.
+// No questions omitted (none on the excluded topics).
+// Diagram image cropped from the PDF into site/images/:
+// Q6 diffusion tube 9-1.jpg. Tables are transcribed as text, list or
+// two-column table options. "Sulfur/sulfate" spelling used consistently.
+const quizData = [
+  {
+    stem: "Group I metals form compounds with Group VII halogens. The compounds formed are ……1…… in water and contain ……2…… bonds. Which words correctly complete gaps 1 and 2?",
+    optionsType: "table",
+    tableHead: ["1", "2"],
+    options: [["insoluble", "covalent"], ["insoluble", "ionic"], ["soluble", "covalent"], ["soluble", "ionic"]],
+    correct: 3,
+    explanation: "A Group I metal transfers its outer electron to a halogen atom, forming an ionic compound such as sodium chloride. Group I halides dissolve in water, so gap 1 is soluble and gap 2 is ionic — option D.",
+    concept: "Properties of Group I halides"
+  },
+  {
+    stem: "Which pair of substances can be used to prepare a sample of lead(II) chloride when added to water and mixed?",
+    options: ["lead and sodium chloride", "lead(II) nitrate and sodium chloride", "lead(II) carbonate and sodium chloride", "lead and hydrochloric acid"],
+    correct: 1,
+    explanation: "Lead(II) chloride is insoluble, so it is made by precipitation: mix two soluble solutions containing Pb²⁺ and Cl⁻ ions. Lead(II) nitrate and sodium chloride are both soluble, and lead(II) chloride precipitates on mixing. Lead metal does not react with sodium chloride, lead(II) carbonate is insoluble, and lead with hydrochloric acid is coated by insoluble lead(II) chloride which stops the reaction — option B.",
+    concept: "Preparing an insoluble salt by precipitation"
+  },
+  {
+    stem: "The table shows the results of two reactions of an aqueous solution of a salt. What is the name of the salt?",
+    list: ["excess aqueous sodium hydroxide → white precipitate", "dilute nitric acid and aqueous silver nitrate → yellow precipitate"],
+    options: ["calcium chloride", "calcium iodide", "zinc nitrate", "zinc sulfate"],
+    correct: 1,
+    explanation: "A yellow precipitate with acidified silver nitrate shows iodide ions are present, forming silver iodide. The white precipitate with excess sodium hydroxide that does not dissolve is calcium hydroxide; zinc hydroxide would dissolve in excess alkali. So the salt is calcium iodide — option B.",
+    concept: "Identifying a salt from qualitative tests"
+  },
+  {
+    stem: "Which substance is insoluble in water?",
+    options: ["ammonium carbonate", "ammonium nitrate", "calcium carbonate", "calcium nitrate"],
+    correct: 2,
+    explanation: "All ammonium salts and all nitrates are soluble in water. Most carbonates are insoluble except those of Group I metals and ammonium, so calcium carbonate is insoluble — option C.",
+    concept: "Solubility rules for carbonates"
+  },
+  {
+    stem: "Which process is used in the preparation of soluble salts?",
+    options: ["electrolysis", "evaporation", "melting", "precipitation"],
+    correct: 1,
+    explanation: "A soluble salt is obtained from its solution by evaporating some of the water until the solution is saturated, then leaving it to crystallise. Precipitation is used for insoluble salts, and electrolysis and melting play no part in salt preparation — option B.",
+    concept: "Obtaining a soluble salt by evaporation and crystallisation"
+  },
+  {
+    stem: "Ethylamine gas, C₂H₅NH₂, and hydrogen chloride gas, HCl, react together to form a white solid, ethylamine hydrochloride. At which position in the tube would a ring of solid white ethylamine hydrochloride form?",
+    image: "Horizontal tube with cotton wool soaked in ethylamine solution at the left end and cotton wool soaked in hydrochloric acid at the right end; positions A, B, C and D marked in order across the middle of the tube, A nearest the ethylamine end",
+    imageFile: "9-1.jpg",
+    options: ["Position A", "Position B", "Position C", "Position D"],
+    correct: 0,
+    explanation: "The two gases diffuse towards each other and react where they meet. Hydrogen chloride (Mr 36.5) is lighter than ethylamine (Mr 45), so it diffuses faster and travels further along the tube. The gases therefore meet closer to the ethylamine end, at position A — option A.",
+    concept: "Diffusion rates and relative molecular mass"
+  },
+  {
+    stem: "What is the correct sequence for obtaining pure salt from a mixture of sand and salt?",
+    options: ["add water, evaporate", "add water, filter", "add water, filter, evaporate", "filter, add water, evaporate"],
+    correct: 2,
+    explanation: "Add water so the salt dissolves but the sand does not, filter to remove the sand, then evaporate the filtrate to obtain the salt crystals. Filtering before adding water separates nothing, and evaporating without filtering leaves the sand mixed with the salt — option C.",
+    concept: "Separating sand and salt"
+  },
+  {
+    stem: "To which substance is dilute sulfuric acid added to prepare lead(II) sulfate?",
+    options: ["aqueous lead(II) nitrate", "lead foil", "powdered lead(II) carbonate", "powdered lead(II) oxide"],
+    correct: 0,
+    explanation: "Lead(II) sulfate is insoluble, so it must be made by precipitation from soluble lead(II) nitrate solution and dilute sulfuric acid. With lead, lead(II) carbonate or lead(II) oxide, the insoluble lead(II) sulfate formed coats the solid and stops further reaction — option A.",
+    concept: "Preparing lead(II) sulfate by precipitation"
+  },
+  {
+    stem: "The table shows the solubility of some compounds of metal Q in cold water. What is metal Q?",
+    list: ["carbonate — insoluble", "chloride — soluble", "sulfate — insoluble"],
+    options: ["barium", "lead", "magnesium", "sodium"],
+    correct: 0,
+    explanation: "Barium carbonate and barium sulfate are insoluble, but barium chloride is soluble, matching the table. Lead(II) chloride is insoluble in cold water, magnesium sulfate is soluble, and all sodium compounds listed would be soluble — option A.",
+    concept: "Identifying a metal from solubility data"
+  },
+  {
+    stem: "An aqueous solution of a compound X reacts with the following. What is the identity of X?",
+    list: ["aqueous zinc chloride to form a white precipitate which dissolves when X is in excess", "aluminium sulfate solution to form a white precipitate which is insoluble when X is in excess"],
+    options: ["ammonia", "barium chloride", "silver nitrate", "sodium hydroxide"],
+    correct: 0,
+    explanation: "Aqueous ammonia precipitates zinc hydroxide, which dissolves in excess ammonia, and aluminium hydroxide, which does not dissolve in excess ammonia. Sodium hydroxide would dissolve both precipitates in excess, while barium chloride and silver nitrate would not give this pattern — option A.",
+    concept: "Tests with aqueous ammonia"
+  },
+  {
+    stem: "Which reagent is added to aqueous potassium chloride to prepare lead chloride?",
+    options: ["aqueous lead nitrate", "lead", "lead carbonate", "lead sulfate"],
+    correct: 0,
+    explanation: "Lead(II) chloride is insoluble and is prepared by precipitation, so a soluble lead compound is needed to supply Pb²⁺ ions to react with the chloride ions. Only aqueous lead nitrate is soluble; lead, lead carbonate and lead sulfate are insoluble and do not react — option A.",
+    concept: "Precipitation of lead(II) chloride"
+  },
+  {
+    stem: "Which compound is insoluble in water?",
+    options: ["lead sulfate", "silver nitrate", "sodium carbonate", "zinc chloride"],
+    correct: 0,
+    explanation: "Most sulfates are soluble, but lead(II) sulfate (like barium sulfate and calcium sulfate) is an exception and is insoluble. All nitrates, sodium carbonate and zinc chloride are soluble — option A.",
+    concept: "Insoluble sulfates"
+  },
+  {
+    stem: "Salts containing which of the following anions are always soluble in water?",
+    options: ["carbonates", "chlorides", "nitrates", "sulfates"],
+    correct: 2,
+    explanation: "All nitrates are soluble in water, without exception. Some carbonates, chlorides (silver chloride, lead(II) chloride) and sulfates (barium, lead(II) and calcium sulfates) are insoluble — option C.",
+    concept: "All nitrates are soluble"
+  },
+  {
+    stem: "Which acid and base react together to produce an insoluble salt?",
+    options: ["hydrochloric acid and sodium hydroxide", "nitric acid and calcium oxide", "sulfuric acid and barium hydroxide", "sulfuric acid and zinc oxide"],
+    correct: 2,
+    explanation: "Sulfuric acid with barium hydroxide forms barium sulfate, which is insoluble, plus water. The other reactions form sodium chloride, calcium nitrate and zinc sulfate, all of which are soluble salts — option C.",
+    concept: "Forming an insoluble salt from an acid and a base"
+  },
+  {
+    stem: "Which substance would not be used for preparing a pure sample of crystalline magnesium sulfate by reaction with dilute sulfuric acid?",
+    options: ["magnesium carbonate", "magnesium hydroxide", "magnesium nitrate", "magnesium oxide"],
+    correct: 2,
+    explanation: "Magnesium carbonate, hydroxide and oxide are bases that react with dilute sulfuric acid to form magnesium sulfate; excess solid can be filtered off. Magnesium nitrate is already a soluble salt and does not react with the acid to give pure magnesium sulfate — option C.",
+    concept: "Preparing magnesium sulfate from a base and acid"
+  },
+  {
+    stem: "Which pair of compounds could be used in the preparation of calcium sulfate?",
+    options: ["calcium carbonate and sodium sulfate", "calcium chloride and ammonium sulfate", "calcium hydroxide and barium sulfate", "calcium nitrate and lead(II) sulfate"],
+    correct: 1,
+    explanation: "Calcium sulfate is sparingly soluble, so it is prepared by precipitation from two soluble solutions containing Ca²⁺ and SO₄²⁻ ions. Calcium chloride and ammonium sulfate are both soluble and give a precipitate of calcium sulfate. In the other pairs at least one compound is insoluble, so the ions are not free in solution — option B.",
+    concept: "Preparing calcium sulfate by precipitation"
+  },
+  {
+    stem: "A student mixed together aqueous solutions of Y and Z. A white precipitate formed. Which could not be solutions Y and Z?",
+    optionsType: "table",
+    tableHead: ["solution Y", "solution Z"],
+    options: [["hydrochloric acid", "silver nitrate"], ["hydrochloric acid", "sodium nitrate"], ["sodium chloride", "lead(II) nitrate"], ["sodium chloride", "silver nitrate"]],
+    correct: 1,
+    explanation: "Hydrochloric acid with silver nitrate precipitates silver chloride, sodium chloride with lead(II) nitrate precipitates lead(II) chloride, and sodium chloride with silver nitrate precipitates silver chloride — all white. Hydrochloric acid and sodium nitrate form only soluble sodium chloride and nitric acid, so no precipitate forms — option B.",
+    concept: "Precipitation reactions of chlorides"
+  },
+  {
+    stem: "Which metal has a soluble carbonate, chloride and sulfate?",
+    options: ["barium", "calcium", "copper", "potassium"],
+    correct: 3,
+    explanation: "All potassium compounds are soluble, including its carbonate, chloride and sulfate. Barium carbonate and sulfate, calcium carbonate, and copper(II) carbonate are insoluble — option D.",
+    concept: "Solubility of Group I compounds"
+  },
+  {
+    stem: "Solid Y is insoluble in water. It gives off a gas when heated and also when reacted with dilute sulfuric acid. What is Y?",
+    options: ["copper(II) carbonate", "sodium carbonate", "sodium nitrate", "zinc oxide"],
+    correct: 0,
+    explanation: "Copper(II) carbonate is insoluble, decomposes on heating to give carbon dioxide, and reacts with dilute sulfuric acid to give carbon dioxide as well. Sodium carbonate and sodium nitrate are soluble, and zinc oxide gives off no gas on heating or with acid — option A.",
+    concept: "Identifying copper(II) carbonate"
+  },
+  {
+    stem: "Which salts are soluble in water?",
+    list: ["ammonium carbonate, (NH₄)₂CO₃", "calcium carbonate, CaCO₃", "lead(II) carbonate, PbCO₃", "sodium carbonate, Na₂CO₃"],
+    options: ["1 only", "1 and 2", "1 and 4", "2 and 3"],
+    correct: 2,
+    explanation: "Most carbonates are insoluble, except those of Group I metals and ammonium. So ammonium carbonate (1) and sodium carbonate (4) are soluble, while calcium carbonate and lead(II) carbonate are insoluble — option C.",
+    concept: "Soluble and insoluble carbonates"
+  },
+  {
+    stem: "In which reaction do the products formed not include a salt?",
+    options: ["calcium carbonate with hydrochloric acid", "copper(II) oxide with hydrogen", "copper(II) oxide with sulfuric acid", "copper(II) sulfate with sodium hydroxide"],
+    correct: 1,
+    explanation: "Copper(II) oxide reacting with hydrogen is a reduction, giving copper and water — no salt is formed. The other reactions form calcium chloride, copper(II) sulfate, and copper(II) hydroxide plus sodium sulfate respectively, all including a salt — option B.",
+    concept: "Reactions that form salts"
+  },
+  {
+    stem: "Which salt can be prepared by an acid-alkali titration method?",
+    options: ["ammonium sulfate", "copper(II) sulfate", "iron(II) sulfate", "zinc sulfate"],
+    correct: 0,
+    explanation: "Titration is needed when both reactants are soluble, as with aqueous ammonia and dilute sulfuric acid to make ammonium sulfate. Copper(II), iron(II) and zinc sulfates are made by adding excess insoluble base or metal to the acid and filtering, so no titration is needed — option A.",
+    concept: "When the titration method is used"
+  },
+  {
+    stem: "The table shows properties of four chlorides. Which is magnesium chloride? Each option gives colour — solubility in water — method of preparation.",
+    options: ["green — soluble — metal and acid", "white — insoluble — precipitation", "white — soluble — metal and acid", "green — insoluble — precipitation"],
+    correct: 2,
+    explanation: "Magnesium chloride is a white, soluble salt, prepared by reacting magnesium (or its oxide or carbonate) with dilute hydrochloric acid. Green suggests an iron(II) or copper(II) compound, and insoluble chlorides such as silver chloride are made by precipitation — option C.",
+    concept: "Properties and preparation of magnesium chloride"
+  },
+  {
+    stem: "Which pair of substances reacts to form a salt and water only?",
+    options: ["sodium chloride solution and silver nitrate solution", "sodium hydroxide solution and dilute ethanoic acid", "sodium carbonate solution and dilute sulfuric acid", "zinc and dilute hydrochloric acid"],
+    correct: 1,
+    explanation: "An alkali reacting with an acid is neutralisation, forming a salt and water only: sodium hydroxide with ethanoic acid gives sodium ethanoate and water. The carbonate reaction also gives carbon dioxide, zinc with acid also gives hydrogen, and the silver nitrate reaction gives a precipitate plus sodium nitrate — option B.",
+    concept: "Neutralisation: salt and water only"
+  },
+  {
+    stem: "The table gives information about the solubilities of the hydroxides, carbonates and sulfates of calcium, sodium and zinc. What is the best way of making zinc carbonate?",
+    list: ["calcium: hydroxide slightly soluble, carbonate insoluble, sulfate slightly soluble", "sodium: hydroxide soluble, carbonate soluble, sulfate soluble", "zinc: hydroxide insoluble, carbonate insoluble, sulfate soluble"],
+    options: ["Shake aqueous zinc sulfate with aqueous sodium carbonate.", "Shake aqueous zinc sulfate with solid calcium hydroxide and bubble in carbon dioxide.", "Shake solid zinc hydroxide with aqueous sodium hydroxide and bubble in carbon dioxide.", "Shake solid zinc sulfate and solid calcium carbonate with water."],
+    correct: 0,
+    explanation: "Zinc carbonate is insoluble, so it is made by precipitation: mix soluble zinc sulfate solution with soluble sodium carbonate solution, and zinc carbonate precipitates. The other methods involve insoluble reactants such as calcium carbonate or zinc hydroxide, which cannot supply ions freely in solution — option A.",
+    concept: "Making zinc carbonate by precipitation"
+  },
+  {
+    stem: "The equation for one method of making copper carbonate is shown below. CuSO₄ + Na₂CO₃ → CuCO₃ + Na₂SO₄. The reaction is an example of",
+    options: ["neutralisation.", "oxidation and reduction.", "precipitation.", "synthesis."],
+    correct: 2,
+    explanation: "Two soluble solutions are mixed and an insoluble solid, copper(II) carbonate, forms and separates out. That is precipitation; no acid or alkali is involved, no oxidation states change, and two products are formed rather than one — option C.",
+    concept: "Precipitation reactions"
+  },
+  {
+    stem: "Rubidium is in Group I of the Periodic Table. What are properties of rubidium chloride? Each option gives formula — approximate melting point / °C — solubility in water.",
+    options: ["RbCl — 70 — insoluble", "RbCl — 700 — soluble", "RbCl₂ — 70 — soluble", "RbCl₂ — 700 — insoluble"],
+    correct: 1,
+    explanation: "Rubidium forms a 1+ ion like other Group I metals, so the formula is RbCl. As an ionic compound it has a high melting point, around 700 °C, and Group I chlorides are soluble in water — option B.",
+    concept: "Properties of a Group I chloride"
+  },
+  {
+    stem: "Which substance reacts with water to form a soluble compound and an insoluble gas?",
+    options: ["ammonium sulfate", "caesium", "calcium carbonate", "copper"],
+    correct: 1,
+    explanation: "Caesium is a very reactive Group I metal that reacts with water to form soluble caesium hydroxide and hydrogen, a gas that is insoluble in water. Ammonium sulfate simply dissolves, and calcium carbonate and copper do not react with water — option B.",
+    concept: "Reaction of Group I metals with water"
+  },
+  {
+    stem: "Which pair of substances produce a precipitate when their aqueous solutions are mixed?",
+    options: ["sodium chloride and barium nitrate", "sodium nitrate and barium chloride", "sodium nitrate and silver nitrate", "sodium sulfate and barium chloride"],
+    correct: 3,
+    explanation: "Sodium sulfate and barium chloride give insoluble barium sulfate as a white precipitate. The other mixtures contain only soluble salts — sodium chloride, barium chloride, sodium nitrate and silver nitrate are all soluble — so no precipitate forms — option D.",
+    concept: "Precipitation of barium sulfate"
+  },
+  {
+    stem: "Which two reagents could be used to prepare the insoluble salt copper(II) carbonate?",
+    options: ["CuO(s) + Na₂CO₃(aq)", "CuO(s) + MgCO₃(s)", "CuSO₄(aq) + Na₂CO₃(aq)", "CuSO₄(aq) + MgCO₃(s)"],
+    correct: 2,
+    explanation: "An insoluble salt is prepared by precipitation from two soluble solutions containing its ions: copper(II) sulfate solution supplies Cu²⁺ and sodium carbonate solution supplies CO₃²⁻. Copper(II) oxide and magnesium carbonate are insoluble, so they cannot provide ions in solution — option C.",
+    concept: "Preparing copper(II) carbonate by precipitation"
+  },
+  {
+    stem: "Which method of preparation of a pure salt solution requires the use of a pipette and burette?",
+    options: ["BaCl₂(aq) + H₂SO₄(aq) → BaSO₄(s) + 2HCl(aq)", "CuO(s) + 2HCl(aq) → CuCl₂(aq) + H₂O(l)", "KOH(aq) + HCl(aq) → KCl(aq) + H₂O(l)", "MgCO₃(s) + H₂SO₄(aq) → MgSO₄(aq) + H₂O(l) + CO₂(g)"],
+    correct: 2,
+    explanation: "Potassium hydroxide and hydrochloric acid are both soluble, so the exact volumes that react must be measured by titration using a pipette and burette; excess of either cannot be filtered off. With insoluble copper(II) oxide or magnesium carbonate, excess solid is simply filtered off, and barium sulfate is made by precipitation — option C.",
+    concept: "Titration for soluble acid and alkali"
+  },
+  {
+    stem: "Which reactants could be used safely to prepare potassium chloride?",
+    options: ["aqueous potassium hydroxide and dilute hydrochloric acid", "aqueous potassium sulfate and aqueous sodium chloride", "potassium and aqueous sodium chloride", "potassium and dilute hydrochloric acid"],
+    correct: 0,
+    explanation: "Potassium chloride is prepared by neutralising aqueous potassium hydroxide with dilute hydrochloric acid, using titration to mix exact amounts. Potassium metal reacts violently with water and acids, so it is unsafe, and mixing potassium sulfate with sodium chloride gives no reaction or separation — option A.",
+    concept: "Safe preparation of potassium chloride"
+  },
+  {
+    stem: "In an experiment 5 cm³ of 1.0 mol/dm³ sodium hydroxide are gradually added to 10 cm³ of 1.0 mol/dm³ hydrochloric acid containing methyl orange. Which change occurs in the mixture?",
+    options: ["The concentration of the H⁺ ions increases.", "The methyl orange changes colour.", "More water molecules are formed.", "A precipitate is formed."],
+    correct: 2,
+    explanation: "The sodium hydroxide neutralises some of the hydrochloric acid: H⁺ + OH⁻ → H₂O, so more water molecules are formed and the concentration of H⁺ ions falls. Only 5 cm³ of alkali is added to 10 cm³ of acid of the same concentration, so the mixture stays acidic and methyl orange remains red; no precipitate forms — option C.",
+    concept: "Neutralisation and indicator colour"
+  },
+  {
+    stem: "Salts are made by reacting acids with bases. For which combination of acids and bases is the titration method of preparation suitable?",
+    options: ["an insoluble acid with an insoluble base", "an insoluble acid with a soluble base", "a soluble acid with an insoluble base", "a soluble acid with a soluble base"],
+    correct: 3,
+    explanation: "Titration is used when both the acid and the base are soluble, because exact reacting volumes must be measured — any excess would contaminate the salt and cannot be filtered off. With an insoluble base, excess solid is added and filtered off instead — option D.",
+    concept: "Choosing the titration method"
+  },
+  {
+    stem: "An acid, X, was added to a solution of the nitrate of metal Y. A dense white precipitate was formed. What are X and Y?",
+    optionsType: "table",
+    tableHead: ["acid X", "metal Y"],
+    options: [["hydrochloric", "calcium"], ["nitric", "zinc"], ["sulfuric", "aluminium"], ["sulfuric", "barium"]],
+    correct: 3,
+    explanation: "Adding sulfuric acid to barium nitrate solution precipitates dense white barium sulfate. Hydrochloric acid with calcium nitrate and sulfuric acid with aluminium nitrate form only soluble salts, and nitric acid with zinc nitrate gives no reaction — option D.",
+    concept: "Precipitation of barium sulfate"
+  }
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount');
+  const progressLabel = document.getElementById('quiz-progress-label');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items');
+    const reviseBox = document.getElementById('revise-list');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items"></ul>';
+      document.getElementById('revise-items').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start').addEventListener('click', () => {
+    document.getElementById('quiz-intro').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-intro').classList.add('active');
+  });
+
 </script>
 </body>
 </html>

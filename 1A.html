@@ -625,7 +625,33 @@
     </div>
   </section>
 
-  <section class="panel" id="practice" role="tabpanel"></section>
+  <section class="panel" id="practice" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro">
+      <div class="kicker">Practice quiz</div>
+      <h2>Experimental Techniques — 14 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start">Start quiz</button>
+    </div>
+
+    <div id="quiz-play">
+      <div class="quiz-progress" id="quiz-progress-label">Question 1 of 14</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+      <div id="quiz-card-mount"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big">0 / 14</div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <div class="revise-list" id="revise-list">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart">Restart quiz</button>
+    </div>
+
+  </section>
 
 </main>
 
@@ -662,6 +688,323 @@
 
   // Load the video for whichever panel starts active (L1) as soon as the page loads.
   loadPanelVideo(document.querySelector('.panel.active'));
+
+  /* ---------- Quiz data ---------- */
+  const imgIconSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+
+// Chapter 1A Experimental Chemistry — practice quiz data.
+// Converted 2026-12-26 from quiz-source/01.pdf (Save My Exams O Level
+// "Experimental Design" question paper, 14 questions, in PDF order
+// with options A-D in PDF order). No questions omitted (none cover
+// the excluded topics). Explanations and concepts authored in the
+// style of the Chapter 20/21/22 quizzes.
+// Diagram images cropped from the PDF into site/images/:
+// Q1 fractional distillation apparatus 1A-1.jpg, Q2 rate graph
+// 1A-2.jpg, Q4 flask on balance 1A-3.jpg, Q5 option apparatus
+// 1A-4A.jpg–1A-4D.jpg, Q7 loss-in-mass graph 1A-5.jpg, Q8 option
+// wash-bottle trains 1A-6A.jpg–1A-6D.jpg, Q9 carbon monoxide
+// apparatus 1A-7.jpg, Q13 option collection methods
+// 1A-8A.jpg–1A-8D.jpg, Q14 option collection methods
+// 1A-9A.jpg–1A-9D.jpg.
+// *** KEY DISCREPANCY (Q2): keys.txt line 01 marks BOTH A and D
+// correct for Q2. Curve 2 is slower at first but reaches a HIGHER
+// final volume of oxygen, so more hydrogen peroxide must be present
+// in total — only A (adding extra, dilute hydrogen peroxide, which
+// also dilutes the mixture and slows the rate) can do this. D (a
+// different catalyst) changes the rate only; the final volume would
+// be the same as curve 1. `correct` is therefore set to A (0), the
+// chemically correct answer; the form's extra D marking appears to
+// be an error and Bernard may wish to fix the form key. ***
+const quizData = [
+  {
+    stem: "The fractional distillation apparatus shown is being used to separate a mixture of two liquids. A thermometer is missing from the apparatus. Where should the bulb of the thermometer be placed?",
+    image: "Fractional distillation apparatus with positions labelled A at the top of the column, B level with the side arm to the condenser, C in the packed fractionating column, and D in the collected liquid in the receiving flask",
+    imageFile: "1A-1.jpg",
+    options: ["position A", "position B", "position C", "position D"],
+    correct: 1,
+    explanation: "The thermometer must measure the temperature of the vapour that is about to condense and be collected, so its bulb sits level with the side arm leading to the condenser. At A it would be above the vapour outlet, at C it would be buried in the fractionating column, and at D it would only measure the temperature of liquid already collected — option B.",
+    concept: "Thermometer position in fractional distillation"
+  },
+  {
+    stem: "In the graph, curve 1 was obtained by observing the decomposition of 100 cm³ of 1.0 mol/dm³ hydrogen peroxide solution, catalysed by manganese(IV) oxide: 2H₂O₂ → 2H₂O + O₂. Which alteration to the original experimental conditions would produce curve 2?",
+    image: "Graph of volume of oxygen formed against time: curve 1 rises steeply and levels off; curve 2 rises more slowly but levels off at a higher final volume",
+    imageFile: "1A-2.jpg",
+    options: ["adding some 0.1 mol/dm³ hydrogen peroxide solution", "lowering the temperature", "using less manganese(IV) oxide", "using a different catalyst"],
+    correct: 0,
+    explanation: "Curve 2 rises more slowly than curve 1 but finishes at a higher volume of oxygen, so the reaction is slower yet more hydrogen peroxide decomposes in total. Adding extra dilute hydrogen peroxide does both: it increases the total amount of peroxide (higher final volume) while diluting the mixture (slower rate). Lowering the temperature, using less catalyst or changing the catalyst would slow the reaction but leave the final volume unchanged — option A.",
+    concept: "Interpreting rate graphs: rate versus total gas volume"
+  },
+  {
+    stem: "In a titration between an acid (in the burette) and an alkali, you may need to re-use the same titration flask. Which is the best procedure for rinsing the flask?",
+    options: ["Rinse with distilled water and then with the alkali.", "Rinse with tap water and then with distilled water.", "Rinse with tap water and then with the acid.", "Rinse with the alkali."],
+    correct: 1,
+    explanation: "The flask will contain a measured volume of alkali, so it must not be rinsed with alkali or acid, as any extra amount left in the flask would change the number of moles to be neutralised and spoil the titre. Rinsing with distilled water only leaves pure water behind, which dilutes the alkali without changing its amount in moles — option B.",
+    concept: "Rinsing the titration flask with distilled water only"
+  },
+  {
+    stem: "Calcium carbonate reacts with hydrochloric acid, producing carbon dioxide gas: CaCO₃(s) + 2HCl(aq) → CaCl₂(aq) + H₂O(l) + CO₂(g). The rate of this reaction can be measured using the apparatus shown. Which additional piece of apparatus is also required?",
+    image: "A conical flask containing calcium carbonate and acid standing on a top-pan balance reading 207.65 g",
+    imageFile: "1A-3.jpg",
+    options: ["a burette", "a clock", "a gas syringe", "a thermometer"],
+    correct: 1,
+    explanation: "The flask stands on a balance, so the rate is followed by the loss in mass as carbon dioxide escapes. To turn mass loss into a rate, the mass must be recorded at known times, so a clock (or stopwatch) is also needed. A gas syringe would be an alternative way of measuring the gas, not an addition to this set-up — option B.",
+    concept: "Measuring rate by loss in mass against time"
+  },
+  {
+    stem: "A student wanted to follow how the rate of the reaction of sodium sulfite with acid varies with time. The reaction produces gaseous sulfur dioxide. Which apparatus is not suitable?",
+    optionsType: "image",
+    options: ["Apparatus A", "Apparatus B", "Apparatus C", "Apparatus D"],
+    optionImages: ["1A-4A.jpg", "1A-4B.jpg", "1A-4C.jpg", "1A-4D.jpg"],
+    correct: 1,
+    explanation: "Sulfur dioxide is soluble in water, so collecting it over water in the inverted burette in B would dissolve much of the gas and give unreliable volume readings. A and D collect the gas in a gas syringe, and C follows the loss in mass on a balance with cotton wool to stop spray escaping; all three can track the rate — option B.",
+    concept: "Choosing apparatus to follow a gas-producing reaction"
+  },
+  {
+    stem: "A student measured the rate of reaction between calcium carbonate and dilute hydrochloric acid, plotting the volume of gas produced (in cm³) against time (in seconds). Which apparatus was used to measure the variables shown on the graph?",
+    options: ["balance and gas syringe", "burette and pipette", "gas syringe and stop watch", "pipette and stop watch"],
+    correct: 2,
+    explanation: "The graph plots volume of gas against time, so the two variables measured are gas volume and time. A gas syringe measures the volume of carbon dioxide produced and a stopwatch measures the time; a balance would give mass, and a burette and pipette measure volumes of liquids in titrations — option C.",
+    concept: "Matching apparatus to the variables plotted"
+  },
+  {
+    stem: "Copper(II) carbonate powder was heated. The loss in mass was plotted against time as shown on the graph. During which time interval is the reaction fastest?",
+    image: "Graph of loss in mass in grams against time in minutes: the curve rises steeply at first, reaching about 0.20 g by 2 minutes, then gradually levels off towards 0.37 g",
+    imageFile: "1A-5.jpg",
+    options: ["0 to 2 min", "2 to 4 min", "6 to 8 min", "8 to 10 min"],
+    correct: 0,
+    explanation: "The rate is given by the gradient of the loss-in-mass curve, which is steepest at the start when most copper(II) carbonate remains to decompose. The mass falls by about 0.20 g in the first 2 minutes, far more than in any later 2-minute interval as the curve flattens — option A.",
+    concept: "Gradient of a rate graph shows the rate"
+  },
+  {
+    stem: "Hydrogen chloride is very soluble in water, whereas chlorine is only slightly soluble in water. Both gases can be dried using concentrated sulfuric acid. Which diagram represents the correct method of obtaining pure dry chlorine from damp chlorine containing a small amount of hydrogen chloride?",
+    optionsType: "image",
+    options: ["Diagram A", "Diagram B", "Diagram C", "Diagram D"],
+    optionImages: ["1A-6A.jpg", "1A-6B.jpg", "1A-6C.jpg", "1A-6D.jpg"],
+    correct: 1,
+    explanation: "The gas mixture must first bubble through water, which dissolves the very soluble hydrogen chloride while most of the chlorine passes through, and then through concentrated sulfuric acid to dry it. Drying first and washing afterwards (A and C) would leave the chlorine wet, and in D the delivery tubes do not dip properly into the liquids for washing and drying — option B.",
+    concept: "Purifying and drying a gas: wash first, then dry"
+  },
+  {
+    stem: "The diagram shows apparatus used to obtain carbon monoxide. What is the main purpose of Y?",
+    image: "Carbon dioxide from calcium carbonate and dilute hydrochloric acid passes over heated charcoal, then through a flask containing liquid Y, and the carbon monoxide is collected over water",
+    imageFile: "1A-7.jpg",
+    options: ["to dry the gas", "to prevent water being sucked back on to the hot carbon", "to remove carbon dioxide from the gas", "to remove hydrogen chloride from the gas"],
+    correct: 2,
+    explanation: "Carbon dioxide from the carbonate reacts with the hot charcoal to form carbon monoxide, but some carbon dioxide may pass through unreacted. Y is an alkali solution, which absorbs this leftover acidic carbon dioxide so that pure carbon monoxide is collected over water — option C.",
+    concept: "Removing unreacted carbon dioxide with an alkali"
+  },
+  {
+    stem: "The oxidation of ethanol to ethanoic acid is often carried out by heating ethanol with an oxidising agent under a vertical condenser (reflux). What is the purpose of the condenser?",
+    options: ["to prevent air reacting with the ethanoic acid", "to prevent any ethanol from escaping", "to prevent the ethanoic acid changing back to ethanol", "to prevent the ethanoic acid reacting with the ethanol"],
+    correct: 1,
+    explanation: "Ethanol is volatile and would boil away before it could be oxidised. The vertical condenser cools the ethanol vapour and returns it to the flask as liquid (reflux), so the mixture can be heated for a long time without losing ethanol — option B.",
+    concept: "Purpose of reflux condenser"
+  },
+  {
+    stem: "Copper(II) oxide is reduced by hydrogen to copper in a heated tube. After reduction is complete, the burner is turned off but the flow of hydrogen is continued until the tube is cool. Why is the hydrogen allowed to flow through the tube during cooling?",
+    options: ["to allow the tube to cool slowly", "to lessen the risk of explosion in the hot tube", "to prevent the copper from reacting with the air", "to remove any traces of water left in the tube"],
+    correct: 2,
+    explanation: "Hot copper reacts readily with oxygen in the air and would turn back into black copper(II) oxide. Keeping hydrogen flowing excludes air from the tube while the copper cools, so the copper stays unoxidised — option C.",
+    concept: "Keeping air away from hot copper during cooling"
+  },
+  {
+    stem: "Aqueous hydrogen peroxide undergoes catalytic decomposition: 2H₂O₂(aq) → 2H₂O(l) + O₂(g). The apparatus used to measure the rate of decomposition is a conical flask containing hydrogen peroxide and catalyst, with a delivery tube leading out at position X. Which piece of apparatus is connected at position X?",
+    options: ["burette", "gas syringe", "measuring cylinder", "pipette"],
+    correct: 1,
+    explanation: "The reaction produces oxygen gas, and its rate is followed by measuring the volume of gas given off over time. A gas syringe connected to the delivery tube collects and measures this volume; burettes, pipettes and measuring cylinders are for measuring liquids — option B.",
+    concept: "Gas syringe for measuring gas volume"
+  },
+  {
+    stem: "A gas Y is less dense than air, very soluble in water and is an alkali. Which method is used to collect a dry sample of the gas?",
+    optionsType: "image",
+    options: ["Method A", "Method B", "Method C", "Method D"],
+    optionImages: ["1A-8A.jpg", "1A-8B.jpg", "1A-8C.jpg", "1A-8D.jpg"],
+    correct: 2,
+    explanation: "Y behaves like ammonia: being very soluble, it cannot be collected over water (A), and being alkaline it would react with concentrated sulfuric acid (D), so it is dried with calcium oxide. Being less dense than air, it is collected by upward delivery into an inverted jar as in C; in B the upright jar would let the light gas escape — option C.",
+    concept: "Drying and collecting ammonia-like gases"
+  },
+  {
+    stem: "A gas X is less dense than air and insoluble in water. Which method cannot be used to collect the gas?",
+    optionsType: "image",
+    options: ["Method A", "Method B", "Method C", "Method D"],
+    optionImages: ["1A-9A.jpg", "1A-9B.jpg", "1A-9C.jpg", "1A-9D.jpg"],
+    correct: 0,
+    explanation: "A gas less dense than air rises, so it can be collected in an inverted vessel (B), over water since it is insoluble (C), or in a gas syringe (D). Delivering it down into an upright open tube (A) is downward delivery, suited to gases denser than air; X would simply rise out of the tube and escape — option A.",
+    concept: "Collecting a gas less dense than air"
+  }
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount');
+  const progressLabel = document.getElementById('quiz-progress-label');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items');
+    const reviseBox = document.getElementById('revise-list');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items"></ul>';
+      document.getElementById('revise-items').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start').addEventListener('click', () => {
+    document.getElementById('quiz-intro').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-intro').classList.add('active');
+  });
+
 </script>
 </body>
 </html>
