@@ -655,7 +655,33 @@
     </div>
   </section>
 
-  <section class="panel" id="practice" role="tabpanel"></section>
+  <section class="panel" id="practice" role="tabpanel">
+
+    <div class="quiz-state active" id="quiz-intro">
+      <div class="kicker">Practice quiz</div>
+      <h2>Maintaining Air Quality — 31 questions</h2>
+      <p>Multiple choice. You'll see the correct answer and explanation after each question.</p>
+      <button class="quiz-btn" id="quiz-start">Start quiz</button>
+    </div>
+
+    <div id="quiz-play">
+      <div class="quiz-progress" id="quiz-progress-label">Question 1 of 31</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+      <div id="quiz-card-mount"></div>
+    </div>
+
+    <div class="quiz-state" id="quiz-results">
+      <div class="kicker">Quiz complete</div>
+      <div class="score-big" id="score-big">0 / 31</div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <div class="revise-list" id="revise-list">
+        <div class="revise-title">Concepts to revise</div>
+        <ul id="revise-items"></ul>
+      </div>
+      <button class="quiz-btn" id="quiz-restart">Restart quiz</button>
+    </div>
+
+  </section>
 
 </main>
 
@@ -692,6 +718,458 @@
 
   // Load the video for whichever panel starts active (L1) as soon as the page loads.
   loadPanelVideo(document.querySelector('.panel.active'));
+
+  /* ---------- Quiz data ---------- */
+  const imgIconSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+
+// Chapter 22 Maintaining Air Quality — practice quiz data.
+// Converted 2026-12-26 from Bernard's Chapter 22 PDF (Save My Exams
+// O Level "Air" question paper, 31 questions, in PDF order with
+// options A-D in PDF order). Explanations and concepts authored in
+// the style of the Chapter 20/21 quizzes. "Sulfur" spelling used
+// consistently (the PDF mixes sulfur/sulphur; K324 uses sulfur).
+// Diagram images cropped from the PDF into site/images/:
+// Q1 table 22-1.jpg, Q6 CFC structure 22-2.jpg, Q22 flowchart
+// 22-3.jpg. Other table questions are transcribed as text or
+// two-column table options (Q12, Q20, Q25, Q30, Q31).
+// Q28 option D is printed in the PDF as just "1, 2" (truncated);
+// restored to "1, 2 and 3", the only option consistent with all
+// three statements being correct.
+const quizData = [
+  {
+    stem: "The table shows the composition of exhaust gases from an internal combustion engine. What is gas Y?",
+    image: "Table of exhaust gas composition: gas Y 71%, carbon dioxide 14%, water vapour 13%, carbon monoxide 1%, hydrocarbons 0.3%, nitrogen oxides 0.2%, sulfur dioxide less than 0.003%",
+    imageFile: "22-1.jpg",
+    options: ["ammonia", "argon", "chlorine", "nitrogen"],
+    correct: 3,
+    explanation: "Gas Y makes up 71% of the exhaust gases. Air is about 78% nitrogen, and most of the nitrogen passes through the engine unchanged, so it is also the main component of the exhaust — option D. Argon is only about 1% of air, and ammonia and chlorine are not present in exhaust gases.",
+    concept: "Nitrogen as the main gas in air and exhaust gases"
+  },
+  {
+    stem: "Which two gases do not damage limestone buildings?",
+    options: ["nitrogen and carbon monoxide", "nitrogen dioxide and carbon monoxide", "nitrogen dioxide and carbon dioxide", "sulfur dioxide and carbon dioxide"],
+    correct: 0,
+    explanation: "Limestone (calcium carbonate) is damaged by acidic gases, which form acids in rainwater and react with the carbonate. Nitrogen dioxide, sulfur dioxide and carbon dioxide are all acidic oxides, so any pair containing them can damage limestone. Nitrogen is unreactive and carbon monoxide is a neutral oxide, so neither attacks limestone — option A.",
+    concept: "Acidic gases damaging limestone"
+  },
+  {
+    stem: "What are the products of photosynthesis?",
+    options: ["carbon dioxide and oxygen", "carbon dioxide and water", "glucose and water", "glucose and oxygen"],
+    correct: 3,
+    explanation: "Photosynthesis uses light energy to convert carbon dioxide and water into glucose and oxygen: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂. Carbon dioxide and water are the reactants, not the products — option D.",
+    concept: "Products of photosynthesis"
+  },
+  {
+    stem: "When a volcano erupts, which gas is produced in significant amounts?",
+    options: ["carbon monoxide", "methane", "ozone", "sulfur dioxide"],
+    correct: 3,
+    explanation: "Volcanic eruptions release large amounts of sulfur dioxide, which is one of the natural sources of this pollutant and contributes to acid rain. Carbon monoxide comes from incomplete combustion, methane from decay of vegetable matter, and ozone is formed by photochemical reactions — option D.",
+    concept: "Volcanoes as a source of sulfur dioxide"
+  },
+  {
+    stem: "Which atmospheric pollutant is produced by bacterial decay of vegetable matter?",
+    options: ["carbon monoxide", "methane", "ozone", "sulfur dioxide"],
+    correct: 1,
+    explanation: "When bacteria break down vegetable matter (for example in swamps, rice fields and landfill sites), methane is released. Methane is a greenhouse gas. Carbon monoxide comes from incomplete combustion and sulfur dioxide from burning fossil fuels and volcanoes — option B.",
+    concept: "Methane from decay of vegetable matter"
+  },
+  {
+    stem: "CFC compounds were commonly used as aerosol propellants. The structure of one CFC compound is shown. Which element in this compound causes a depletion of ozone in the atmosphere?",
+    image: "Structure of a CFC compound: a carbon bonded to three fluorine atoms, bonded to a carbon carrying chlorine and two hydrogens",
+    imageFile: "22-2.jpg",
+    options: ["carbon", "chlorine", "fluorine", "hydrogen"],
+    correct: 1,
+    explanation: "In the upper atmosphere, ultraviolet light breaks the carbon–chlorine bond in CFCs, releasing chlorine atoms. These chlorine atoms react with and destroy ozone molecules, depleting the ozone layer. The carbon, fluorine and hydrogen in the compound do not do this — option B.",
+    concept: "Chlorine from CFCs depleting the ozone layer"
+  },
+  {
+    stem: "Which gas is most likely to react with limestone?",
+    options: ["ammonia", "carbon monoxide", "methane", "sulfur dioxide"],
+    correct: 3,
+    explanation: "Limestone is calcium carbonate, which reacts with acids. Sulfur dioxide is an acidic oxide that dissolves in rainwater to form sulfurous acid (and eventually sulfuric acid), which attacks limestone buildings. Ammonia is alkaline, and carbon monoxide and methane are neutral gases that do not react with limestone — option D.",
+    concept: "Sulfur dioxide reacting with limestone"
+  },
+  {
+    stem: "The noble gases, argon, helium, krypton and xenon, are present in air. Which noble gas is present in the largest proportion?",
+    options: ["argon", "helium", "krypton", "xenon"],
+    correct: 0,
+    explanation: "Argon makes up about 1% of air, far more than helium, krypton and xenon, which are present only in trace amounts. Argon is the third most abundant gas in air after nitrogen and oxygen — option A.",
+    concept: "Argon as the most abundant noble gas in air"
+  },
+  {
+    stem: "Which gas will react with ozone in the upper atmosphere of the Earth?",
+    options: ["CF₂Cl₂", "CH₄", "CO₂", "SO₂"],
+    correct: 0,
+    explanation: "CF₂Cl₂ is a chlorofluorocarbon (CFC). In the upper atmosphere it releases chlorine atoms under ultraviolet light, and these destroy ozone. Methane and carbon dioxide are greenhouse gases, and sulfur dioxide causes acid rain — none of them reacts with the ozone layer — option A.",
+    concept: "CFCs reacting with ozone"
+  },
+  {
+    stem: "Which pair of gases could be removed from the atmosphere using calcium carbonate?",
+    options: ["CO₂ and O₃", "CO and SO₂", "CH₄ and NO₂", "NO₂ and SO₂"],
+    correct: 3,
+    explanation: "Calcium carbonate is alkaline, so it reacts with and removes acidic gases. Nitrogen dioxide and sulfur dioxide are both acidic oxides, so both react with calcium carbonate. In the other pairs, ozone, carbon monoxide and methane are not acidic and would not be removed — option D.",
+    concept: "Removing acidic gases with calcium carbonate"
+  },
+  {
+    stem: "Which gas can be removed from the exhaust gases of a petrol-powered car by its catalytic converter?",
+    options: ["carbon monoxide", "carbon dioxide", "nitrogen", "steam"],
+    correct: 0,
+    explanation: "A catalytic converter oxidises poisonous carbon monoxide to carbon dioxide: 2CO + O₂ → 2CO₂. It does not remove carbon dioxide (that is the product), nitrogen or steam — option A.",
+    concept: "Catalytic converters removing carbon monoxide"
+  },
+  {
+    stem: "Which row shows both the correct source and the correct effect of the named pollutant? Each option gives pollutant — source — effect.",
+    options: [
+      "carbon monoxide — incomplete combustion of carbon-containing materials — global warming",
+      "oxides of nitrogen — decaying vegetable matter — global warming",
+      "ozone — photochemical reactions — acid rain",
+      "sulfur dioxide — volcanoes — acid rain"
+    ],
+    correct: 3,
+    explanation: "Sulfur dioxide is released by volcanoes (and by burning fossil fuels) and causes acid rain, so row D is fully correct. Carbon monoxide does come from incomplete combustion, but its effect is that it is poisonous, not global warming. Oxides of nitrogen come from engines and lightning, not decaying vegetable matter. Ozone is formed photochemically but does not cause acid rain.",
+    concept: "Sources and effects of air pollutants"
+  },
+  {
+    stem: "The gases coming from a car's exhaust contain oxides of nitrogen. How are these oxides formed?",
+    options: ["Nitrogen reacts with carbon dioxide.", "Nitrogen reacts with carbon monoxide.", "Nitrogen reacts with oxygen.", "Nitrogen reacts with petrol."],
+    correct: 2,
+    explanation: "Inside the hot engine, the high temperature provides enough energy for nitrogen and oxygen from the air to react together, forming nitrogen oxides such as NO and NO₂. Nitrogen does not react with carbon dioxide, carbon monoxide or petrol in the engine — option C.",
+    concept: "Formation of nitrogen oxides in engines"
+  },
+  {
+    stem: "Which gas cannot be removed from the exhaust gases of a petrol-powered car by its catalytic converter?",
+    options: ["carbon dioxide", "carbon monoxide", "hydrocarbons", "nitrogen dioxide"],
+    correct: 0,
+    explanation: "A catalytic converter removes carbon monoxide (oxidised to carbon dioxide), unburned hydrocarbons (oxidised to carbon dioxide and water) and nitrogen oxides (reduced to nitrogen). Carbon dioxide is a product of these reactions and is not removed — option A.",
+    concept: "Carbon dioxide not removed by catalytic converters"
+  },
+  {
+    stem: "Which gas burns in air to form only one product?",
+    options: ["ammonia", "carbon monoxide", "hydrogen chloride", "methane"],
+    correct: 1,
+    explanation: "Carbon monoxide contains only carbon and oxygen, so burning it gives a single product, carbon dioxide: 2CO + O₂ → 2CO₂. Ammonia burns to give nitrogen and water, and methane gives carbon dioxide and water — two products each. Hydrogen chloride does not burn — option B.",
+    concept: "Combustion products of carbon monoxide"
+  },
+  {
+    stem: "Sulfur is burnt in air. Which statement about this reaction is correct?",
+    options: [
+      "Sulfur is oxidised to sulfur trioxide.",
+      "The gas formed turns aqueous potassium dichromate(VI) from orange to green.",
+      "The reaction is reversible.",
+      "The reaction needs a catalyst."
+    ],
+    correct: 1,
+    explanation: "Sulfur burns in air to form sulfur dioxide, S + O₂ → SO₂, not sulfur trioxide. Sulfur dioxide is a reducing agent, so it turns acidified potassium dichromate(VI) from orange to green — the test for sulfur dioxide. The reaction is not reversible and needs no catalyst — option B.",
+    concept: "Burning sulfur and the test for sulfur dioxide"
+  },
+  {
+    stem: "A catalytic converter in a car exhaust system speeds up the change of pollutants into less harmful products. Which change does not occur in a catalytic converter?",
+    options: [
+      "carbon dioxide → carbon",
+      "carbon monoxide → carbon dioxide",
+      "nitrogen oxides → nitrogen",
+      "unburned hydrocarbons → carbon dioxide and water"
+    ],
+    correct: 0,
+    explanation: "In a catalytic converter, carbon monoxide is oxidised to carbon dioxide, nitrogen oxides are reduced to nitrogen, and unburned hydrocarbons are oxidised to carbon dioxide and water. Carbon dioxide is never converted back to carbon — option A.",
+    concept: "Reactions in a catalytic converter"
+  },
+  {
+    stem: "Which natural process can cause nitrogen oxides to be formed in the atmosphere?",
+    options: ["bacterial decay of plants", "lightning activity", "photosynthesis", "respiration"],
+    correct: 1,
+    explanation: "The very high temperature of a lightning strike makes nitrogen and oxygen in the air react to form nitrogen oxides. Bacterial decay releases methane, photosynthesis produces oxygen, and respiration produces carbon dioxide — option B.",
+    concept: "Lightning forming nitrogen oxides"
+  },
+  {
+    stem: "Methane is a greenhouse gas. Which process releases methane into the air?",
+    options: ["combustion of petrol", "decay of vegetable matter", "photosynthesis", "volcanic activity"],
+    correct: 1,
+    explanation: "Methane is released when bacteria decay vegetable matter, for example in swamps, rice paddy fields and landfill sites, and also from farm animals. Burning petrol produces carbon dioxide, photosynthesis absorbs carbon dioxide, and volcanoes release sulfur dioxide — option B.",
+    concept: "Methane released by decay"
+  },
+  {
+    stem: "Four current problems in our atmosphere are listed below. Which atmospheric pollutant is responsible for each problem? Pollutants: W chlorofluorocarbons, X sulfur dioxide, Y carbon monoxide, Z carbon dioxide.",
+    list: ["acid rain", "depletion of the ozone layer", "presence of greenhouse gases", "incomplete combustion of carbon compounds"],
+    options: ["1 W, 2 X, 3 Z, 4 Y", "1 X, 2 W, 3 Z, 4 Y", "1 X, 2 Z, 3 W, 4 Y", "1 Z, 2 Y, 3 X, 4 W"],
+    correct: 1,
+    explanation: "Acid rain (1) is caused by sulfur dioxide, X. Depletion of the ozone layer (2) is caused by chlorofluorocarbons, W. The greenhouse gas here (3) is carbon dioxide, Z. Incomplete combustion of carbon compounds (4) produces carbon monoxide, Y. So the matching is 1 X, 2 W, 3 Z, 4 Y — option B.",
+    concept: "Matching pollutants to atmospheric problems"
+  },
+  {
+    stem: "Natural gas, petroleum and diesel are all used as energy sources. Which gas is not produced when these sources are burned?",
+    options: ["carbon dioxide", "carbon monoxide", "hydrogen", "water"],
+    correct: 2,
+    explanation: "These fuels are hydrocarbons, so burning them produces carbon dioxide and water (as steam). If combustion is incomplete, carbon monoxide is also formed. Hydrogen gas is not a product of burning them — option C.",
+    concept: "Products of burning fossil fuels"
+  },
+  {
+    stem: "The flow chart shows how impure water can be treated to produce drinkable water. What is not removed from the water by this process?",
+    image: "Flow chart: impure water passes through large-sized gravel, then small-sized gravel, then carbon, then chlorine is passed through it, giving drinkable water",
+    imageFile: "22-3.jpg",
+    options: ["clay particles", "microbes", "nitrates", "odours"],
+    correct: 2,
+    explanation: "The gravel beds filter out solid particles such as clay, the carbon absorbs odours (and tastes), and the chlorine kills microbes. Nitrates are dissolved in the water, so they pass through the filters and are not removed — option C.",
+    concept: "Water treatment: filtration, carbon and chlorination"
+  },
+  {
+    stem: "A solid substance Z burns in air to form a product that is gaseous at 20 °C. What is Z?",
+    options: ["hydrogen", "carbon monoxide", "carbon", "magnesium"],
+    correct: 2,
+    explanation: "Z must be a solid, which rules out hydrogen and carbon monoxide (both gases). Carbon burns to form carbon dioxide, a gas at 20 °C. Magnesium burns to form magnesium oxide, a solid — option C.",
+    concept: "Combustion of carbon forming a gaseous product"
+  },
+  {
+    stem: "Why are catalytic converters fitted to car exhausts?",
+    options: [
+      "to decrease the amount of carbon dioxide emitted",
+      "to decrease the amount of nitrogen oxides emitted",
+      "to improve energy conservation",
+      "to reduce global warming"
+    ],
+    correct: 1,
+    explanation: "Catalytic converters convert harmful pollutants into less harmful products: nitrogen oxides are reduced to nitrogen, carbon monoxide is oxidised to carbon dioxide, and unburned hydrocarbons are oxidised to carbon dioxide and water. They do not decrease carbon dioxide emissions, so they do not reduce global warming — option B.",
+    concept: "Purpose of catalytic converters"
+  },
+  {
+    stem: "The table shows pollutants and their possible effects. Which line is not correct?",
+    optionsType: "table",
+    tableHead: ["Pollutant", "Effect"],
+    options: [
+      ["CFCs", "cause destruction of the ozone layer"],
+      ["CH₄", "forms photochemical smog"],
+      ["CO", "is poisonous to humans"],
+      ["NO₂", "forms acid rain"]
+    ],
+    correct: 1,
+    explanation: "CFCs destroy the ozone layer, carbon monoxide is poisonous because it binds to haemoglobin, and nitrogen dioxide forms acid rain — those lines are correct. Methane is a greenhouse gas; photochemical smog is formed from nitrogen oxides and hydrocarbons in sunlight, so the CH₄ line is not correct — option B.",
+    concept: "Effects of CFCs, methane, carbon monoxide and nitrogen dioxide"
+  },
+  {
+    stem: "Vegetable matter is biodegradable. Which gas is released into the atmosphere when vegetable matter biodegrades?",
+    options: ["carbon monoxide", "methane", "nitrogen dioxide", "sulfur dioxide"],
+    correct: 1,
+    explanation: "When bacteria biodegrade vegetable matter, methane is released. Methane is a greenhouse gas. Carbon monoxide comes from incomplete combustion, nitrogen dioxide from engines and lightning, and sulfur dioxide from burning fossil fuels and volcanoes — option B.",
+    concept: "Methane from biodegradation"
+  },
+  {
+    stem: "To reduce atmospheric pollution, the waste gases from a coal-burning power station are passed through powdered calcium carbonate. Which waste gas will not be removed by the powdered calcium carbonate?",
+    options: ["carbon monoxide, CO", "nitrogen dioxide, NO₂", "phosphorus(V) oxide, P₂O₅", "sulfur dioxide, SO₂"],
+    correct: 0,
+    explanation: "Powdered calcium carbonate is alkaline and reacts with acidic gases, removing nitrogen dioxide, phosphorus(V) oxide and sulfur dioxide, which are all acidic oxides. Carbon monoxide is a neutral oxide and does not react with calcium carbonate, so it is not removed — option A.",
+    concept: "Calcium carbonate removing acidic waste gases"
+  },
+  {
+    stem: "Which statements about the pollutant carbon monoxide are correct?",
+    list: [
+      "It is a colourless, odourless gas.",
+      "It is formed by incomplete combustion of natural gas.",
+      "It reacts with haemoglobin in the blood."
+    ],
+    options: ["1 and 2 only", "1 and 3 only", "2 and 3 only", "1, 2 and 3"],
+    correct: 3,
+    explanation: "All three statements are correct. Carbon monoxide is colourless and odourless, which makes it especially dangerous. It forms when natural gas (methane) burns with insufficient oxygen. And it binds strongly to haemoglobin in the blood, preventing oxygen transport — option D.",
+    concept: "Properties and dangers of carbon monoxide"
+  },
+  {
+    stem: "Which gas is not produced when hydrocarbons are burnt in the internal combustion engine?",
+    options: ["carbon dioxide", "carbon monoxide", "hydrogen", "nitrogen oxides"],
+    correct: 2,
+    explanation: "Burning hydrocarbons in an engine produces carbon dioxide and water, carbon monoxide if combustion is incomplete, and nitrogen oxides because nitrogen and oxygen react at the high temperature inside the engine. Hydrogen gas is not produced — option C.",
+    concept: "Gases produced in internal combustion engines"
+  },
+  {
+    stem: "The data gives the concentration, in parts of pollutant per billion parts of air, of polluting gases in four different industrialised cities. City A: sulfur dioxide 17, nitrogen dioxide 46, ozone 23. City B: sulfur dioxide 32, nitrogen dioxide 33, ozone 30. City C: sulfur dioxide 38, nitrogen dioxide 40, ozone 11. City D: sulfur dioxide 45, nitrogen dioxide 14, ozone 21. In which city are limestone buildings under greatest threat from pollution?",
+    options: ["City A", "City B", "City C", "City D"],
+    correct: 2,
+    explanation: "Limestone is attacked by acid rain, formed from the acidic gases sulfur dioxide and nitrogen dioxide; ozone does not damage limestone. Adding the two acidic gases: A = 17 + 46 = 63, B = 32 + 33 = 65, C = 38 + 40 = 78, D = 45 + 14 = 59. City C has the highest total, so its limestone buildings are under greatest threat — option C.",
+    concept: "Acidic pollutant concentrations and limestone damage"
+  },
+  {
+    stem: "Methane, sulfur dioxide and carbon dioxide are gases which affect the atmosphere and the environment. In what way do these gases affect the environment? Each option gives methane — sulfur dioxide — carbon dioxide.",
+    options: [
+      "depletion of the ozone layer — acid rain — global warming",
+      "global warming — photochemical smog — acid rain",
+      "photochemical smog — global warming — depletion of the ozone layer",
+      "global warming — acid rain — global warming"
+    ],
+    correct: 3,
+    explanation: "Methane and carbon dioxide are both greenhouse gases that cause global warming, and sulfur dioxide causes acid rain. That matches option D. Ozone layer depletion is caused by CFCs, and photochemical smog by nitrogen oxides and hydrocarbons in sunlight.",
+    concept: "Environmental effects of methane, sulfur dioxide and carbon dioxide"
+  }
+];
+
+  /* ---------- Quiz state ---------- */
+  let current = 0;
+  const userAnswers = new Array(quizData.length).fill(null); // stores selected index per question, or null if unanswered
+  const letters = ['A','B','C','D'];
+
+  const mount = document.getElementById('quiz-card-mount');
+  const progressLabel = document.getElementById('quiz-progress-label');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function renderQuestion(){
+    const q = quizData[current];
+    progressLabel.textContent = `Question ${current + 1} of ${quizData.length}`;
+    progressFill.style.width = `${(current / quizData.length) * 100}%`;
+
+    let html = `<div class="quiz-card active"><div class="q-stem"><p>${q.stem}</p>`;
+
+    if (q.list){
+      html += '<ol>' + q.list.map(item => `<li>${item}</li>`).join('') + '</ol>';
+    }
+
+    if (q.scheme){
+      html += `<div class="q-scheme">
+        <div class="box">${q.scheme[0]}</div>
+        <div class="arrow">${q.scheme[1]}<br>&rarr;</div>
+        <div class="box">${q.scheme[2]}</div>
+        <div class="arrow">${q.scheme[3]}<br>&rarr;</div>
+        <div class="box">${q.scheme[4]}</div>
+      </div>`;
+    }
+
+    html += '</div>';
+
+    if (q.image){
+      const imgUrl = `/thechemclassroom/images/${q.imageFile || 'xx.jpg'}`;
+      html += `<div class="q-image-placeholder">
+        <img src="${imgUrl}" alt="${q.image}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="fallback">${imgIconSVG}<div class="label">Image placeholder — ${q.image}</div></div>
+      </div>`;
+    }
+
+    if (q.optionsType === 'table'){
+      html += `<div class="opt-table-head"><span>${q.tableHead[0]}</span><span>${q.tableHead[1]}</span></div>`;
+      html += '<div class="q-options">';
+      q.options.forEach((row, i) => {
+        html += `<button class="opt-btn opt-table-row" data-index="${i}">
+          <div style="display:flex; align-items:center; gap:0.75rem;"><span class="opt-letter">${letters[i]}</span></div>
+          <div class="opt-cols"><span>${row[0]}</span><span>${row[1]}</span></div>
+        </button>`;
+      });
+      html += '</div>';
+    } else if (q.optionsType === 'image'){
+      html += '<div class="q-options image-grid">';
+      q.options.forEach((opt, i) => {
+        const imgUrl = `/thechemclassroom/images/${(q.optionImages && q.optionImages[i]) || 'xx.jpg'}`;
+        html += `<button class="opt-btn" data-index="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <div class="opt-image-slot">
+            <img src="${imgUrl}" alt="Option ${letters[i]} structure" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="fallback">${imgIconSVG}<span class="label" style="margin-left:0.4rem;">Image placeholder</span></div>
+          </div>
+        </button>`;
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="q-options">';
+      q.options.forEach((opt, i) => {
+        html += `<button class="opt-btn" data-index="${i}"><span class="opt-letter">${letters[i]}</span><span>${opt}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    html += `<div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-ghost" id="quiz-prev">&larr; Previous</button>
+        <button class="quiz-btn" id="quiz-action" style="visibility:hidden;">Next question</button>
+      </div>
+    </div>`;
+
+    mount.innerHTML = html;
+    bindQuestionEvents(q);
+
+    const prevBtn = document.getElementById('quiz-prev');
+    prevBtn.disabled = current === 0;
+    prevBtn.addEventListener('click', () => {
+      if (current > 0){ current--; renderQuestion(); }
+    });
+  }
+
+  function showFeedbackAndLock(q, selectedIndex, optBtns){
+    const isCorrect = selectedIndex === q.correct;
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === selectedIndex && !isCorrect) b.classList.add('incorrect');
+      if (i === selectedIndex) b.classList.add('selected');
+    });
+    const fb = document.getElementById('quiz-feedback');
+    fb.classList.add('show', isCorrect ? 'right' : 'wrong');
+    fb.innerHTML = `<div class="fb-title">${isCorrect ? 'Correct' : 'Not quite'}</div><div>${q.explanation}</div>`;
+  }
+
+  function bindQuestionEvents(q){
+    const optBtns = mount.querySelectorAll('.opt-btn');
+    const actionBtn = document.getElementById('quiz-action');
+    const alreadyAnswered = userAnswers[current] !== null;
+
+    actionBtn.textContent = current === quizData.length - 1 ? 'See results' : 'Next question';
+
+    if (alreadyAnswered){
+      // Review mode: show the locked-in answer and explanation immediately, read-only.
+      showFeedbackAndLock(q, userAnswers[current], optBtns);
+      actionBtn.style.visibility = 'visible';
+    } else {
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = parseInt(btn.dataset.index, 10);
+          userAnswers[current] = selected;
+          showFeedbackAndLock(q, selected, optBtns);
+          actionBtn.style.visibility = 'visible';
+        });
+      });
+    }
+
+    actionBtn.addEventListener('click', () => {
+      current++;
+      if (current < quizData.length){
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  }
+
+  function showResults(){
+    let score = 0;
+    const missedConcepts = new Set();
+    quizData.forEach((q, i) => {
+      if (userAnswers[i] === q.correct) score++;
+      else if (userAnswers[i] !== null) missedConcepts.add(q.concept);
+    });
+
+    document.getElementById('quiz-play').style.display = 'none';
+    const resultsEl = document.getElementById('quiz-results');
+    resultsEl.classList.add('active');
+    document.getElementById('score-big').textContent = `${score} / ${quizData.length}`;
+    document.getElementById('score-pct').textContent = `${Math.round((score / quizData.length) * 100)}%`;
+
+    const reviseItems = document.getElementById('revise-items');
+    const reviseBox = document.getElementById('revise-list');
+    if (missedConcepts.size === 0){
+      reviseBox.innerHTML = '<div class="revise-title">Nice work — no gaps to revise.</div>';
+    } else {
+      reviseBox.innerHTML = '<div class="revise-title">Concepts to revise</div><ul id="revise-items"></ul>';
+      document.getElementById('revise-items').innerHTML = Array.from(missedConcepts).map(c => `<li>${c}</li>`).join('');
+    }
+  }
+
+  document.getElementById('quiz-start').addEventListener('click', () => {
+    document.getElementById('quiz-intro').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'block';
+    renderQuestion();
+  });
+
+  document.getElementById('quiz-restart').addEventListener('click', () => {
+    current = 0;
+    userAnswers.fill(null);
+    document.getElementById('quiz-results').classList.remove('active');
+    document.getElementById('quiz-play').style.display = 'none';
+    document.getElementById('quiz-intro').classList.add('active');
+  });
+
 </script>
 </body>
 </html>
