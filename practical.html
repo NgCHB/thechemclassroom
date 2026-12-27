@@ -575,6 +575,40 @@
     border-top: 1px solid var(--line);
   }
 </style>
+<!-- Addition only: TRY THE APP card, same style as chapter pages. -->
+<style>
+  .ask-ai-card{
+    margin-top: 1rem;
+    border: 1px dashed var(--line);
+    border-radius: 3px;
+    padding: 1rem 1.1rem;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    background: #fff;
+  }
+  .ask-ai-card .label{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 0.35rem;
+  }
+  .ask-ai-btn{
+    display: inline-block;
+    background: var(--teal);
+    color: #fff;
+    text-decoration: none;
+    padding: 0.6rem 1rem;
+    border-radius: 3px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+</style>
 </head>
 <body>
 
@@ -600,6 +634,16 @@
       <ul>
         <li>Titration, qualitative analysis, thermometry, speed of reaction, gravimetric analysis etc.</li>
       </ul>
+    </div>
+    <div class="ask-ai-card">
+      <div>
+        <div class="label">Try the app</div>
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+        <a class="ask-ai-btn" href="https://ngchb.github.io/bernardng/titration.html" target="_blank" rel="noopener">Virtual Titration &nearr;</a>
+        <a class="ask-ai-btn" href="https://ngchb.github.io/bernardng/qa-sim.html" target="_blank" rel="noopener">QA Simulator &nearr;</a>
+        <a class="ask-ai-btn" href="https://ngchb.github.io/bernardng/saltprep.html" target="_blank" rel="noopener">Preparing Salts &nearr;</a>
+      </div>
     </div>
   </section>
 
