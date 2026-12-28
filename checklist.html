@@ -26,6 +26,7 @@ summary a{color:var(--teal);font-size:.85rem;text-decoration:none}
 .ref{font-family:'JetBrains Mono';font-size:.75rem;color:var(--soft);min-width:4.2rem;padding-top:.15rem}
 .row.done span:last-child{color:var(--soft);text-decoration:line-through}
 .hidden{display:none!important}
+.chapter.target{border-color:var(--teal);box-shadow:0 0 0 2px rgba(44,110,99,.18)}
 @media print{.tools,summary a{display:none} .chapter{break-inside:avoid} details{} }
 </style></head><body>
 <header><h1>Revision <span>Checklist</span></h1><div class="sub">K324 G3 Chemistry · 154 learning outcomes · ticks save on this device</div></header>
@@ -163,4 +164,8 @@ document.getElementById('only').addEventListener('change',filter);
 document.getElementById('print').onclick=()=>{document.querySelectorAll('details').forEach(d=>d.open=true);print();};
 document.getElementById('reset').onclick=()=>{if(confirm('Clear all ticks?')){saved={};localStorage.removeItem(KEY);refresh();filter();}};
 refresh();
+(function(){const code=decodeURIComponent(location.hash.slice(1)).toUpperCase();if(!code)return;
+const el=document.querySelector('.chapter[data-code="'+code+'"]');if(!el)return;
+el.open=true;el.classList.add('target');
+setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),60);})();
 </script></body></html>
