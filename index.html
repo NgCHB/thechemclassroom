@@ -97,6 +97,29 @@
     background: var(--ink);
   }
 
+  nav.tabs select{
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 0.01em;
+    color: var(--bg);
+    background: var(--ink);
+    border: none;
+    padding: 0.55rem 2.2rem 0.55rem 1.1rem;
+    cursor: pointer;
+    border-radius: 999px;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23FAFAF7' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.95rem center;
+  }
+
+  nav.tabs select:focus-visible{
+    outline: 2px solid var(--teal);
+    outline-offset: 2px;
+  }
+
   nav.tabs button:focus-visible,
   .tile:focus-visible,
   .practical-item:focus-visible{
@@ -255,11 +278,13 @@
   <div class="subheader">@bernardng</div>
 </header>
 
-<nav class="tabs" role="tablist" aria-label="Sections">
-  <button class="tab-btn active" data-panel="topics" role="tab" aria-selected="true">Topics</button>
-  <button class="tab-btn" data-panel="practical" role="tab" aria-selected="false">Practical</button>
-  <button class="tab-btn" data-panel="checklist" role="tab" aria-selected="false">Checklist</button>
-  <button class="tab-btn" data-panel="apply" role="tab" aria-selected="false">Apply</button>
+<nav class="tabs" aria-label="Sections">
+  <select id="section-select" aria-label="Section">
+    <option value="topics" selected>Topics</option>
+    <option value="practical">Practical</option>
+    <option value="checklist">Checklist</option>
+    <option value="apply">Apply</option>
+  </select>
 </nav>
 
 <main>
@@ -316,18 +341,12 @@
 <footer>THE CHEMISTRY CLASSROOM &middot; @bernardng</footer>
 
 <script>
-  const tabBtns = document.querySelectorAll('.tab-btn');
+  const sectionSelect = document.getElementById('section-select');
   const panels = document.querySelectorAll('.panel');
 
-  tabBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      tabBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
-      panels.forEach(p => p.classList.remove('active'));
-
-      btn.classList.add('active');
-      btn.setAttribute('aria-selected','true');
-      document.getElementById(btn.dataset.panel).classList.add('active');
-    });
+  sectionSelect.addEventListener('change', () => {
+    panels.forEach(p => p.classList.remove('active'));
+    document.getElementById(sectionSelect.value).classList.add('active');
   });
 </script>
 
