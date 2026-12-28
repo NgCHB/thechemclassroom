@@ -219,6 +219,23 @@
     display: block;
   }
 
+  /* ---------- Checklist panel (embedded checklist) ---------- */
+
+  .checklist-frame-wrap{
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .checklist-frame-wrap iframe{
+    width: 100%;
+    height: 85vh;
+    border: none;
+    display: block;
+  }
+
   /* ---------- Footer ---------- */
 
   footer{
@@ -241,6 +258,7 @@
 <nav class="tabs" role="tablist" aria-label="Sections">
   <button class="tab-btn active" data-panel="topics" role="tab" aria-selected="true">Topics</button>
   <button class="tab-btn" data-panel="practical" role="tab" aria-selected="false">Practical</button>
+  <button class="tab-btn" data-panel="checklist" role="tab" aria-selected="false">Checklist</button>
   <button class="tab-btn" data-panel="apply" role="tab" aria-selected="false">Apply</button>
 </nav>
 
@@ -272,13 +290,18 @@
       <a class="tile" href="https://ngchb.github.io/thechemclassroom/20" target="_blank" rel="noopener"><span class="num">20</span><span class="name">Alcohols, Carboxylic Acids &amp; Esters</span></a>
       <a class="tile" href="https://ngchb.github.io/thechemclassroom/21" target="_blank" rel="noopener"><span class="num">21</span><span class="name">Polymers</span></a>
       <a class="tile" href="https://ngchb.github.io/thechemclassroom/22" target="_blank" rel="noopener"><span class="num">22</span><span class="name">Maintaining Air Quality</span></a>
-      <a class="tile" href="https://ngchb.github.io/thechemclassroom/checklist" target="_blank" rel="noopener"><span class="num">&#10003;</span><span class="name">Revision Checklist</span></a>
     </div>
   </section>
 
   <section class="panel" id="practical" role="tabpanel">
     <div class="grid">
       <a class="tile" href="https://ngchb.github.io/thechemclassroom/practical" target="_blank" rel="noopener"><span class="num">P3</span><span class="name">Practical (Paper 3)</span></a>
+    </div>
+  </section>
+
+  <section class="panel" id="checklist" role="tabpanel">
+    <div class="checklist-frame-wrap">
+      <iframe src="checklist.html" title="Revision Checklist"></iframe>
     </div>
   </section>
 
